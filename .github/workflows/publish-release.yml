@@ -1,0 +1,34 @@
+name: publish-release-apk
+
+# 由推送 release-* 标签触发，把 release-asset 分支里的 APK 挂到 v1.2.0 Release。
+# 只在发布时使用，不影响日常 main 分支。
+on:
+  push:
+    tags:
+      - 'release-*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout release asset branch
+        uses: actions/checkout@v4
+        with:
+          ref: release-asset
+          fetch-depth: 1
+
+      - name: Create release and upload APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v1.2.0 "小金库-v1.2.0.apk" \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "小金库 v1.2.0" \
+            --notes "一键检查更新（第一次先在设置里填一次仓库地址）
+新增每周战绩、冷静清单、记账日历
+文案更短，删掉设置和勋章页底部两段告示
+9 个音效、8 个原创表情包
+修复存钱超目标、release 音效丢失"
