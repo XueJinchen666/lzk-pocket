@@ -1,0 +1,6 @@
+# 发布签名模板：复制成 android/key.properties 再填自己的值。
+# 这个模板文件可以提交；key.properties、*.jks、*.keystore 绝对不要提交。
+storePassword=your-store-password
+keyPassword=your-key-password
+keyAlias=lzk
+storeFile=/absolute/path/to/your-release.jks
