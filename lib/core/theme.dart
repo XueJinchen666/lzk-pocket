@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// 小金库的配色：奶油底 + 深海军蓝 + 低饱和珊瑚红。
@@ -41,6 +42,25 @@ abstract final class AppColors {
 
   static const grey = Color(0xFF8D989E);
   static const greySoft = Color(0xFFF0F1F0);
+}
+
+/// iOS 风格的回弹滚动：越界后像橡皮筋一样弹回来，而不是安卓的拉伸辉光。
+class LiquidScrollBehavior extends MaterialScrollBehavior {
+  const LiquidScrollBehavior();
+
+  @override
+  ScrollPhysics getScrollPhysics(BuildContext context) {
+    return const BouncingScrollPhysics(parent: AlwaysScrollableScrollPhysics());
+  }
+
+  @override
+  Widget buildOverscrollIndicator(
+    BuildContext context,
+    Widget child,
+    ScrollableDetails details,
+  ) {
+    return child;
+  }
 }
 
 ThemeData buildAppTheme() {
@@ -134,8 +154,22 @@ ThemeData buildAppTheme() {
     // 页面本身透明，让 main.dart 里的 GlassAmbientBackground 透出来。
     scaffoldBackgroundColor: Colors.transparent,
     textTheme: textTheme,
-    splashFactory: InkRipple.splashFactory,
+    // 苹果的按钮没有水波纹，改用按压缩放和透明度反馈。
+    splashFactory: NoSplash.splashFactory,
+    splashColor: Colors.transparent,
+    highlightColor: Colors.transparent,
     visualDensity: VisualDensity.standard,
+    // 页面切换也改用从右侧滑入的 iOS 曲线，而不是安卓默认的原地缩放。
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
+      },
+    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,
@@ -182,7 +216,9 @@ ThemeData buildAppTheme() {
         elevation: 0,
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(25)),
+        ),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -192,7 +228,9 @@ ThemeData buildAppTheme() {
         side: const BorderSide(color: AppColors.line, width: 1.2),
         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
+        shape: RoundedSuperellipseBorder(
+          borderRadius: BorderRadius.all(Radius.circular(24)),
+        ),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
@@ -223,12 +261,12 @@ ThemeData buildAppTheme() {
       ),
     ),
     dialogTheme: DialogThemeData(
-      backgroundColor: const Color(0xF2FFFDF8),
+      backgroundColor: const Color(0xEDFFFDF8),
       surfaceTintColor: Colors.transparent,
-      elevation: 18,
+      elevation: 22,
       shadowColor: AppColors.navy.withValues(alpha: 0.18),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(30),
+      shape: RoundedSuperellipseBorder(
+        borderRadius: const BorderRadius.all(Radius.circular(32)),
         side: BorderSide(color: Colors.white.withValues(alpha: 0.78)),
       ),
       titleTextStyle: const TextStyle(
@@ -250,7 +288,7 @@ ThemeData buildAppTheme() {
       elevation: 0,
       modalElevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(38)),
       ),
       showDragHandle: false,
     ),

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../core/format.dart';
@@ -98,28 +99,9 @@ class _RecordsPageState extends State<RecordsPage> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      _FilterChip(
-                        label: '全部',
-                        selected: _filter == null,
-                        onTap: () => setState(() => _filter = null),
-                      ),
-                      _FilterChip(
-                        label: '收入',
-                        selected: _filter == RecordType.income,
-                        onTap: () =>
-                            setState(() => _filter = RecordType.income),
-                      ),
-                      _FilterChip(
-                        label: '支出',
-                        selected: _filter == RecordType.expense,
-                        onTap: () =>
-                            setState(() => _filter = RecordType.expense),
-                      ),
-                    ],
+                  _FilterSegment(
+                    selected: _filter,
+                    onChanged: (value) => setState(() => _filter = value),
                   ),
                   const SizedBox(height: 12),
                   Wrap(
@@ -184,50 +166,113 @@ class _RecordsPageState extends State<RecordsPage> {
   }
 }
 
-class _FilterChip extends StatelessWidget {
-  const _FilterChip({
-    required this.label,
-    required this.selected,
-    required this.onTap,
-  });
+/// iOS 分段控件：玻璃底上有一条会滑动的白色指示条。
+class _FilterSegment extends StatelessWidget {
+  const _FilterSegment({required this.selected, required this.onChanged});
 
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
+  final RecordType? selected;
+  final ValueChanged<RecordType?> onChanged;
+
+  static const _options = <RecordType?>[
+    null,
+    RecordType.income,
+    RecordType.expense,
+  ];
+  static const _labels = ['全部', '收入', '支出'];
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: AnimatedContainer(
-        duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
-        decoration: BoxDecoration(
-          color: selected
-              ? AppColors.navy.withValues(alpha: 0.94)
-              : Colors.white.withValues(alpha: 0.52),
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(
-            color: selected
-                ? Colors.white.withValues(alpha: 0.20)
-                : Colors.white.withValues(alpha: 0.72),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: AppColors.navy.withValues(alpha: selected ? 0.14 : 0.05),
-              blurRadius: 14,
-              offset: const Offset(0, 5),
-            ),
-          ],
-        ),
-        child: Text(
-          label,
-          style: TextStyle(
-            fontSize: 12.5,
-            fontWeight: FontWeight.w700,
-            color: selected ? AppColors.surface : AppColors.inkSoft,
-          ),
+    final selectedIndex = _options.indexOf(selected);
+    return SizedBox(
+      width: 231,
+      height: 44,
+      child: LiquidGlass(
+        borderRadius: BorderRadius.circular(24),
+        // 轨道用淡淡的深色玻璃，白色的选中胶囊才会浮出来。
+        tint: AppColors.navy,
+        opacity: 0.16,
+        blur: 18,
+        shadowBlur: 18,
+        gloss: 1.1,
+        padding: const EdgeInsets.all(4),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final itemWidth = constraints.maxWidth / _options.length;
+            return Stack(
+              children: [
+                AnimatedPositioned(
+                  duration: const Duration(milliseconds: 320),
+                  curve: Curves.easeOutCubic,
+                  left: itemWidth * selectedIndex,
+                  top: 0,
+                  bottom: 0,
+                  width: itemWidth,
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.95),
+                          Colors.white.withValues(alpha: 0.70),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.95),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.navy.withValues(alpha: 0.10),
+                          blurRadius: 10,
+                          offset: const Offset(0, 3),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _options.length; i++)
+                        Expanded(
+                          child: Semantics(
+                            button: true,
+                            selected: i == selectedIndex,
+                            label: _labels[i],
+                            child: ExcludeSemantics(
+                              child: GestureDetector(
+                                behavior: HitTestBehavior.opaque,
+                                onTap: () {
+                                  HapticFeedback.selectionClick();
+                                  onChanged(_options[i]);
+                                },
+                                child: Center(
+                                  child: AnimatedDefaultTextStyle(
+                                    duration: const Duration(milliseconds: 180),
+                                    curve: Curves.easeOut,
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: i == selectedIndex
+                                          ? FontWeight.w800
+                                          : FontWeight.w600,
+                                      color: i == selectedIndex
+                                          ? AppColors.navy
+                                          : AppColors.inkSoft,
+                                    ),
+                                    child: Text(_labels[i]),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );

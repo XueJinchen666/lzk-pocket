@@ -238,12 +238,14 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
             const SizedBox(height: 18),
 
             // 收入 / 支出切换
-            Container(
+            LiquidGlass(
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: AppColors.surfaceAlt,
-                borderRadius: BorderRadius.circular(16),
-              ),
+              borderRadius: BorderRadius.circular(24),
+              tint: Colors.white,
+              opacity: 0.34,
+              blur: 14,
+              shadowBlur: 14,
+              gloss: 0.9,
               child: Row(
                 children: [
                   Expanded(
@@ -415,7 +417,7 @@ class _TypeOption extends StatelessWidget {
         height: 46,
         decoration: BoxDecoration(
           color: selected ? color : Colors.transparent,
-          borderRadius: BorderRadius.circular(13),
+          borderRadius: BorderRadius.circular(19),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,

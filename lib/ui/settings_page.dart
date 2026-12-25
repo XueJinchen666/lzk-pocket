@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 import '../app_info.dart';
@@ -997,11 +998,16 @@ class _SwitchRow extends StatelessWidget {
                 ],
               ),
             ),
-            Switch.adaptive(
+            CupertinoSwitch(
               value: value,
               onChanged: onChanged,
-              activeThumbColor: AppColors.coral,
-              activeTrackColor: AppColors.coralSoft,
+              activeTrackColor: const Color(0xFF34C759),
+              inactiveTrackColor: const Color(0x1F767680),
+              thumbColor: Colors.white,
+              inactiveThumbColor: Colors.white,
+              trackOutlineColor: const WidgetStatePropertyAll(
+                Colors.transparent,
+              ),
             ),
           ],
         ),

@@ -31,10 +31,10 @@ class SoftCard extends StatelessWidget {
     final transparentBorder = borderColor == Colors.transparent;
     final tint = color == AppColors.surface ? Colors.white : color;
     final opacity = dark
-        ? 0.93
+        ? 0.91
         : color == AppColors.surface
-        ? 0.60
-        : 0.54;
+        ? 0.52
+        : 0.48;
 
     return LiquidGlass(
       borderRadius: BorderRadius.circular(radius),
@@ -44,6 +44,7 @@ class SoftCard extends StatelessWidget {
       blur: 0,
       shadowBlur: dark ? 28 : 20,
       shadowColor: dark ? AppColors.navy : AppColors.navy,
+      gloss: 0.92,
       borderColor: transparentBorder
           ? Colors.transparent
           : borderColor ?? Colors.white.withValues(alpha: dark ? 0.24 : 0.66),

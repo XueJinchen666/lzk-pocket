@@ -212,23 +212,45 @@ class _GlassDock extends StatelessWidget {
               child: LiquidGlass(
                 borderRadius: BorderRadius.circular(36),
                 tint: const Color(0xFFF9F6F0),
-                opacity: 0.54,
-                blur: 26,
-                shadowBlur: 30,
+                opacity: 0.44,
+                blur: 30,
+                shadowBlur: 32,
+                gloss: 1.2,
                 padding: const EdgeInsets.all(6),
                 child: SizedBox(
                   height: 64,
-                  child: Row(
-                    children: [
-                      for (var i = 0; i < _dockTabs.length; i++)
-                        Expanded(
-                          child: _DockItem(
-                            tab: _dockTabs[i],
-                            selected: i == index,
-                            onTap: () => onSelect(i),
+                  child: LayoutBuilder(
+                    builder: (context, constraints) {
+                      final itemWidth = constraints.maxWidth / _dockTabs.length;
+                      return Stack(
+                        children: [
+                          // 选中胶囊会在五个位置之间平滑滑动，像 iOS 的液滴。
+                          AnimatedPositioned(
+                            duration: const Duration(milliseconds: 420),
+                            curve: Curves.easeOutCubic,
+                            left: itemWidth * index + 2,
+                            top: 3,
+                            bottom: 3,
+                            width: itemWidth - 4,
+                            child: const _DockIndicator(),
                           ),
-                        ),
-                    ],
+                          Positioned.fill(
+                            child: Row(
+                              children: [
+                                for (var i = 0; i < _dockTabs.length; i++)
+                                  Expanded(
+                                    child: _DockItem(
+                                      tab: _dockTabs[i],
+                                      selected: i == index,
+                                      onTap: () => onSelect(i),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      );
+                    },
                   ),
                 ),
               ),
@@ -242,6 +264,25 @@ class _GlassDock extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+class _DockIndicator extends StatelessWidget {
+  const _DockIndicator();
+
+  @override
+  Widget build(BuildContext context) {
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(28),
+      tint: Colors.white,
+      opacity: 0.86,
+      shadowBlur: 14,
+      shadowColor: AppColors.coralInk,
+      borderColor: Colors.white.withValues(alpha: 0.94),
+      borderWidth: 1.2,
+      gloss: 1.25,
+      child: const SizedBox.expand(),
     );
   }
 }
@@ -272,54 +313,38 @@ class _DockItem extends StatelessWidget {
           },
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 3),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 240),
-              curve: Curves.easeOutCubic,
-              height: 52,
-              decoration: selected
-                  ? BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                        colors: [
-                          Colors.white.withValues(alpha: 0.96),
-                          Colors.white.withValues(alpha: 0.48),
-                        ],
-                      ),
-                      borderRadius: BorderRadius.circular(23),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.92),
-                      ),
-                      boxShadow: [
-                        BoxShadow(
-                          color: AppColors.coral.withValues(alpha: 0.12),
-                          blurRadius: 14,
-                          offset: const Offset(0, 5),
-                        ),
-                      ],
-                    )
-                  : null,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(
-                    selected ? tab.selectedIcon : tab.icon,
-                    size: selected ? 22 : 21,
-                    color: selected ? AppColors.coralInk : AppColors.inkSoft,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    tab.label,
-                    maxLines: 1,
-                    style: TextStyle(
-                      fontSize: 10.5,
-                      height: 1.1,
-                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                      color: selected ? AppColors.navy : AppColors.inkSoft,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                AnimatedScale(
+                  scale: selected ? 1 : 0.92,
+                  duration: const Duration(milliseconds: 300),
+                  curve: selected ? Curves.easeOutBack : Curves.easeOutCubic,
+                  child: TweenAnimationBuilder<Color?>(
+                    tween: ColorTween(
+                      end: selected ? AppColors.coralInk : AppColors.inkSoft,
+                    ),
+                    duration: const Duration(milliseconds: 220),
+                    builder: (context, color, child) => Icon(
+                      selected ? tab.selectedIcon : tab.icon,
+                      size: selected ? 22 : 21,
+                      color: color,
                     ),
                   ),
-                ],
-              ),
+                ),
+                const SizedBox(height: 2),
+                AnimatedDefaultTextStyle(
+                  duration: const Duration(milliseconds: 220),
+                  curve: Curves.easeOut,
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    height: 1.1,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    color: selected ? AppColors.navy : AppColors.inkSoft,
+                  ),
+                  child: Text(tab.label, maxLines: 1),
+                ),
+              ],
             ),
           ),
         ),
@@ -338,38 +363,36 @@ class _GlassAddButton extends StatelessWidget {
     return Semantics(
       button: true,
       label: '记一笔',
-      child: GestureDetector(
-        behavior: HitTestBehavior.opaque,
+      child: LiquidGlass(
+        borderRadius: BorderRadius.circular(32),
+        tint: AppColors.coral,
+        opacity: 0.96,
+        blur: 20,
+        shadowColor: AppColors.coralInk,
+        shadowBlur: 24,
+        borderColor: Colors.white.withValues(alpha: 0.62),
+        gloss: 1.2,
         onTap: () {
           HapticFeedback.lightImpact();
           onTap();
         },
-        child: LiquidGlass(
-          borderRadius: BorderRadius.circular(32),
-          tint: AppColors.coral,
-          opacity: 0.96,
-          blur: 18,
-          shadowColor: AppColors.coralInk,
-          shadowBlur: 24,
-          borderColor: Colors.white.withValues(alpha: 0.58),
-          child: const SizedBox(
-            width: 64,
-            height: 64,
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(Icons.add_rounded, size: 23, color: Colors.white),
-                Text(
-                  '记一笔',
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    height: 1.1,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                  ),
+        child: const SizedBox(
+          width: 64,
+          height: 64,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.add_rounded, size: 23, color: Colors.white),
+              Text(
+                '记一笔',
+                style: TextStyle(
+                  fontSize: 10.5,
+                  height: 1.1,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
       ),
