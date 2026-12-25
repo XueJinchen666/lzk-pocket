@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../app_info.dart';
 import 'update_models.dart';
 
 /// 只在 Android / 桌面端编译；Web 走 update_service_stub.dart。
@@ -12,7 +13,24 @@ class UpdateService {
     'com.lizhengkun.pocket/install',
   );
 
-  static const String _userAgent = 'XiaoJinKu/1.2 (+https://github.com)';
+  static const String _userAgent =
+      'XiaoJinKu/${AppInfo.version} (+https://github.com/XueJinchen666/lzk-pocket)';
+
+  /// 安卓的临时目录由系统统一管理。优先问原生要 App 自己的 cache 目录，
+  /// 拿不到时再退回 Dart 的 systemTemp，避免某些机型写入失败。
+  static Future<Directory> _downloadDir() async {
+    try {
+      final path = await _installChannel.invokeMethod<String>('cacheDir');
+      if (path != null && path.trim().isNotEmpty) {
+        final dir = Directory(path);
+        if (!await dir.exists()) await dir.create(recursive: true);
+        return dir;
+      }
+    } catch (_) {
+      // 非安卓环境、通道不可用或原生返回值异常时，继续用 Dart 的兜底目录。
+    }
+    return Directory.systemTemp;
+  }
 
   /// 读取 GitHub 仓库的最新 Release。
   ///
@@ -137,7 +155,7 @@ class UpdateService {
       final total = response.contentLength > 0
           ? response.contentLength
           : info.apkSize;
-      final dir = Directory.systemTemp;
+      final dir = await _downloadDir();
       final file = File('${dir.path}/xiaojinku-${info.version}.apk');
       if (await file.exists()) {
         await file.delete();
@@ -161,6 +179,9 @@ class UpdateService {
 
       if (received < 1024 * 1024) {
         throw const UpdateException('APK 文件不完整，重新下载一次');
+      }
+      if (info.apkSize > 0 && received != info.apkSize) {
+        throw const UpdateException('APK 文件没有下载完整，重新下载一次');
       }
       return DownloadedUpdate(path: file.path, bytes: received);
     } on UpdateException {

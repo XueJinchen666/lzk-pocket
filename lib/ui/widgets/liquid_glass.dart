@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
@@ -115,9 +113,9 @@ class _Glow extends StatelessWidget {
 
 /// 液态玻璃容器。
 ///
-/// - [blur] 大于 0 时会对背后真实内容做模糊；卡片为了流畅默认不模糊，
-///   只用半透明渐变 + 高光描边来做出果冻质感。
-/// - 悬浮 Dock、记一笔按钮、顶部提示和深色主卡会开启真实模糊。
+/// - 通透感来自半透明渐变 + 镜面高光 + 渐亮描边，不依赖实时背景模糊。
+///   实时模糊（BackdropFilter）在安卓上每帧都要读回屏幕内容，滚动和页面
+///   转场时会明显掉帧；对一台学生用的手机来说，流畅比“炫技”更重要。
 /// - 四角使用超椭圆（连续曲率）裁切，比普通圆角更接近 iOS 的观感。
 /// - 上方有一层很轻的镜面反光，边缘用渐变高光描边。
 class LiquidGlass extends StatelessWidget {
@@ -126,7 +124,6 @@ class LiquidGlass extends StatelessWidget {
     required this.child,
     this.borderRadius = const BorderRadius.all(Radius.circular(24)),
     this.padding,
-    this.blur = 0,
     this.tint = Colors.white,
     this.opacity = 0.58,
     this.borderColor,
@@ -141,7 +138,6 @@ class LiquidGlass extends StatelessWidget {
   final Widget child;
   final BorderRadiusGeometry borderRadius;
   final EdgeInsetsGeometry? padding;
-  final double blur;
   final Color tint;
   final double opacity;
   final Color? borderColor;
@@ -183,13 +179,6 @@ class LiquidGlass extends StatelessWidget {
       ),
       child: child,
     );
-
-    if (blur > 0) {
-      content = BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: content,
-      );
-    }
 
     content = CustomPaint(
       foregroundPainter: _GlassFinishPainter(
@@ -373,31 +362,24 @@ class GlassSheetSurface extends StatelessWidget {
 
     final glass = ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 32, sigmaY: 32),
-        child: CustomPaint(
-          foregroundPainter: const _GlassFinishPainter(
-            borderRadius: radius,
-            dark: false,
-            borderColor: null,
-            borderWidth: 1.25,
-            gloss: 0.95,
-          ),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xEAFFFDF9),
-                  Color(0xE5F9F4EF),
-                  Color(0xE8F5EFF4),
-                ],
-                stops: [0, 0.52, 1],
-              ),
+      child: CustomPaint(
+        foregroundPainter: const _GlassFinishPainter(
+          borderRadius: radius,
+          dark: false,
+          borderColor: null,
+          borderWidth: 1.25,
+          gloss: 0.95,
+        ),
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [Color(0xFCFFFDF9), Color(0xF9F9F4EF), Color(0xFCF5EFF4)],
+              stops: [0, 0.52, 1],
             ),
-            child: child,
           ),
+          child: child,
         ),
       ),
     );

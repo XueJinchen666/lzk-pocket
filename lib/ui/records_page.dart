@@ -191,7 +191,6 @@ class _FilterSegment extends StatelessWidget {
         // 轨道用淡淡的深色玻璃，白色的选中胶囊才会浮出来。
         tint: AppColors.navy,
         opacity: 0.16,
-        blur: 18,
         shadowBlur: 18,
         gloss: 1.1,
         padding: const EdgeInsets.all(4),

@@ -242,8 +242,7 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
               padding: const EdgeInsets.all(4),
               borderRadius: BorderRadius.circular(24),
               tint: Colors.white,
-              opacity: 0.34,
-              blur: 14,
+              opacity: 0.48,
               shadowBlur: 14,
               gloss: 0.9,
               child: Row(

@@ -41,7 +41,6 @@ class SoftCard extends StatelessWidget {
       padding: padding,
       tint: tint,
       opacity: opacity,
-      blur: 0,
       shadowBlur: dark ? 28 : 20,
       shadowColor: dark ? AppColors.navy : AppColors.navy,
       gloss: 0.92,

@@ -133,9 +133,14 @@ class SettingsPage extends StatelessWidget {
                     iconColor: AppColors.lavenderInk,
                     iconBackground: AppColors.lavenderSoft,
                     title: '更新仓库',
-                    subtitle: '家长填一次 GitHub 仓库地址',
-                    value: settings.updateUrl.trim().isEmpty ? '未设置' : '已设置',
-                    onTap: () => _editUpdateUrl(context, settings.updateUrl),
+                    subtitle: '默认已内置 点开可以更换',
+                    value: settings.updateUrl.trim().isEmpty
+                        ? (AppInfo.defaultUpdateUrl.trim().isEmpty
+                              ? '未设置'
+                              : '已内置')
+                        : '已自定义',
+                    onTap: () =>
+                        _editUpdateUrl(context, _effectiveRepo(settings)),
                   ),
                 ],
               ),
@@ -291,15 +296,19 @@ class SettingsPage extends StatelessWidget {
     );
   }
 
+  /// 设置里留空时自动使用 App 内置的仓库地址。
+  String _effectiveRepo(AppSettings settings) {
+    final custom = settings.updateUrl.trim();
+    return custom.isEmpty ? AppInfo.defaultUpdateUrl.trim() : custom;
+  }
+
   Future<void> _checkUpdate(BuildContext context, AppSettings settings) async {
-    var repo = settings.updateUrl.trim().isEmpty
-        ? AppInfo.defaultUpdateUrl.trim()
-        : settings.updateUrl.trim();
+    var repo = _effectiveRepo(settings);
 
     if (repo.isEmpty) {
       await _editUpdateUrl(context, settings.updateUrl);
       if (!context.mounted) return;
-      repo = AppScope.of(context).settings.updateUrl.trim();
+      repo = _effectiveRepo(AppScope.of(context).settings);
       if (repo.isEmpty) return;
     }
 
@@ -332,9 +341,10 @@ class SettingsPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             const Text(
-              '填一次 GitHub 仓库地址 例如\n'
-              'https://github.com/你的名字/lzk-pocket\n\n'
-              '以后点检查更新 小金库会自己找最新 Release 下载并打开安装器',
+              '默认已经填好小金库的 GitHub 仓库\n'
+              '也可以换成自己的仓库（例如 owner/lzk-pocket）\n\n'
+              '检查更新时会自动找最新 Release，下载并打开安装器\n'
+              '留空保存就恢复内置仓库',
               style: TextStyle(
                 fontSize: 12.5,
                 height: 1.6,
@@ -345,6 +355,8 @@ class SettingsPage extends StatelessWidget {
             TextField(
               controller: controller,
               autofocus: true,
+              minLines: 1,
+              maxLines: 2,
               keyboardType: TextInputType.url,
               textInputAction: TextInputAction.done,
               decoration: const InputDecoration(
@@ -380,7 +392,15 @@ class SettingsPage extends StatelessWidget {
     await store.updateSettings(store.settings.copyWith(updateUrl: result));
     if (!context.mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(result.isEmpty ? '仓库地址清空了' : '仓库地址保存了')),
+      SnackBar(
+        content: Text(
+          result.isEmpty
+              ? (AppInfo.defaultUpdateUrl.trim().isEmpty
+                    ? '仓库地址清空了'
+                    : '已恢复内置仓库')
+              : '仓库地址保存了',
+        ),
+      ),
     );
   }
 

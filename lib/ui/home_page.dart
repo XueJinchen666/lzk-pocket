@@ -209,7 +209,6 @@ class _BalanceCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(30),
       tint: AppColors.navy,
       opacity: 0.88,
-      blur: 18,
       shadowBlur: 30,
       borderColor: Colors.white.withValues(alpha: 0.20),
       gloss: 1.15,

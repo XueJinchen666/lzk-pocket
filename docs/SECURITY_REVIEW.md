@@ -2,7 +2,7 @@
 
 > 检查日期：2026-12-25
 > 检查范围：`lib/`、`android/`、`assets/`、`docs/`、`README.md`、依赖清单。
-> 结论：**没有广告、追踪、理财/借贷内容或第三方密钥；账本数据只存本机。自动更新共用的网络与安装 APK 能力，只在你点「检查更新」时使用；v1.4.0 的液态玻璃界面没有新增任何权限或依赖。**
+> 结论：**没有广告、追踪、理财/借贷内容或第三方密钥；账本数据只存本机。自动更新共用的网络与安装 APK 能力，只在你点「检查更新」时使用；v1.5.0 没有新增权限或依赖，并把实时背景模糊换成纯绘制的玻璃高光以减少卡顿。**
 > 需要家长/发布者注意的只有两点：真实姓名「李政坤 / 薛景辰」出现在代码和截图里；发布 Keystore 必须留在本机、不能提交。
 
 ---
@@ -23,7 +23,7 @@
 
 ### 自动更新做了什么
 
-1. 用户在设置里填一次 GitHub 仓库地址，例如 `https://github.com/用户名/lzk-pocket`；
+1. v1.5.0 内置了 `https://github.com/XueJinchen666/lzk-pocket` 作为默认仓库，不需要再填；用户也可以在设置里换成别的仓库；
 2. 点「检查更新」时，App 请求 `https://api.github.com/repos/{owner}/{repo}/releases/latest`；
 3. 如果最新 Release 的 tag 比当前版本新，就下载 Release 里的 `.apk`；
 4. 下载到 App 私有 cache 目录，通过 `FileProvider` 交给系统安装器；
@@ -132,12 +132,12 @@ hive_flutter: ^1.1.0
 - [ ] 没有 `android/local.properties`
 - [ ] 没有 `build/`、`.dart_tool/`、`*.log`
 - [ ] 如果要公开，确认是否保留真实姓名
-- [ ] 用 `flutter analyze` / `flutter test` 确认 0 issue、24 个测试通过
-- [ ] 用 `flutter build apk --release` 重新打包（v1.4.0+5）
+- [ ] 用 `flutter analyze` / `flutter test` 确认 0 issue、25 个测试通过
+- [ ] 用 `flutter build apk --release` 重新打包（v1.5.0+6）
 - [ ] 在手机上安装一次，确认记账、冷静清单、检查更新和安装器都正常
 - [ ] 在 GitHub Release 上传 APK 前，确认 APK 是用自己的 keystore 签的
 - [ ] Release 里的 APK 必须是同一个 keystore 签名，否则无法覆盖安装
 
 ---
 
-**最终结论：项目没有广告、追踪、理财/借贷或第三方凭据；只为自动更新申请 INTERNET 与安装 APK 权限，账本数据仍只存本机。v1.4.0 的液态玻璃界面由 Flutter 自带的 BackdropFilter 手写，没有新增依赖、联网或权限。内容适龄，适合学生单人使用。公开前唯一需要家长决定的是：是否保留孩子和制作人的真实姓名。**
+**最终结论：项目没有广告、追踪、理财/借贷或第三方凭据；只为自动更新申请 INTERNET 与安装 APK 权限，账本数据仍只存本机。v1.5.0 没有新增依赖、联网或权限；为修复安卓卡顿移除了实时 BackdropFilter，全部玻璃效果改为本地绘制。内容适龄，适合学生单人使用。公开前唯一需要家长决定的是：是否保留孩子和制作人的真实姓名。**

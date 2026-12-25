@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocket/app_info.dart';
 import 'package:pocket/services/update_models.dart';
 
 void main() {
@@ -35,18 +36,12 @@ void main() {
     });
 
     test('支持完整链接和 Releases 链接', () {
-      expect(
-        parseGithubRepo('https://github.com/abc/def'),
-        'abc/def',
-      );
+      expect(parseGithubRepo('https://github.com/abc/def'), 'abc/def');
       expect(
         parseGithubRepo('https://github.com/abc/def/releases/latest'),
         'abc/def',
       );
-      expect(
-        parseGithubRepo('github.com/abc/def.git'),
-        'abc/def',
-      );
+      expect(parseGithubRepo('github.com/abc/def.git'), 'abc/def');
     });
 
     test('拒绝空值和乱填', () {
@@ -54,6 +49,13 @@ void main() {
       expect(parseGithubRepo('abc'), isNull);
       expect(parseGithubRepo('https://gitlab.com/abc/def'), isNull);
       expect(parseGithubRepo('../etc/passwd'), isNull);
+    });
+
+    test('内置仓库开箱即用，并且指向实际的小金库仓库', () {
+      expect(
+        parseGithubRepo(AppInfo.defaultUpdateUrl),
+        'XueJinchen666/lzk-pocket',
+      );
     });
   });
 }

@@ -97,6 +97,11 @@ class MainActivity : FlutterActivity() {
         // 下载完成后调起系统安装器。APK 来自 GitHub Release，安装前系统会再确认一次。
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, installChannelName)
             .setMethodCallHandler { call, result ->
+                // 给 Dart 一个 App 专属的临时下载目录，避免 systemTemp 在部分机型不可写。
+                if (call.method == "cacheDir") {
+                    result.success(cacheDir.absolutePath)
+                    return@setMethodCallHandler
+                }
                 if (call.method != "installApk") {
                     result.notImplemented()
                     return@setMethodCallHandler

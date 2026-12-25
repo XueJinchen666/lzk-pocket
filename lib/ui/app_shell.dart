@@ -74,7 +74,6 @@ class _AppShellState extends State<AppShell> {
                 borderRadius: BorderRadius.circular(22),
                 tint: AppColors.navy,
                 opacity: 0.91,
-                blur: 18,
                 shadowBlur: 26,
                 borderColor: Colors.white.withValues(alpha: 0.18),
                 child: Row(
@@ -212,8 +211,7 @@ class _GlassDock extends StatelessWidget {
               child: LiquidGlass(
                 borderRadius: BorderRadius.circular(36),
                 tint: const Color(0xFFF9F6F0),
-                opacity: 0.44,
-                blur: 30,
+                opacity: 0.93,
                 shadowBlur: 32,
                 gloss: 1.2,
                 padding: const EdgeInsets.all(6),
@@ -367,7 +365,6 @@ class _GlassAddButton extends StatelessWidget {
         borderRadius: BorderRadius.circular(32),
         tint: AppColors.coral,
         opacity: 0.96,
-        blur: 20,
         shadowColor: AppColors.coralInk,
         shadowBlur: 24,
         borderColor: Colors.white.withValues(alpha: 0.62),
