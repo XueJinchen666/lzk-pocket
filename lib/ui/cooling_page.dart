@@ -12,6 +12,7 @@ import 'widgets/agent_sticker.dart';
 import 'widgets/common.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
+import 'widgets/liquid_glass.dart';
 
 /// 冷静清单：想买但还没想清楚的东西，先放三天。
 ///
@@ -26,9 +27,9 @@ class CoolingPage extends StatelessWidget {
     final waiting = store.coolingItems.where((item) => !item.isDue).toList();
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
@@ -100,11 +101,10 @@ class CoolingPage extends StatelessWidget {
   }
 
   Future<void> _add(BuildContext context) async {
-    final draft = await showModalBottomSheet<_CoolingDraft>(
+    final draft = await showGlassSheet<_CoolingDraft>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
       constraints: const BoxConstraints(maxWidth: 620),
       builder: (_) => const _AddCoolingSheet(),
     );
@@ -118,18 +118,13 @@ class CoolingPage extends StatelessWidget {
     );
     if (!context.mounted) return;
     if (item == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('名字和金额都填一下再放进去')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('名字和金额都填一下再放进去')));
       return;
     }
     AppSounds.pop();
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          '放进冷静区了 ${shortMonthDay(item.decideAt)} 再来决定',
-        ),
-      ),
+      SnackBar(content: Text('放进冷静区了 ${shortMonthDay(item.decideAt)} 再来决定')),
     );
   }
 
@@ -138,9 +133,8 @@ class CoolingPage extends StatelessWidget {
     await store.postponeCoolingItem(item.id);
     if (!context.mounted) return;
     AppSounds.hold();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('再等三天 好东西不怕等')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('再等三天 好东西不怕等')));
   }
 
   Future<void> _letGo(BuildContext context, CoolingItem item) async {
@@ -148,9 +142,8 @@ class CoolingPage extends StatelessWidget {
     await store.letGoCoolingItem(item.id);
     if (!context.mounted) return;
     AppSounds.pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('「${item.name}」先不买了 这次收手算数')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('「${item.name}」先不买了 这次收手算数')));
   }
 
   Future<void> _buy(BuildContext context, CoolingItem item) async {
@@ -166,15 +159,14 @@ class CoolingPage extends StatelessWidget {
     final done = await store.purchaseCoolingItem(item.id);
     if (!context.mounted) return;
     if (!done) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('这条已经不在清单里了')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('这条已经不在清单里了')));
       return;
     }
     AppSounds.coin();
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('已记支出 ${yuan(item.amount)} 花得明白就行')),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('已记支出 ${yuan(item.amount)} 花得明白就行')));
   }
 }
 
@@ -338,10 +330,7 @@ class _CoolingCard extends StatelessWidget {
               const Spacer(),
               Text(
                 due ? '今天可以决定了' : '先别急着下单',
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppColors.hint,
-                ),
+                style: const TextStyle(fontSize: 10, color: AppColors.hint),
               ),
             ],
           ),
@@ -357,10 +346,7 @@ class _CoolingCard extends StatelessWidget {
                     foregroundColor: AppColors.inkSoft,
                     side: const BorderSide(color: AppColors.line),
                   ),
-                  child: const Text(
-                    '再等 3 天',
-                    style: TextStyle(fontSize: 11.5),
-                  ),
+                  child: const Text('再等 3 天', style: TextStyle(fontSize: 11.5)),
                 ),
               ),
               const SizedBox(width: 7),
@@ -371,12 +357,11 @@ class _CoolingCard extends StatelessWidget {
                     minimumSize: const Size(0, 40),
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     foregroundColor: AppColors.mintInk,
-                    side: BorderSide(color: AppColors.mint.withValues(alpha: 0.5)),
+                    side: BorderSide(
+                      color: AppColors.mint.withValues(alpha: 0.5),
+                    ),
                   ),
-                  child: const Text(
-                    '算了，不买',
-                    style: TextStyle(fontSize: 11.5),
-                  ),
+                  child: const Text('算了，不买', style: TextStyle(fontSize: 11.5)),
                 ),
               ),
               if (onBuy != null) ...[
@@ -390,10 +375,7 @@ class _CoolingCard extends StatelessWidget {
                       backgroundColor: AppColors.coral,
                       foregroundColor: Colors.white,
                     ),
-                    child: const Text(
-                      '还是买了',
-                      style: TextStyle(fontSize: 11.5),
-                    ),
+                    child: const Text('还是买了', style: TextStyle(fontSize: 11.5)),
                   ),
                 ),
               ],
@@ -544,9 +526,13 @@ class _AddCoolingSheetState extends State<_AddCoolingSheet> {
               const SizedBox(height: 12),
               TextField(
                 controller: _amount,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 inputFormatters: [
-                  FilteringTextInputFormatter.allow(RegExp(r'^\d{0,7}(\.\d{0,2})?')),
+                  FilteringTextInputFormatter.allow(
+                    RegExp(r'^\d{0,7}(\.\d{0,2})?'),
+                  ),
                 ],
                 decoration: const InputDecoration(
                   labelText: '多少钱',
@@ -572,7 +558,8 @@ class _AddCoolingSheetState extends State<_AddCoolingSheet> {
                     ChoiceChip(
                       label: Text(category.name),
                       selected: _category == category.name,
-                      onSelected: (_) => setState(() => _category = category.name),
+                      onSelected: (_) =>
+                          setState(() => _category = category.name),
                       selectedColor: AppColors.coralSoft,
                       labelStyle: TextStyle(
                         fontSize: 11.5,

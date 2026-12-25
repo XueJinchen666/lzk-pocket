@@ -8,10 +8,10 @@
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/home_v12.png" width="200" alt="首页">
-  <img src="docs/screenshots/records.png" width="200" alt="流水">
-  <img src="docs/screenshots/calendar.png" width="200" alt="记账日历">
-  <img src="docs/screenshots/weekly_v12.png" width="200" alt="每周战绩">
+  <img src="docs/screenshots/home_glass.png" width="200" alt="首页">
+  <img src="docs/screenshots/records_glass.png" width="200" alt="流水">
+  <img src="docs/screenshots/calendar_glass.png" width="200" alt="记账日历">
+  <img src="docs/screenshots/weekly_glass.png" width="200" alt="每周战绩">
 </p>
 
 ---
@@ -141,7 +141,14 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 - 点某一天，能看到当天的每一笔；
 - 只用来回看，不做复杂分析。
 
-### 12. 制作人与更新
+### 12. 液态玻璃界面
+
+- 暖色柔光背景，卡片、周报卡和弹窗都换成半透明果冻玻璃：白边、高光、轻微模糊；
+- 底部是悬浮 Dock（首页 / 流水 / 存钱 / 统计 / 勋章），选中项有白色胶囊高光；
+- 「记一笔」像 iOS 26 的搜索按钮一样独立浮在 Dock 右侧，不挡页面内容；
+- 全部用 Flutter 自带的 `BackdropFilter` 手写，没有引入第三方 UI 库。
+
+### 13. 制作人与更新
 
 - 设置里写明：制作人 **薛景辰**、首席体验官 **李政坤**、Flutter / Hive、MIT；
 - 点「检查更新」会自动读取 GitHub 仓库的最新 Release；
@@ -156,27 +163,27 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 
 | 第一次打开 | 首页 |
 |---|---|
-| ![欢迎页](docs/screenshots/welcome_v12.png) | ![首页](docs/screenshots/home_v12.png) |
+| ![欢迎页](docs/screenshots/welcome_glass.png) | ![首页](docs/screenshots/home_glass.png) |
 
 | 流水 | 存钱目标 |
 |---|---|
-| ![流水](docs/screenshots/records.png) | ![存钱目标](docs/screenshots/goals.png) |
+| ![流水](docs/screenshots/records_glass.png) | ![存钱目标](docs/screenshots/goals_glass.png) |
 
 | 记账日历 | 勋章 |
 |---|---|
-| ![记账日历](docs/screenshots/calendar.png) | ![勋章](docs/screenshots/badges_v12.png) |
+| ![记账日历](docs/screenshots/calendar_glass.png) | ![勋章](docs/screenshots/badges_glass.png) |
 
 | 冷静清单 | 更新与制作人 |
 |---|---|
-| ![冷静清单](docs/screenshots/cooling.png) | ![设置](docs/screenshots/settings_v12.png) |
+| ![冷静清单](docs/screenshots/cooling_glass.png) | ![设置](docs/screenshots/settings_glass.png) |
 
 | 大额提醒 | ACE 庆祝 |
 |---|---|
-| ![大额提醒](docs/screenshots/large_expense_v12.png) | ![ACE](docs/screenshots/ace.png) |
+| ![大额提醒](docs/screenshots/large_expense_glass.png) | ![ACE](docs/screenshots/ace.png) |
 
 | 记一笔 | 每周战绩 |
 |---|---|
-| ![记一笔](docs/screenshots/add_record.png) | ![每周战绩](docs/screenshots/weekly_v12.png) |
+| ![记一笔](docs/screenshots/add_record_glass.png) | ![每周战绩](docs/screenshots/weekly_glass.png) |
 
 > 截图除欢迎页外，是用 `--dart-define=DEMO_SEED=true` 的演示数据拍的；欢迎页是全新安装、空账本的状态。正式安装后也是空账本，从第一笔开始记。
 
@@ -192,9 +199,9 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 | 音效 | Android 原生 `SoundPool`，通过 MethodChannel 播放 `res/raw` 里的 wav |
 | 状态管理 | `ChangeNotifier` + `InheritedNotifier`，没有引入额外状态库 |
 | 目标平台 | Android（`flutter create` 时同时生成了 Web，仅用于开发预览） |
-| 当前版本 | 1.2.0+3（自动更新版） |
+| 当前版本 | 1.3.0+4（液态玻璃界面） |
 
-**依赖只有 4 个**：`hive`、`hive_flutter`，以及 Flutter 自带的 `flutter_localizations`。没有广告 SDK、统计 SDK、网络库；自动更新用 Flutter 自带的 `dart:io HttpClient`。
+**第三方依赖只有 2 个**：`hive`、`hive_flutter`；界面库和图表都是手写的，国际化用 Flutter 自带的 `flutter_localizations`。没有广告 SDK、统计 SDK、网络库；自动更新用 Flutter 自带的 `dart:io HttpClient`。
 
 ---
 
@@ -319,7 +326,7 @@ storeFile=/绝对路径/lzk-release.jks
 ```bash
 git init
 git add .
-git commit -m "feat: 小金库 v1.2.0，给李政坤的记账存钱本"
+git commit -m "feat: 小金库 v1.3.0，液态玻璃 UI"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -328,7 +335,7 @@ git push -u origin main
 ### 用 GitHub Release 发布 APK
 
 1. 打开仓库页面 → 右侧 **Releases** → **Draft a new release**；
-2. Tag 填 `v1.2.0`，标题填「小金库 v1.2.0」；
+2. Tag 填 `v1.3.0`，标题填「小金库 v1.3.0」；
 3. 上传 `build/app/outputs/flutter-apk/app-release.apk`；
 4. 写一点更新说明，点 **Publish release**；
 5. 别人在 Release 页面点 APK 就能下载安装。
@@ -378,6 +385,7 @@ flutter build apk --release
 │   ├── data/                 # Hive 模型、分类、文案、AppStore
 │   ├── services/             # 原生音效桥、更新检查/下载/安装桥
 │   ├── ui/                   # 5 个 tab + 设置 + 冷静清单 + 各种弹窗
+│   │   └── widgets/liquid_glass.dart # 液态玻璃组件（Blur / 高光 / 玻璃弹窗）
 │   ├── app_info.dart         # 版本、制作人信息
 │   ├── app_scope.dart
 │   └── main.dart
@@ -438,6 +446,7 @@ Hive 会在这台手机的 App 私有目录里创建四个 box：
 
 ## 更新记录
 
+- **v1.3.0**：液态玻璃 UI —— 柔光背景、果冻卡片、悬浮玻璃 Dock、右侧记一笔、玻璃底部弹窗。
 - **v1.2.0**：一键自动更新（检查 GitHub Release、下载 APK、打开安装器）、文案去 AI 味和多余标点、删除两段底部说教、设置页更新仓库。
 - **v1.1.0**：每周战绩卡、冷静清单、记账日历、收手计数、原创表情包、9 个音效、制作人信息、检查更新入口。
 - **v1.0.0**：第一个可安装版本，收支、存钱目标、每周零食预算、统计、勋章、随机提示、流水。
@@ -493,7 +502,7 @@ App 里的「存钱率」「预算」只是帮助养成习惯的小工具，不�
 - 制作人：**薛景辰**
 - 首席体验官：**李政坤**
 - 技术栈：Flutter 3.50.3 / Dart 3.14.3 / Hive
-- 版本：v1.2.0+3
+- 版本：v1.3.0+4
 - 许可：MIT
 
 ---

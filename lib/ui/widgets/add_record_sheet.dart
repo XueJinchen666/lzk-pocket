@@ -8,14 +8,14 @@ import '../../data/catalog.dart';
 import '../../data/models.dart';
 import '../../services/sound.dart';
 import 'common.dart';
+import 'liquid_glass.dart';
 
 /// 打开“记一笔”底部弹窗，返回 true 表示真的记下了。
 Future<bool?> showAddRecordSheet(BuildContext context) {
-  return showModalBottomSheet<bool>(
+  return showGlassSheet<bool>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
     constraints: const BoxConstraints(maxWidth: 620),
     builder: (sheetContext) {
       return Padding(

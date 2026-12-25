@@ -42,23 +42,27 @@ class MoneyRecord {
     final note = map['note']?.toString() ?? '';
     final category = map['category']?.toString();
     return MoneyRecord(
-      id: map['id']?.toString() ?? 'record-${DateTime.now().microsecondsSinceEpoch}',
+      id:
+          map['id']?.toString() ??
+          'record-${DateTime.now().microsecondsSinceEpoch}',
       type: RecordType.fromName(map['type']?.toString()),
       amount: amount.isFinite && amount > 0 ? amount : 0,
       category: (category == null || category.isEmpty) ? '其他' : category,
       note: note,
-      createdAt: DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(map['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'type': type.name,
-        'amount': amount,
-        'category': category,
-        'note': note,
-        'createdAt': createdAt.toIso8601String(),
-      };
+    'id': id,
+    'type': type.name,
+    'amount': amount,
+    'category': category,
+    'note': note,
+    'createdAt': createdAt.toIso8601String(),
+  };
 }
 
 /// 一个存钱目标。
@@ -94,7 +98,8 @@ class SavingGoal {
     return left > 0 ? left : 0;
   }
 
-  SavingGoal copyWith({double? savedAmount, DateTime? completedAt}) => SavingGoal(
+  SavingGoal copyWith({double? savedAmount, DateTime? completedAt}) =>
+      SavingGoal(
         id: id,
         name: name,
         targetAmount: targetAmount,
@@ -109,23 +114,27 @@ class SavingGoal {
     final target = rawTarget is num ? rawTarget.toDouble() : 0.0;
     final saved = rawSaved is num ? rawSaved.toDouble() : 0.0;
     return SavingGoal(
-      id: map['id']?.toString() ?? 'goal-${DateTime.now().microsecondsSinceEpoch}',
+      id:
+          map['id']?.toString() ??
+          'goal-${DateTime.now().microsecondsSinceEpoch}',
       name: map['name']?.toString() ?? '存钱目标',
       targetAmount: target.isFinite && target > 0 ? target : 0.01,
       savedAmount: saved.isFinite && saved > 0 ? saved : 0,
-      createdAt: DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+      createdAt:
+          DateTime.tryParse(map['createdAt']?.toString() ?? '') ??
+          DateTime.now(),
       completedAt: DateTime.tryParse(map['completedAt']?.toString() ?? ''),
     );
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'targetAmount': targetAmount,
-        'savedAmount': savedAmount,
-        'createdAt': createdAt.toIso8601String(),
-        'completedAt': completedAt?.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'targetAmount': targetAmount,
+    'savedAmount': savedAmount,
+    'createdAt': createdAt.toIso8601String(),
+    'completedAt': completedAt?.toIso8601String(),
+  };
 }
 
 /// 冷静清单里的一件东西：先放 3 天，到期再决定买不买。
@@ -158,24 +167,26 @@ class CoolingItem {
   }
 
   CoolingItem copyWith({DateTime? decideAt}) => CoolingItem(
-        id: id,
-        name: name,
-        amount: amount,
-        category: category,
-        note: note,
-        createdAt: createdAt,
-        decideAt: decideAt ?? this.decideAt,
-      );
+    id: id,
+    name: name,
+    amount: amount,
+    category: category,
+    note: note,
+    createdAt: createdAt,
+    decideAt: decideAt ?? this.decideAt,
+  );
 
   factory CoolingItem.fromMap(Map<dynamic, dynamic> map) {
     final rawAmount = map['amount'];
     final amount = rawAmount is num ? rawAmount.toDouble() : 0.0;
-    final createdAt = DateTime.tryParse(map['createdAt']?.toString() ?? '') ??
-        DateTime.now();
-    final decideAt = DateTime.tryParse(map['decideAt']?.toString() ?? '') ??
+    final createdAt =
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now();
+    final decideAt =
+        DateTime.tryParse(map['decideAt']?.toString() ?? '') ??
         createdAt.add(const Duration(days: 3));
     return CoolingItem(
-      id: map['id']?.toString() ??
+      id:
+          map['id']?.toString() ??
           'cooling-${DateTime.now().microsecondsSinceEpoch}',
       name: map['name']?.toString().trim().isNotEmpty == true
           ? map['name'].toString().trim()
@@ -189,14 +200,14 @@ class CoolingItem {
   }
 
   Map<String, dynamic> toMap() => {
-        'id': id,
-        'name': name,
-        'amount': amount,
-        'category': category,
-        'note': note,
-        'createdAt': createdAt.toIso8601String(),
-        'decideAt': decideAt.toIso8601String(),
-      };
+    'id': id,
+    'name': name,
+    'amount': amount,
+    'category': category,
+    'note': note,
+    'createdAt': createdAt.toIso8601String(),
+    'decideAt': decideAt.toIso8601String(),
+  };
 }
 
 /// App 设置。金额都做了范围限制，避免 Hive 里出现坏数据把界面撑爆。
@@ -236,17 +247,16 @@ class AppSettings {
     Map<String, String>? unlockedBadges,
     String? updateUrl,
     List<int>? urgeLog,
-  }) =>
-      AppSettings(
-        weeklyBudget: weeklyBudget ?? this.weeklyBudget,
-        largeExpenseThreshold: largeExpenseThreshold ?? this.largeExpenseThreshold,
-        showTips: showTips ?? this.showTips,
-        soundEnabled: soundEnabled ?? this.soundEnabled,
-        hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
-        unlockedBadges: unlockedBadges ?? this.unlockedBadges,
-        updateUrl: updateUrl ?? this.updateUrl,
-        urgeLog: urgeLog ?? this.urgeLog,
-      );
+  }) => AppSettings(
+    weeklyBudget: weeklyBudget ?? this.weeklyBudget,
+    largeExpenseThreshold: largeExpenseThreshold ?? this.largeExpenseThreshold,
+    showTips: showTips ?? this.showTips,
+    soundEnabled: soundEnabled ?? this.soundEnabled,
+    hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
+    unlockedBadges: unlockedBadges ?? this.unlockedBadges,
+    updateUrl: updateUrl ?? this.updateUrl,
+    urgeLog: urgeLog ?? this.urgeLog,
+  );
 
   factory AppSettings.fromMap(Map<dynamic, dynamic>? map) {
     if (map == null) return const AppSettings();
@@ -272,11 +282,19 @@ class AppSettings {
 
     return AppSettings(
       weeklyBudget: _clampMoney(map['weeklyBudget'], 30, 1, 100000),
-      largeExpenseThreshold: _clampMoney(map['largeExpenseThreshold'], 50, 1, 100000),
+      largeExpenseThreshold: _clampMoney(
+        map['largeExpenseThreshold'],
+        50,
+        1,
+        100000,
+      ),
       showTips: map['showTips'] is bool ? map['showTips'] as bool : true,
-      soundEnabled: map['soundEnabled'] is bool ? map['soundEnabled'] as bool : true,
-      hasSeenWelcome:
-          map['hasSeenWelcome'] is bool ? map['hasSeenWelcome'] as bool : false,
+      soundEnabled: map['soundEnabled'] is bool
+          ? map['soundEnabled'] as bool
+          : true,
+      hasSeenWelcome: map['hasSeenWelcome'] is bool
+          ? map['hasSeenWelcome'] as bool
+          : false,
       unlockedBadges: Map.unmodifiable(badges),
       updateUrl: map['updateUrl']?.toString().trim() ?? '',
       urgeLog: List.unmodifiable(urges),
@@ -284,17 +302,22 @@ class AppSettings {
   }
 
   Map<String, dynamic> toMap() => {
-        'weeklyBudget': weeklyBudget,
-        'largeExpenseThreshold': largeExpenseThreshold,
-        'showTips': showTips,
-        'soundEnabled': soundEnabled,
-        'hasSeenWelcome': hasSeenWelcome,
-        'unlockedBadges': unlockedBadges,
-        'updateUrl': updateUrl,
-        'urgeLog': urgeLog,
-      };
+    'weeklyBudget': weeklyBudget,
+    'largeExpenseThreshold': largeExpenseThreshold,
+    'showTips': showTips,
+    'soundEnabled': soundEnabled,
+    'hasSeenWelcome': hasSeenWelcome,
+    'unlockedBadges': unlockedBadges,
+    'updateUrl': updateUrl,
+    'urgeLog': urgeLog,
+  };
 
-  static double _clampMoney(dynamic value, double fallback, double min, double max) {
+  static double _clampMoney(
+    dynamic value,
+    double fallback,
+    double min,
+    double max,
+  ) {
     if (value is! num) return fallback;
     final result = value.toDouble();
     if (!result.isFinite) return fallback;

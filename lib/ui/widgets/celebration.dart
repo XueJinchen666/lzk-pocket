@@ -75,16 +75,15 @@ class _AceCelebrationDialogState extends State<AceCelebrationDialog>
           animation: _controller,
           builder: (context, child) {
             final t = _controller.value;
-            final entrance =
-                Curves.easeOutBack.transform((t / 0.55).clamp(0.0, 1.0));
+            final entrance = Curves.easeOutBack.transform(
+              (t / 0.55).clamp(0.0, 1.0),
+            );
             return Stack(
               alignment: Alignment.center,
               children: [
                 Positioned.fill(
                   child: IgnorePointer(
-                    child: CustomPaint(
-                      painter: _ConfettiPainter(progress: t),
-                    ),
+                    child: CustomPaint(painter: _ConfettiPainter(progress: t)),
                   ),
                 ),
                 Transform.scale(
@@ -208,10 +207,7 @@ class _AceCard extends StatelessWidget {
             child: const Text(
               '存满不是终点 是你说了算',
               textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.5,
-                color: Color(0xFFD7CEC0),
-              ),
+              style: TextStyle(fontSize: 11.5, color: Color(0xFFD7CEC0)),
             ),
           ),
           const SizedBox(height: 14),
@@ -270,8 +266,7 @@ class _ConfettiPiece {
 }
 
 class _ConfettiPainter extends CustomPainter {
-  _ConfettiPainter({required this.progress})
-      : _pieces = _buildPieces();
+  _ConfettiPainter({required this.progress}) : _pieces = _buildPieces();
 
   final double progress;
   final List<_ConfettiPiece> _pieces;
@@ -304,7 +299,8 @@ class _ConfettiPainter extends CustomPainter {
       if (t <= 0) continue;
       final x = piece.x * size.width + math.sin(t * 7 + piece.phase) * 18;
       final y = -24 + t * t * (size.height + 50);
-      final paint = Paint()..color = piece.color.withValues(alpha: 1 - t * 0.35);
+      final paint = Paint()
+        ..color = piece.color.withValues(alpha: 1 - t * 0.35);
       canvas.save();
       canvas.translate(x, y);
       canvas.rotate(t * 9 + piece.phase);

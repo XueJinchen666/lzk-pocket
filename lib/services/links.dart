@@ -8,8 +8,9 @@ import 'package:flutter/services.dart';
 class AppLinks {
   AppLinks._();
 
-  static const MethodChannel _channel =
-      MethodChannel('com.lizhengkun.pocket/links');
+  static const MethodChannel _channel = MethodChannel(
+    'com.lizhengkun.pocket/links',
+  );
 
   static bool isHttpUrl(String value) {
     final uri = Uri.tryParse(value.trim());

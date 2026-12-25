@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 import '../../data/catalog.dart';
+import 'liquid_glass.dart';
 
 /// 页面大标题，右边可以放一个图标按钮。
 class PageHeader extends StatelessWidget {
@@ -32,7 +33,10 @@ class PageHeader extends StatelessWidget {
                 Text(title, style: Theme.of(context).textTheme.headlineMedium),
                 if (subtitle != null) ...[
                   const SizedBox(height: 4),
-                  Text(subtitle!, style: Theme.of(context).textTheme.bodyMedium),
+                  Text(
+                    subtitle!,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
                 ],
               ],
             ),
@@ -69,10 +73,7 @@ class SectionHeader extends StatelessWidget {
             child: Text(title, style: Theme.of(context).textTheme.titleLarge),
           ),
           if (actionLabel != null && onAction != null)
-            TextButton(
-              onPressed: onAction,
-              child: Text(actionLabel!),
-            ),
+            TextButton(onPressed: onAction, child: Text(actionLabel!)),
         ],
       ),
     );
@@ -126,11 +127,7 @@ class Pill extends StatelessWidget {
 
 /// 分类图标的小圆底。
 class CategoryAvatar extends StatelessWidget {
-  const CategoryAvatar({
-    super.key,
-    required this.category,
-    this.size = 42,
-  });
+  const CategoryAvatar({super.key, required this.category, this.size = 42});
 
   final SpendCategory category;
   final double size;
@@ -140,10 +137,7 @@ class CategoryAvatar extends StatelessWidget {
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(
-        color: category.soft,
-        shape: BoxShape.circle,
-      ),
+      decoration: BoxDecoration(color: category.soft, shape: BoxShape.circle),
       child: Icon(category.icon, size: size * 0.5, color: category.color),
     );
   }
@@ -242,13 +236,12 @@ class MiniStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return LiquidGlass(
       padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppColors.line.withValues(alpha: 0.7)),
-      ),
+      borderRadius: BorderRadius.circular(20),
+      tint: Colors.white,
+      opacity: 0.56,
+      shadowBlur: 16,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

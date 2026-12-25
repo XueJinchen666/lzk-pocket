@@ -1,8 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
+import 'liquid_glass.dart';
 
-/// 全 App 统一的圆角卡片。需要点击时自动套一层 InkWell。
+/// 全 App 统一的玻璃果冻卡片。需要点击时自动套一层透明手势。
+///
+/// 小卡片不开真实的背景模糊（列表里会太吃性能），而是用
+/// 半透明渐变、柔光描边和内侧高光复刻 iOS 26 的液态玻璃质感。
 class SoftCard extends StatelessWidget {
   const SoftCard({
     super.key,
@@ -23,25 +27,28 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final card = Container(
+    final dark = color.computeLuminance() < 0.25;
+    final transparentBorder = borderColor == Colors.transparent;
+    final tint = color == AppColors.surface ? Colors.white : color;
+    final opacity = dark
+        ? 0.93
+        : color == AppColors.surface
+        ? 0.60
+        : 0.54;
+
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(radius),
       padding: padding,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(
-          color: borderColor ?? AppColors.line.withValues(alpha: 0.7),
-        ),
-      ),
+      tint: tint,
+      opacity: opacity,
+      blur: 0,
+      shadowBlur: dark ? 28 : 20,
+      shadowColor: dark ? AppColors.navy : AppColors.navy,
+      borderColor: transparentBorder
+          ? Colors.transparent
+          : borderColor ?? Colors.white.withValues(alpha: dark ? 0.24 : 0.66),
+      onTap: onTap,
       child: child,
-    );
-    if (onTap == null) return card;
-    return Material(
-      color: Colors.transparent,
-      child: InkWell(
-        onTap: onTap,
-        borderRadius: BorderRadius.circular(radius),
-        child: card,
-      ),
     );
   }
 }

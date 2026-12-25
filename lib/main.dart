@@ -7,6 +7,7 @@ import 'app_scope.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
 import 'ui/app_shell.dart';
+import 'ui/widgets/liquid_glass.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -60,7 +61,14 @@ class PocketApp extends StatelessWidget {
         builder: (context, child) => MediaQuery.withClampedTextScaling(
           minScaleFactor: 0.9,
           maxScaleFactor: 1.25,
-          child: child ?? const SizedBox.shrink(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // 所有页面共用这一层柔光背景，玻璃才能“透”出后面的颜色。
+              const GlassAmbientBackground(),
+              child ?? const SizedBox.shrink(),
+            ],
+          ),
         ),
         home: const AppShell(),
       ),

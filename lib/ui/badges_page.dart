@@ -7,6 +7,7 @@ import '../data/catalog.dart';
 import 'widgets/charts.dart';
 import 'widgets/common.dart';
 import 'widgets/soft_card.dart';
+import 'widgets/liquid_glass.dart';
 
 /// 勋章页。全部是正向鼓励，没有排名，也没有“你还差别人多少”。
 class BadgesPage extends StatelessWidget {
@@ -21,7 +22,7 @@ class BadgesPage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: const EdgeInsets.only(bottom: 150),
         children: [
           const PageHeader(
             title: '勋章',
@@ -82,8 +83,8 @@ class BadgesPage extends StatelessWidget {
                     unlocked == 0
                         ? '记下第一笔 它就会亮起来'
                         : unlocked == badgeDefs.length
-                            ? '全拿到了 习惯比勋章值钱'
-                            : '已经拿到 $unlocked 枚 剩下的慢慢来',
+                        ? '全拿到了 习惯比勋章值钱'
+                        : '已经拿到 $unlocked 枚 剩下的慢慢来',
                     style: const TextStyle(
                       fontSize: 11,
                       height: 1.5,
@@ -143,10 +144,9 @@ class BadgesPage extends StatelessWidget {
     required double progress,
     required String progressLabel,
   }) {
-    showModalBottomSheet<void>(
+    showGlassSheet<void>(
       context: context,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (context) => SafeArea(
         top: false,
@@ -213,13 +213,15 @@ class BadgesPage extends StatelessWidget {
                         Text(
                           unlocked
                               ? (unlockedAt == null
-                                  ? '已经拿到'
-                                  : '${shortMonthDay(unlockedAt)} 拿到')
+                                    ? '已经拿到'
+                                    : '${shortMonthDay(unlockedAt)} 拿到')
                               : progressLabel,
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w700,
-                            color: unlocked ? AppColors.mintInk : AppColors.inkSoft,
+                            color: unlocked
+                                ? AppColors.mintInk
+                                : AppColors.inkSoft,
                           ),
                         ),
                       ],
@@ -273,7 +275,9 @@ class _BadgeCard extends StatelessWidget {
     return SoftCard(
       onTap: onTap,
       color: unlocked ? badge.soft : AppColors.surface,
-      borderColor: unlocked ? badge.color.withValues(alpha: 0.28) : AppColors.line,
+      borderColor: unlocked
+          ? badge.color.withValues(alpha: 0.28)
+          : AppColors.line,
       padding: const EdgeInsets.fromLTRB(14, 13, 14, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -341,10 +345,7 @@ class _BadgeCard extends StatelessWidget {
               progressLabel,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(
-                fontSize: 9.5,
-                color: AppColors.hint,
-              ),
+              style: const TextStyle(fontSize: 9.5, color: AppColors.hint),
             ),
           ],
         ],

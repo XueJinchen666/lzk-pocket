@@ -18,8 +18,7 @@ class UpdateInfo {
   final int apkSize;
   final String htmlUrl;
 
-  bool get isNewerThanCurrent =>
-      compareVersions(version, AppInfo.version) > 0;
+  bool get isNewerThanCurrent => compareVersions(version, AppInfo.version) > 0;
 
   String get sizeLabel {
     if (apkSize <= 0) return '';

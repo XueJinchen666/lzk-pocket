@@ -15,7 +15,8 @@ DateTime weekEnd(DateTime date) => weekStart(date).add(const Duration(days: 7));
 
 DateTime monthStart(DateTime date) => DateTime(date.year, date.month, 1);
 
-DateTime nextMonthStart(DateTime date) => DateTime(date.year, date.month + 1, 1);
+DateTime nextMonthStart(DateTime date) =>
+    DateTime(date.year, date.month + 1, 1);
 
 bool inRange(DateTime time, DateTime start, DateTime endExclusive) =>
     !time.isBefore(start) && time.isBefore(endExclusive);
@@ -23,7 +24,8 @@ bool inRange(DateTime time, DateTime start, DateTime endExclusive) =>
 bool sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
-bool sameMonth(DateTime a, DateTime b) => a.year == b.year && a.month == b.month;
+bool sameMonth(DateTime a, DateTime b) =>
+    a.year == b.year && a.month == b.month;
 
 /// 计算连续记账天数。
 ///
@@ -32,7 +34,9 @@ int streakDays(List<MoneyRecord> records, {DateTime? now}) {
   if (records.isEmpty) return 0;
   final days = records.map((r) => dayStart(r.createdAt)).toSet();
   final today = dayStart(now ?? DateTime.now());
-  var cursor = days.contains(today) ? today : today.subtract(const Duration(days: 1));
+  var cursor = days.contains(today)
+      ? today
+      : today.subtract(const Duration(days: 1));
   if (!days.contains(cursor)) return 0;
 
   var count = 0;

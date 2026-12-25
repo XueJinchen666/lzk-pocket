@@ -12,17 +12,17 @@ import '../../services/sound.dart';
 import 'charts.dart';
 import 'common.dart';
 import 'soft_card.dart';
+import 'liquid_glass.dart';
 
 /// 打开“往目标里存钱”的弹窗。
 Future<GoalDepositOutcome?> showDepositSheet(
   BuildContext context,
   SavingGoal goal,
 ) {
-  return showModalBottomSheet<GoalDepositOutcome>(
+  return showGlassSheet<GoalDepositOutcome>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheetContext) {
       return Padding(
@@ -65,24 +65,20 @@ class _DepositSheetState extends State<_DepositSheet> {
     if (_saving) return;
     final value = double.tryParse(_controller.text.trim());
     if (value == null || !value.isFinite || value <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('先填一个大于 0 的金额')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('先填一个大于 0 的金额')));
       return;
     }
     final store = AppScope.of(context);
     if (value > store.availableBalance + 0.001) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('现在能自由花的钱不够，先留一点日常开销吧')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('现在能自由花的钱不够，先留一点日常开销吧')));
       return;
     }
     // 一个目标最多存到目标金额，避免进度条满了还在往里塞钱。
     if (value > widget.goal.remaining + 0.001) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('这个目标最多再存 ${yuan(widget.goal.remaining)} 就满啦'),
-        ),
+        SnackBar(content: Text('这个目标最多再存 ${yuan(widget.goal.remaining)} 就满啦')),
       );
       return;
     }
@@ -93,9 +89,8 @@ class _DepositSheetState extends State<_DepositSheet> {
     if (!mounted) return;
     if (outcome == null) {
       setState(() => _saving = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('没存进去，刷新一下再试')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('没存进去，刷新一下再试')));
       return;
     }
     await AppSounds.coin();
@@ -224,7 +219,9 @@ class _DepositSheetState extends State<_DepositSheet> {
             TextField(
               controller: _controller,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],

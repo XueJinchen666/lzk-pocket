@@ -17,8 +17,8 @@ void main() {
 
     test('新版本判断', () {
       const info = UpdateInfo(
-        version: '1.3.0',
-        tag: 'v1.3.0',
+        version: '99.0.0',
+        tag: 'v99.0.0',
         notes: '修了几个小问题',
         apkUrl: 'https://example.com/app.apk',
         apkSize: 1024 * 1024,

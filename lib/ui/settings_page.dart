@@ -22,9 +22,9 @@ class SettingsPage extends StatelessWidget {
     final settings = store.settings;
 
     return Scaffold(
-      backgroundColor: AppColors.bg,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: AppColors.bg,
+        backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
@@ -370,9 +370,9 @@ class SettingsPage extends StatelessWidget {
     controller.dispose();
     if (result == null || !context.mounted) return;
     if (result.isNotEmpty && parseGithubRepo(result) == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('这个地址不像 GitHub 仓库，先检查一下')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('这个地址不像 GitHub 仓库，先检查一下')));
       return;
     }
     final store = AppScope.of(context);
@@ -658,8 +658,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           children: [
             Row(
               children: [
-                const Icon(Icons.new_releases_outlined,
-                    size: 18, color: AppColors.coralInk),
+                const Icon(
+                  Icons.new_releases_outlined,
+                  size: 18,
+                  color: AppColors.coralInk,
+                ),
                 const SizedBox(width: 7),
                 Text(
                   '发现 ${info.tag}',
@@ -729,8 +732,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       case _UpdateStage.done:
         return const Row(
           children: [
-            Icon(Icons.check_circle_rounded,
-                color: AppColors.mintInk, size: 22),
+            Icon(
+              Icons.check_circle_rounded,
+              color: AppColors.mintInk,
+              size: 22,
+            ),
             SizedBox(width: 10),
             Expanded(
               child: Text(
@@ -745,8 +751,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(Icons.cloud_off_rounded,
-                size: 26, color: AppColors.coralInk),
+            const Icon(
+              Icons.cloud_off_rounded,
+              size: 26,
+              color: AppColors.coralInk,
+            ),
             const SizedBox(height: 8),
             Text(
               _error ?? '检查更新失败了',
@@ -799,14 +808,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         ];
       case _UpdateStage.error:
         return [
-          TextButton(
-            onPressed: _openBrowser,
-            child: const Text('浏览器打开'),
-          ),
-          TextButton(
-            onPressed: _check,
-            child: const Text('重试'),
-          ),
+          TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+          TextButton(onPressed: _check, child: const Text('重试')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
             child: const Text('关闭'),

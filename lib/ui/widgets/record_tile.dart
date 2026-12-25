@@ -27,12 +27,12 @@ class RecordTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final category = categoryFor(record.category, record.type);
     final note = record.note.trim();
-    final detail = subtitle ??
+    final detail =
+        subtitle ??
         (note.isEmpty
             ? timeLabel(record.createdAt)
             : '$note · ${timeLabel(record.createdAt)}');
-    final money =
-        '${record.isIncome ? '+' : '-'}¥ ${amount(record.amount)}';
+    final money = '${record.isIncome ? '+' : '-'}¥ ${amount(record.amount)}';
 
     return Semantics(
       label:
@@ -81,8 +81,7 @@ class RecordTile extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 15,
                   fontWeight: FontWeight.w800,
-                  color:
-                      record.isIncome ? AppColors.mintInk : AppColors.ink,
+                  color: record.isIncome ? AppColors.mintInk : AppColors.ink,
                 ),
               ),
             ],

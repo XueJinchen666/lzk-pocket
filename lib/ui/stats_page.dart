@@ -48,7 +48,7 @@ class StatsPage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: const EdgeInsets.only(bottom: 150),
         children: [
           PageHeader(
             title: '统计',
@@ -90,11 +90,7 @@ class StatsPage extends StatelessWidget {
                           icon: Icons.south_west_rounded,
                         ),
                       ),
-                      Container(
-                        width: 1,
-                        height: 42,
-                        color: AppColors.line,
-                      ),
+                      Container(width: 1, height: 42, color: AppColors.line),
                       Expanded(
                         child: _MonthFigure(
                           label: '支出',
@@ -179,19 +175,12 @@ class StatsPage extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(14, 18, 14, 14),
                 child: Column(
                   children: [
-                    SpendingDonut(
-                      slices: slices,
-                      total: expense,
-                      size: 182,
-                    ),
+                    SpendingDonut(slices: slices, total: expense, size: 182),
                     const SizedBox(height: 18),
                     const Divider(height: 1),
                     const SizedBox(height: 12),
                     for (var i = 0; i < slices.length; i++) ...[
-                      _LegendRow(
-                        slice: slices[i],
-                        total: expense,
-                      ),
+                      _LegendRow(slice: slices[i], total: expense),
                       if (i != slices.length - 1) const SizedBox(height: 10),
                     ],
                   ],

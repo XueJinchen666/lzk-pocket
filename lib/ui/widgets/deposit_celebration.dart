@@ -138,10 +138,7 @@ class _DepositBurstState extends State<_DepositBurst> {
                 '存进「${widget.goalName}」',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppColors.hint,
-                ),
+                style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
               ),
               const SizedBox(height: 8),
               Text(

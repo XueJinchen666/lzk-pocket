@@ -7,6 +7,7 @@ import '../../data/store.dart';
 import 'agent_sticker.dart';
 import 'common.dart';
 import 'soft_card.dart';
+import 'liquid_glass.dart';
 
 /// 首页的“本周战绩”卡：把存钱、预算和出勤压缩成一张 HUD。
 class WeeklyReportCard extends StatelessWidget {
@@ -287,11 +288,10 @@ class _HudLinesPainter extends CustomPainter {
 
 /// 打开本周战绩详情。
 Future<void> showWeeklyReportSheet(BuildContext context, AppStore store) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
     constraints: const BoxConstraints(maxWidth: 620),
     builder: (sheetContext) => _WeeklyReportSheet(store: store),
   );

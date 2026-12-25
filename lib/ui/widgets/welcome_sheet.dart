@@ -4,14 +4,14 @@ import '../../app_info.dart';
 import '../../core/theme.dart';
 import '../../data/texts.dart';
 import 'common.dart';
+import 'liquid_glass.dart';
 
 /// 第一次打开时的欢迎页。只出现一次，之后可以在设置里重新看提示。
 Future<void> showWelcomeSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showGlassSheet<void>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
     builder: (sheetContext) => const _WelcomeSheet(),
   );
 }
@@ -69,10 +69,7 @@ class _WelcomeSheet extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '制作人 ${AppInfo.producer} · 首席体验官 ${AppInfo.experienceOfficer}',
-                style: const TextStyle(
-                  fontSize: 10,
-                  color: AppColors.hint,
-                ),
+                style: const TextStyle(fontSize: 10, color: AppColors.hint),
               ),
               const SizedBox(height: 8),
               SizedBox(
@@ -86,10 +83,7 @@ class _WelcomeSheet extends StatelessWidget {
               const Center(
                 child: Text(
                   '慢慢来 先记下第一笔',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.hint,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.hint),
                 ),
               ),
             ],

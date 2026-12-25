@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../core/theme.dart';
@@ -11,6 +12,7 @@ import 'records_page.dart';
 import 'stats_page.dart';
 import 'widgets/add_record_sheet.dart';
 import 'widgets/badge_dialogs.dart';
+import 'widgets/liquid_glass.dart';
 import 'widgets/welcome_sheet.dart';
 
 /// App 的骨架：底部五个标签 + 全局“记一笔”按钮。
@@ -67,19 +69,14 @@ class _AppShellState extends State<AppShell> {
             color: Colors.transparent,
             child: GestureDetector(
               onTap: _hideTip,
-              child: Container(
+              child: LiquidGlass(
                 padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                decoration: BoxDecoration(
-                  color: AppColors.navy,
-                  borderRadius: BorderRadius.circular(18),
-                  boxShadow: const [
-                    BoxShadow(
-                      color: Color(0x26000000),
-                      blurRadius: 18,
-                      offset: Offset(0, 8),
-                    ),
-                  ],
-                ),
+                borderRadius: BorderRadius.circular(22),
+                tint: AppColors.navy,
+                opacity: 0.91,
+                blur: 18,
+                shadowBlur: 26,
+                borderColor: Colors.white.withValues(alpha: 0.18),
                 child: Row(
                   children: [
                     const Icon(
@@ -149,6 +146,8 @@ class _AppShellState extends State<AppShell> {
     AppScope.of(context);
 
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      extendBody: true,
       body: IndexedStack(
         index: _index,
         children: [
@@ -159,50 +158,220 @@ class _AppShellState extends State<AppShell> {
           const BadgesPage(),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _addRecord,
-        backgroundColor: AppColors.coral,
-        foregroundColor: Colors.white,
-        elevation: 2,
-        highlightElevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-        icon: const Icon(Icons.add_rounded, size: 22),
-        label: const Text(
-          '记一笔',
-          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
+      bottomNavigationBar: _GlassDock(
+        index: _index,
+        onSelect: _goTab,
+        onAdd: _addRecord,
+      ),
+    );
+  }
+}
+
+class _DockTab {
+  const _DockTab(this.icon, this.selectedIcon, this.label);
+
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+}
+
+const _dockTabs = [
+  _DockTab(Icons.home_outlined, Icons.home_rounded, '首页'),
+  _DockTab(Icons.receipt_long_outlined, Icons.receipt_long_rounded, '流水'),
+  _DockTab(Icons.savings_outlined, Icons.savings_rounded, '存钱'),
+  _DockTab(Icons.pie_chart_outline_rounded, Icons.pie_chart_rounded, '统计'),
+  _DockTab(Icons.emoji_events_outlined, Icons.emoji_events_rounded, '勋章'),
+];
+
+/// 底部悬浮 Dock：一整块会透出页面内容的玻璃胶囊，右边单独浮一个记一笔。
+///
+/// 注意它留在 Scaffold.bottomNavigationBar 里，所以键盘、手势区和
+/// MediaQuery.padding.bottom 都能自动处理；页面底部需要多留约 210 的滚动空间。
+class _GlassDock extends StatelessWidget {
+  const _GlassDock({
+    required this.index,
+    required this.onSelect,
+    required this.onAdd,
+  });
+
+  final int index;
+  final ValueChanged<int> onSelect;
+  final VoidCallback onAdd;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.paddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset + 8),
+      child: SizedBox(
+        height: 76,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Expanded(
+              child: LiquidGlass(
+                borderRadius: BorderRadius.circular(36),
+                tint: const Color(0xFFF9F6F0),
+                opacity: 0.54,
+                blur: 26,
+                shadowBlur: 30,
+                padding: const EdgeInsets.all(6),
+                child: SizedBox(
+                  height: 64,
+                  child: Row(
+                    children: [
+                      for (var i = 0; i < _dockTabs.length; i++)
+                        Expanded(
+                          child: _DockItem(
+                            tab: _dockTabs[i],
+                            selected: i == index,
+                            onTap: () => onSelect(i),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 8),
+            // 像 iOS 26 的搜索按钮一样，记一笔单独浮在 Dock 右手边。
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: _GlassAddButton(onTap: onAdd),
+            ),
+          ],
         ),
       ),
-      floatingActionButtonLocation: FloatingActionButtonLocation.endFloat,
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: _index,
-        onDestinationSelected: _goTab,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home_rounded),
-            label: '首页',
+    );
+  }
+}
+
+class _DockItem extends StatelessWidget {
+  const _DockItem({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final _DockTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: tab.label,
+      child: ExcludeSemantics(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 3),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              height: 52,
+              decoration: selected
+                  ? BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.96),
+                          Colors.white.withValues(alpha: 0.48),
+                        ],
+                      ),
+                      borderRadius: BorderRadius.circular(23),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.92),
+                      ),
+                      boxShadow: [
+                        BoxShadow(
+                          color: AppColors.coral.withValues(alpha: 0.12),
+                          blurRadius: 14,
+                          offset: const Offset(0, 5),
+                        ),
+                      ],
+                    )
+                  : null,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(
+                    selected ? tab.selectedIcon : tab.icon,
+                    size: selected ? 22 : 21,
+                    color: selected ? AppColors.coralInk : AppColors.inkSoft,
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    tab.label,
+                    maxLines: 1,
+                    style: TextStyle(
+                      fontSize: 10.5,
+                      height: 1.1,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                      color: selected ? AppColors.navy : AppColors.inkSoft,
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long_rounded),
-            label: '流水',
+        ),
+      ),
+    );
+  }
+}
+
+class _GlassAddButton extends StatelessWidget {
+  const _GlassAddButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: '记一笔',
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          HapticFeedback.lightImpact();
+          onTap();
+        },
+        child: LiquidGlass(
+          borderRadius: BorderRadius.circular(32),
+          tint: AppColors.coral,
+          opacity: 0.96,
+          blur: 18,
+          shadowColor: AppColors.coralInk,
+          shadowBlur: 24,
+          borderColor: Colors.white.withValues(alpha: 0.58),
+          child: const SizedBox(
+            width: 64,
+            height: 64,
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(Icons.add_rounded, size: 23, color: Colors.white),
+                Text(
+                  '记一笔',
+                  style: TextStyle(
+                    fontSize: 10.5,
+                    height: 1.1,
+                    fontWeight: FontWeight.w800,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.savings_outlined),
-            selectedIcon: Icon(Icons.savings_rounded),
-            label: '存钱',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline_rounded),
-            selectedIcon: Icon(Icons.pie_chart_rounded),
-            label: '统计',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.emoji_events_outlined),
-            selectedIcon: Icon(Icons.emoji_events_rounded),
-            label: '勋章',
-          ),
-        ],
+        ),
       ),
     );
   }

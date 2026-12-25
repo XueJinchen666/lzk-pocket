@@ -33,10 +33,10 @@ class AppStore extends ChangeNotifier {
     required Box<dynamic> goalsBox,
     required Box<dynamic> settingsBox,
     required Box<dynamic> coolingBox,
-  })  : _recordsBox = recordsBox,
-        _goalsBox = goalsBox,
-        _settingsBox = settingsBox,
-        _coolingBox = coolingBox;
+  }) : _recordsBox = recordsBox,
+       _goalsBox = goalsBox,
+       _settingsBox = settingsBox,
+       _coolingBox = coolingBox;
 
   static const String _settingsKey = 'app';
 
@@ -92,8 +92,8 @@ class AppStore extends ChangeNotifier {
 
   /// 存钱目标里“被预留”的钱。完成的目标自动释放，不用手动退。
   /// 最多只预留到目标金额，旧数据里多存的部分不会被无限冻结。
-  double get reservedInGoals => _sum(activeGoals
-      .map((goal) => min(goal.savedAmount, goal.targetAmount)));
+  double get reservedInGoals =>
+      _sum(activeGoals.map((goal) => min(goal.savedAmount, goal.targetAmount)));
 
   /// 真正还能自由支配的钱。
   double get availableBalance => totalIncome - totalExpense - reservedInGoals;
@@ -135,17 +135,20 @@ class AppStore extends ChangeNotifier {
     return _settings.urgeLog.where((millis) {
       if (millis < start || millis >= end) return false;
       final time = DateTime.fromMillisecondsSinceEpoch(millis);
-      return inRange(time, DateTime.fromMillisecondsSinceEpoch(start),
-          DateTime.fromMillisecondsSinceEpoch(end));
+      return inRange(
+        time,
+        DateTime.fromMillisecondsSinceEpoch(start),
+        DateTime.fromMillisecondsSinceEpoch(end),
+      );
     }).length;
   }
 
   /// 本周战绩：S / A / B / C，没记过账时显示 —。
   String get weekGrade => weeklyGrade(
-        recordDays: weekRecordDays,
-        savingsRate: weekSavingsRate,
-        snackRatio: weekSnackRatio,
-      );
+    recordDays: weekRecordDays,
+    savingsRate: weekSavingsRate,
+    snackRatio: weekSnackRatio,
+  );
 
   List<MoneyRecord> get todayRecords {
     final start = dayStart(DateTime.now());
@@ -161,10 +164,14 @@ class AppStore extends ChangeNotifier {
   double get weekSnackSpent {
     final start = weekStart(DateTime.now());
     final end = start.add(const Duration(days: 7));
-    return _sum(_records.where((record) =>
-        !record.isIncome &&
-        record.category == '零食饮品' &&
-        inRange(record.createdAt, start, end)));
+    return _sum(
+      _records.where(
+        (record) =>
+            !record.isIncome &&
+            record.category == '零食饮品' &&
+            inRange(record.createdAt, start, end),
+      ),
+    );
   }
 
   double get weekSnackLeft {
@@ -271,8 +278,11 @@ class AppStore extends ChangeNotifier {
 
   String get todayTip {
     final now = DateTime.now();
-    final index =
-        DateTime(now.year, now.month, now.day).difference(DateTime(2026)).inDays;
+    final index = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime(2026)).inDays;
     return tipForDay(index, launchTips);
   }
 
@@ -336,7 +346,10 @@ class AppStore extends ChangeNotifier {
   }
 
   /// 往目标里存钱。可存的钱不够、目标不存在或已完成时返回 null。
-  Future<GoalDepositOutcome?> depositToGoal(String goalId, double amount) async {
+  Future<GoalDepositOutcome?> depositToGoal(
+    String goalId,
+    double amount,
+  ) async {
     if (!amount.isFinite || amount <= 0) return null;
     final index = _goals.indexWhere((goal) => goal.id == goalId);
     if (index < 0) return null;
@@ -366,7 +379,9 @@ class AppStore extends ChangeNotifier {
   /// 在大额提醒里点“收手”时记一笔，周末会显示拦下了几次冲动。
   Future<void> recordResistedUrge({DateTime? now}) async {
     final time = now ?? DateTime.now();
-    final cutoff = time.subtract(const Duration(days: 180)).millisecondsSinceEpoch;
+    final cutoff = time
+        .subtract(const Duration(days: 180))
+        .millisecondsSinceEpoch;
     final log = _settings.urgeLog.where((millis) => millis >= cutoff).toList()
       ..add(time.millisecondsSinceEpoch);
     _settings = _settings.copyWith(urgeLog: List.unmodifiable(log));
@@ -449,8 +464,9 @@ class AppStore extends ChangeNotifier {
   Future<void> updateSettings(AppSettings next) async {
     _settings = next.copyWith(
       weeklyBudget: next.weeklyBudget.clamp(1, 100000).toDouble(),
-      largeExpenseThreshold:
-          next.largeExpenseThreshold.clamp(1, 100000).toDouble(),
+      largeExpenseThreshold: next.largeExpenseThreshold
+          .clamp(1, 100000)
+          .toDouble(),
     );
     AppSounds.enabled = _settings.soundEnabled;
     await _saveSettings();

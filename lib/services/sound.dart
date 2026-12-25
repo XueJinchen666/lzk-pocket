@@ -5,8 +5,9 @@ import 'package:flutter/services.dart';
 /// 不用 audioplayers 之类的插件，少一个依赖，也避免插件和 AGP 版本打架。
 /// 在 Web / 测试环境里没有这个 MethodChannel，静默忽略即可。
 class AppSounds {
-  static const MethodChannel _channel =
-      MethodChannel('com.lizhengkun.pocket/sound');
+  static const MethodChannel _channel = MethodChannel(
+    'com.lizhengkun.pocket/sound',
+  );
 
   static bool enabled = true;
 

@@ -8,8 +8,9 @@ import 'update_models.dart';
 
 /// 只在 Android / 桌面端编译；Web 走 update_service_stub.dart。
 class UpdateService {
-  static const MethodChannel _installChannel =
-      MethodChannel('com.lizhengkun.pocket/install');
+  static const MethodChannel _installChannel = MethodChannel(
+    'com.lizhengkun.pocket/install',
+  );
 
   static const String _userAgent = 'XiaoJinKu/1.2 (+https://github.com)';
 
@@ -28,8 +29,13 @@ class UpdateService {
       final uri = Uri.https('api.github.com', '/repos/$repo/releases/latest');
       final request = await client.getUrl(uri);
       request.headers.set(HttpHeaders.userAgentHeader, _userAgent);
-      request.headers.set(HttpHeaders.acceptHeader, 'application/vnd.github+json');
-      final response = await request.close().timeout(const Duration(seconds: 25));
+      request.headers.set(
+        HttpHeaders.acceptHeader,
+        'application/vnd.github+json',
+      );
+      final response = await request.close().timeout(
+        const Duration(seconds: 25),
+      );
       final body = await response.transform(utf8.decoder).join();
 
       if (response.statusCode == 404) {
@@ -60,7 +66,11 @@ class UpdateService {
 
       final apkAssets = assets
           .whereType<Map>()
-          .where((asset) => asset['name']?.toString().toLowerCase().endsWith('.apk') == true)
+          .where(
+            (asset) =>
+                asset['name']?.toString().toLowerCase().endsWith('.apk') ==
+                true,
+          )
           .map((asset) => Map<String, dynamic>.from(asset))
           .toList();
       if (apkAssets.isEmpty) {
@@ -70,8 +80,10 @@ class UpdateService {
       apkAssets.sort((a, b) {
         final an = a['name']?.toString() ?? '';
         final bn = b['name']?.toString() ?? '';
-        final aPreferred = an.contains('app-release') || an.contains('xiaojinku');
-        final bPreferred = bn.contains('app-release') || bn.contains('xiaojinku');
+        final aPreferred =
+            an.contains('app-release') || an.contains('xiaojinku');
+        final bPreferred =
+            bn.contains('app-release') || bn.contains('xiaojinku');
         if (aPreferred != bPreferred) return aPreferred ? -1 : 1;
         return 0;
       });
@@ -115,7 +127,9 @@ class UpdateService {
     try {
       final request = await client.getUrl(Uri.parse(info.apkUrl));
       request.headers.set(HttpHeaders.userAgentHeader, _userAgent);
-      final response = await request.close().timeout(const Duration(seconds: 30));
+      final response = await request.close().timeout(
+        const Duration(seconds: 30),
+      );
       if (response.statusCode != 200) {
         throw UpdateException('下载失败，GitHub 返回 ${response.statusCode}');
       }
@@ -132,7 +146,9 @@ class UpdateService {
       final sink = file.openWrite();
       var received = 0;
       try {
-        await for (final chunk in response.timeout(const Duration(seconds: 40))) {
+        await for (final chunk in response.timeout(
+          const Duration(seconds: 40),
+        )) {
           sink.add(chunk);
           received += chunk.length;
           if (total > 0) {

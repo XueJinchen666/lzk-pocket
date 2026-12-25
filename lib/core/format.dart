@@ -45,7 +45,9 @@ String dateLabel(DateTime date, {DateTime? now}) {
   final diff = today.difference(target).inDays;
   if (diff == 0) return '今天';
   if (diff == 1) return '昨天';
-  if (date.year == current.year) return '${date.month}月${date.day}日 ${weekday(date)}';
+  if (date.year == current.year) {
+    return '${date.month}月${date.day}日 ${weekday(date)}';
+  }
   return '${date.year}年${date.month}月${date.day}日 ${weekday(date)}';
 }
 
@@ -56,7 +58,8 @@ String dateHeading(DateTime date, {DateTime? now}) {
   return label;
 }
 
-String timeLabel(DateTime date) => '${twoDigits(date.hour)}:${twoDigits(date.minute)}';
+String timeLabel(DateTime date) =>
+    '${twoDigits(date.hour)}:${twoDigits(date.minute)}';
 
 String dateTimeLabel(DateTime date) => '${dateLabel(date)} ${timeLabel(date)}';
 

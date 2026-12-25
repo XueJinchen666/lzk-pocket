@@ -7,6 +7,7 @@ import '../../data/models.dart';
 import 'common.dart';
 import 'record_tile.dart';
 import 'soft_card.dart';
+import 'liquid_glass.dart';
 
 /// 记账日历：有记录的日子一眼能看出来，点一下看当天明细。
 class RecordCalendar extends StatefulWidget {
@@ -198,11 +199,15 @@ class _RecordCalendarState extends State<RecordCalendar> {
     );
   }
 
-  void _showDay(BuildContext context, DateTime date, List<MoneyRecord> records) {
+  void _showDay(
+    BuildContext context,
+    DateTime date,
+    List<MoneyRecord> records,
+  ) {
     if (records.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('${shortMonthDay(date)} 这天没有记账')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('${shortMonthDay(date)} 这天没有记账')));
       return;
     }
     final income = records
@@ -212,10 +217,9 @@ class _RecordCalendarState extends State<RecordCalendar> {
         .where((record) => !record.isIncome)
         .fold<double>(0, (sum, record) => sum + record.amount);
 
-    showModalBottomSheet<void>(
+    showGlassSheet<void>(
       context: context,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
       constraints: const BoxConstraints(maxWidth: 620),
       builder: (sheetContext) => SafeArea(
         top: false,
@@ -260,7 +264,10 @@ class _RecordCalendarState extends State<RecordCalendar> {
               ),
               const SizedBox(height: 12),
               SoftCard(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 4,
+                ),
                 child: Column(
                   children: [
                     for (var i = 0; i < records.length; i++) ...[
@@ -324,8 +331,8 @@ class _DayCell extends StatelessWidget {
                     color: active
                         ? AppColors.coralInk
                         : isToday
-                            ? AppColors.coralInk
-                            : AppColors.inkSoft,
+                        ? AppColors.coralInk
+                        : AppColors.inkSoft,
                   ),
                 ),
                 if (active) ...[

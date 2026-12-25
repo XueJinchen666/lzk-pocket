@@ -4,11 +4,7 @@ import '../../core/theme.dart';
 
 /// 原创表情包。图片都在 assets/images/stickers/ 下，没有使用官方素材。
 class AgentSticker extends StatelessWidget {
-  const AgentSticker(
-    this.name, {
-    super.key,
-    this.size = 96,
-  });
+  const AgentSticker(this.name, {super.key, this.size = 96});
 
   final String name;
   final double size;

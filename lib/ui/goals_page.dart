@@ -14,6 +14,7 @@ import 'widgets/deposit_celebration.dart';
 import 'widgets/deposit_sheet.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
+import 'widgets/liquid_glass.dart';
 
 /// 存钱目标页。目标可以有多个，存满一个就释放一份“预留”，
 /// 之后真正买东西时再正常记一笔支出。
@@ -26,11 +27,10 @@ class GoalsPage extends StatefulWidget {
 
 class _GoalsPageState extends State<GoalsPage> {
   Future<void> _addGoal() async {
-    final draft = await showModalBottomSheet<GoalDraft>(
+    final draft = await showGlassSheet<GoalDraft>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => const _NewGoalSheet(),
     );
@@ -40,14 +40,12 @@ class _GoalsPageState extends State<GoalsPage> {
     try {
       await store.addGoal(name: draft.name, targetAmount: draft.target);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('目标立好了 ${draft.name} 开始往里存吧')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('目标立好了 ${draft.name} 开始往里存吧')));
     } catch (error) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('没存上：$error')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text('没存上：$error')));
     }
   }
 
@@ -86,9 +84,8 @@ class _GoalsPageState extends State<GoalsPage> {
 
     await AppScope.of(context).deleteGoal(goal.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('目标删掉了 钱回到可用余额')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('目标删掉了 钱回到可用余额')));
   }
 
   @override
@@ -100,7 +97,7 @@ class _GoalsPageState extends State<GoalsPage> {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.only(bottom: 120),
+        padding: const EdgeInsets.only(bottom: 150),
         children: [
           PageHeader(
             title: '存钱目标',
@@ -196,10 +193,7 @@ class _GoalsPageState extends State<GoalsPage> {
               ),
           ],
           if (completed.isNotEmpty) ...[
-            SectionHeader(
-              title: '已经完成',
-              actionLabel: '${completed.length} 个',
-            ),
+            SectionHeader(title: '已经完成', actionLabel: '${completed.length} 个'),
             for (final goal in completed)
               Padding(
                 padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
@@ -244,8 +238,8 @@ class _GoalCard extends StatelessWidget {
     final color = progress >= 0.85
         ? AppColors.mint
         : progress >= 0.45
-            ? AppColors.coral
-            : AppColors.amber;
+        ? AppColors.coral
+        : AppColors.amber;
     final percent = (progress * 100).round();
 
     return SoftCard(
@@ -300,13 +294,13 @@ class _GoalCard extends StatelessWidget {
                 color: color == AppColors.mint
                     ? AppColors.mintInk
                     : color == AppColors.coral
-                        ? AppColors.coralInk
-                        : AppColors.amberInk,
+                    ? AppColors.coralInk
+                    : AppColors.amberInk,
                 background: color == AppColors.mint
                     ? AppColors.mintSoft
                     : color == AppColors.coral
-                        ? AppColors.coralSoft
-                        : AppColors.amberSoft,
+                    ? AppColors.coralSoft
+                    : AppColors.amberSoft,
               ),
               PopupMenuButton<String>(
                 tooltip: '更多',
@@ -318,10 +312,7 @@ class _GoalCard extends StatelessWidget {
                 padding: EdgeInsets.zero,
                 onSelected: (_) => onDelete(),
                 itemBuilder: (_) => const [
-                  PopupMenuItem(
-                    value: 'delete',
-                    child: Text('删除这个目标'),
-                  ),
+                  PopupMenuItem(value: 'delete', child: Text('删除这个目标')),
                 ],
               ),
             ],
@@ -341,9 +332,7 @@ class _GoalCard extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                goal.remaining <= 0.005
-                    ? '存满啦'
-                    : '还差 ${yuan(goal.remaining)}',
+                goal.remaining <= 0.005 ? '存满啦' : '还差 ${yuan(goal.remaining)}',
                 style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w700,
@@ -422,10 +411,7 @@ class _CompletedGoalCard extends StatelessWidget {
                   completedAt == null
                       ? '已经存满'
                       : '完成于 ${shortMonthDay(completedAt)} · ${yuan(goal.targetAmount)}',
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: AppColors.hint,
-                  ),
+                  style: const TextStyle(fontSize: 10.5, color: AppColors.hint),
                 ),
               ],
             ),
@@ -547,7 +533,9 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
               const SizedBox(height: 14),
               TextField(
                 controller: _amountController,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 textInputAction: TextInputAction.done,
                 inputFormatters: [
                   TextInputFormatter.withFunction((oldValue, newValue) {
@@ -574,7 +562,8 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
                     _QuickAmount(
                       value: value,
                       selected:
-                          _amountController.text.trim() == value.toStringAsFixed(0),
+                          _amountController.text.trim() ==
+                          value.toStringAsFixed(0),
                       onTap: () => setState(() {
                         _amountController.text = value.toStringAsFixed(0);
                         _error = null;

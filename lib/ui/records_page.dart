@@ -12,6 +12,7 @@ import 'widgets/common.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/record_tile.dart';
 import 'widgets/soft_card.dart';
+import 'widgets/liquid_glass.dart';
 
 /// 全部流水。只做浏览、筛选、删除，不做复杂筛选器。
 class RecordsPage extends StatefulWidget {
@@ -43,17 +44,15 @@ class _RecordsPageState extends State<RecordsPage> {
     }
     await AppScope.of(context).deleteRecord(record.id);
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('删掉了 下次花之前多想一秒')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('删掉了 下次花之前多想一秒')));
   }
 
   Future<void> _openDetail(MoneyRecord record) async {
-    final shouldDelete = await showModalBottomSheet<bool>(
+    final shouldDelete = await showGlassSheet<bool>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
-      backgroundColor: AppColors.surface,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => _RecordDetailSheet(record: record),
     );
@@ -157,16 +156,14 @@ class _RecordsPageState extends State<RecordsPage> {
                     ? Icons.receipt_long_outlined
                     : Icons.filter_alt_off_outlined,
                 title: _filter == null ? '还没有流水' : '这里还是空的',
-                message: _filter == null
-                    ? '从第一笔开始 慢慢就知道钱去哪了'
-                    : '换个筛选看看 或者去记一笔',
+                message: _filter == null ? '从第一笔开始 慢慢就知道钱去哪了' : '换个筛选看看 或者去记一笔',
                 actionLabel: '记一笔',
                 onAction: _addRecord,
               ),
             )
           else
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 120),
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
               sliver: SliverList.builder(
                 itemCount: days.length,
                 itemBuilder: (context, index) {
@@ -207,11 +204,22 @@ class _FilterChip extends StatelessWidget {
         duration: const Duration(milliseconds: 150),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? AppColors.navy : AppColors.surface,
+          color: selected
+              ? AppColors.navy.withValues(alpha: 0.94)
+              : Colors.white.withValues(alpha: 0.52),
           borderRadius: BorderRadius.circular(999),
           border: Border.all(
-            color: selected ? AppColors.navy : AppColors.line,
+            color: selected
+                ? Colors.white.withValues(alpha: 0.20)
+                : Colors.white.withValues(alpha: 0.72),
           ),
+          boxShadow: [
+            BoxShadow(
+              color: AppColors.navy.withValues(alpha: selected ? 0.14 : 0.05),
+              blurRadius: 14,
+              offset: const Offset(0, 5),
+            ),
+          ],
         ),
         child: Text(
           label,
@@ -273,8 +281,7 @@ class _DayGroup extends StatelessWidget {
                     color: AppColors.coralInk,
                   ),
                 ),
-              if (expense > 0.005 && income > 0.005)
-                const SizedBox(width: 8),
+              if (expense > 0.005 && income > 0.005) const SizedBox(width: 8),
               if (income > 0.005)
                 Text(
                   '收入 ${yuan(income)}',
@@ -296,8 +303,10 @@ class _DayGroup extends StatelessWidget {
                   record: records[i],
                   onTap: () => onTapRecord(records[i]),
                   onLongPress: () => onLongPressRecord(records[i]),
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 2, vertical: 10),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 2,
+                    vertical: 10,
+                  ),
                 ),
                 if (i != records.length - 1)
                   const Divider(height: 1, indent: 54),

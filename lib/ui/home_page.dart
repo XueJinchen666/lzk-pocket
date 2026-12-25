@@ -11,25 +11,21 @@ import 'settings_page.dart';
 import 'widgets/agent_sticker.dart';
 import 'widgets/charts.dart';
 import 'widgets/common.dart';
+import 'widgets/liquid_glass.dart';
 import 'widgets/record_tile.dart';
 import 'widgets/soft_card.dart';
 import 'widgets/weekly_report.dart';
 
 /// 首页：先看“还能花多少”，再看预算、目标、最近的流水。
 class HomePage extends StatelessWidget {
-  const HomePage({
-    super.key,
-    required this.onGoTab,
-    required this.onAddRecord,
-  });
+  const HomePage({super.key, required this.onGoTab, required this.onAddRecord});
 
   final ValueChanged<int> onGoTab;
   final VoidCallback onAddRecord;
 
   void _openSettings(BuildContext context) {
-    Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-    );
+    Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   @override
@@ -43,7 +39,8 @@ class HomePage extends StatelessWidget {
     return SafeArea(
       bottom: false,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 120),
+        // 底部留出悬浮 Dock + 记一笔按钮的高度，最后一张卡片不会被挡住。
+        padding: const EdgeInsets.fromLTRB(20, 10, 20, 150),
         children: [
           PageHeader(
             padding: EdgeInsets.zero,
@@ -58,8 +55,12 @@ class HomePage extends StatelessWidget {
                   onPressed: () => _openSettings(context),
                   tooltip: '设置',
                   style: IconButton.styleFrom(
-                    backgroundColor: AppColors.surface,
-                    side: const BorderSide(color: AppColors.line),
+                    backgroundColor: Colors.white.withValues(alpha: 0.56),
+                    side: BorderSide(
+                      color: Colors.white.withValues(alpha: 0.78),
+                    ),
+                    elevation: 2,
+                    shadowColor: AppColors.navy.withValues(alpha: 0.22),
                   ),
                   icon: const Icon(Icons.settings_outlined, size: 21),
                 ),
@@ -143,19 +144,13 @@ class HomePage extends StatelessWidget {
           if (firstGoal == null)
             _NoGoalCard(onTap: () => onGoTab(2))
           else ...[
-            _GoalPreview(
-              goal: firstGoal,
-              onTap: () => onGoTab(2),
-            ),
+            _GoalPreview(goal: firstGoal, onTap: () => onGoTab(2)),
             if (activeGoals.length > 1)
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 4),
                 child: Text(
                   '还有 ${activeGoals.length - 1} 个目标没存满 去存钱页看看',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.hint,
-                  ),
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
                 ),
               ),
           ],
@@ -210,130 +205,128 @@ class _BalanceCard extends StatelessWidget {
     const cream = Color(0xFFF4EBDC);
     final softCream = cream.withValues(alpha: 0.72);
 
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(28),
-      child: Container(
-        color: AppColors.navy,
-        child: Stack(
-          children: [
-            Positioned(
-              right: -42,
-              top: -52,
-              child: Container(
-                width: 160,
-                height: 160,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.coral.withValues(alpha: 0.18),
-                ),
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(30),
+      tint: AppColors.navy,
+      opacity: 0.94,
+      shadowBlur: 30,
+      borderColor: Colors.white.withValues(alpha: 0.20),
+      child: Stack(
+        children: [
+          Positioned(
+            right: -42,
+            top: -52,
+            child: Container(
+              width: 160,
+              height: 160,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.coral.withValues(alpha: 0.18),
               ),
             ),
-            Positioned(
-              right: 46,
-              bottom: -56,
-              child: Container(
-                width: 150,
-                height: 150,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: AppColors.mint.withValues(alpha: 0.13),
-                ),
+          ),
+          Positioned(
+            right: 46,
+            bottom: -56,
+            child: Container(
+              width: 150,
+              height: 150,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.mint.withValues(alpha: 0.13),
               ),
             ),
-            Positioned(
-              right: 10,
-              top: 54,
-              child: Icon(
-                Icons.savings_rounded,
-                size: 92,
-                color: cream.withValues(alpha: 0.07),
-              ),
+          ),
+          Positioned(
+            right: 10,
+            top: 54,
+            child: Icon(
+              Icons.savings_rounded,
+              size: 92,
+              color: cream.withValues(alpha: 0.07),
             ),
-            Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Pill(
-                        text: '离线小金库',
-                        color: cream,
-                        background: Color(0x1AFFFFFF),
-                        icon: Icons.wifi_off_rounded,
-                      ),
-                      const Spacer(),
-                      Text(
-                        '只在这台手机',
-                        style: TextStyle(
-                          fontSize: 10.5,
-                          fontWeight: FontWeight.w600,
-                          color: softCream.withValues(alpha: 0.66),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text(
-                    '现在能自由花',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                      color: softCream,
+          ),
+          Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    const Pill(
+                      text: '离线小金库',
+                      color: cream,
+                      background: Color(0x1AFFFFFF),
+                      icon: Icons.wifi_off_rounded,
                     ),
-                  ),
-                  const SizedBox(height: 3),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(
-                      yuan(balance),
-                      maxLines: 1,
-                      style: const TextStyle(
-                        fontSize: 35,
-                        height: 1.25,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                        color: cream,
+                    const Spacer(),
+                    Text(
+                      '只在这台手机',
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: softCream.withValues(alpha: 0.66),
                       ),
                     ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                Text(
+                  '现在能自由花',
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: softCream,
                   ),
-                  const SizedBox(height: 18),
-                  Divider(
-                    height: 1,
-                    color: cream.withValues(alpha: 0.14),
+                ),
+                const SizedBox(height: 3),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(
+                    yuan(balance),
+                    maxLines: 1,
+                    style: const TextStyle(
+                      fontSize: 35,
+                      height: 1.25,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: -0.5,
+                      color: cream,
+                    ),
                   ),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: _HeroStat(
-                          label: '目标里留着',
-                          value: reserved > 0.005 ? yuan(reserved) : '还没存',
-                        ),
+                ),
+                const SizedBox(height: 18),
+                Divider(height: 1, color: cream.withValues(alpha: 0.14)),
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _HeroStat(
+                        label: '目标里留着',
+                        value: reserved > 0.005 ? yuan(reserved) : '还没存',
                       ),
-                      Container(
-                        width: 1,
-                        height: 28,
-                        color: cream.withValues(alpha: 0.12),
+                    ),
+                    Container(
+                      width: 1,
+                      height: 28,
+                      color: cream.withValues(alpha: 0.12),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: _HeroStat(
+                        label: '本月结余',
+                        value: yuan(monthNet),
+                        valueColor: monthNet < -0.005
+                            ? const Color(0xFFFFC7C7)
+                            : cream,
                       ),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: _HeroStat(
-                          label: '本月结余',
-                          value: yuan(monthNet),
-                          valueColor: monthNet < -0.005
-                              ? const Color(0xFFFFC7C7)
-                              : cream,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -395,8 +388,8 @@ class _CoolingEntryCard extends StatelessWidget {
     final subtitle = due > 0
         ? '有 $due 件到期了 去看看还想不想要'
         : total > 0
-            ? '$total 件在冷静区 先别急着下单'
-            : '想买的东西 先放三天再说';
+        ? '$total 件在冷静区 先别急着下单'
+        : '想买的东西 先放三天再说';
 
     return SoftCard(
       onTap: onTap,
@@ -436,10 +429,7 @@ class _CoolingEntryCard extends StatelessWidget {
                   subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 10.5,
-                    color: AppColors.hint,
-                  ),
+                  style: const TextStyle(fontSize: 10.5, color: AppColors.hint),
                 ),
               ],
             ),
@@ -472,18 +462,18 @@ class _SnackBudgetCard extends StatelessWidget {
     final color = ratio >= 1
         ? AppColors.coral
         : ratio >= 0.7
-            ? AppColors.amber
-            : AppColors.mint;
+        ? AppColors.amber
+        : AppColors.mint;
     final pillColor = ratio >= 1
         ? AppColors.coralInk
         : ratio >= 0.7
-            ? AppColors.amberInk
-            : AppColors.mintInk;
+        ? AppColors.amberInk
+        : AppColors.mintInk;
     final pillBackground = ratio >= 1
         ? AppColors.coralSoft
         : ratio >= 0.7
-            ? AppColors.amberSoft
-            : AppColors.mintSoft;
+        ? AppColors.amberSoft
+        : AppColors.mintSoft;
 
     return SoftCard(
       padding: const EdgeInsets.fromLTRB(16, 16, 16, 15),
@@ -699,10 +689,7 @@ class _GoalPreview extends StatelessWidget {
               const Spacer(),
               const Text(
                 '点一下去存',
-                style: TextStyle(
-                  fontSize: 11,
-                  color: AppColors.hint,
-                ),
+                style: TextStyle(fontSize: 11, color: AppColors.hint),
               ),
             ],
           ),
@@ -755,10 +742,7 @@ class _NoGoalCard extends StatelessWidget {
                 SizedBox(height: 3),
                 Text(
                   '想买什么 先给它立个目标',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.inkSoft,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
                 ),
               ],
             ),
@@ -814,18 +798,12 @@ class _NoRecordCard extends StatelessWidget {
                 SizedBox(height: 3),
                 Text(
                   '点一下 记下第一笔',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    color: AppColors.inkSoft,
-                  ),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.inkSoft),
                 ),
               ],
             ),
           ),
-          TextButton(
-            onPressed: onAddRecord,
-            child: const Text('记一笔'),
-          ),
+          TextButton(onPressed: onAddRecord, child: const Text('记一笔')),
         ],
       ),
     );
