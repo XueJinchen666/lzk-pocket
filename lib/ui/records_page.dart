@@ -53,8 +53,6 @@ class _RecordsPageState extends State<RecordsPage> {
   Future<void> _openDetail(MoneyRecord record) async {
     final shouldDelete = await showGlassSheet<bool>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => _RecordDetailSheet(record: record),
     );

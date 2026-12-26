@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../app_scope.dart';
 import '../core/format.dart';
@@ -26,7 +27,7 @@ class HomePage extends StatelessWidget {
 
   void _openSettings(BuildContext context) {
     Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+        .push(glassPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   @override
@@ -39,12 +40,9 @@ class HomePage extends StatelessWidget {
 
     return CollapsingHeader(
       title: '小金库',
-      trailing: IconButton(
-        onPressed: () => _openSettings(context),
-        tooltip: '设置',
-        padding: EdgeInsets.zero,
-        constraints: const BoxConstraints.tightFor(width: 34, height: 34),
-        icon: const Icon(Icons.settings_outlined, size: 18),
+      trailing: _SettingsGlassButton(
+        onTap: () => _openSettings(context),
+        compact: true,
       ),
       child: SafeArea(
         bottom: false,
@@ -61,18 +59,8 @@ class HomePage extends StatelessWidget {
                 children: [
                   const AgentSticker('ace', size: 38),
                   const SizedBox(width: 6),
-                  IconButton(
-                    onPressed: () => _openSettings(context),
-                    tooltip: '设置',
-                    style: IconButton.styleFrom(
-                      backgroundColor: Colors.white.withValues(alpha: 0.56),
-                      side: BorderSide(
-                        color: Colors.white.withValues(alpha: 0.78),
-                      ),
-                      elevation: 2,
-                      shadowColor: AppColors.navy.withValues(alpha: 0.22),
-                    ),
-                    icon: const Icon(Icons.settings_outlined, size: 21),
+                  _SettingsGlassButton(
+                    onTap: () => _openSettings(context),
                   ),
                 ],
               ),
@@ -125,7 +113,7 @@ class HomePage extends StatelessWidget {
             _CoolingEntryCard(
               store: store,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const CoolingPage()),
+                glassPageRoute<void>(builder: (_) => const CoolingPage()),
               ),
             ),
 
@@ -765,6 +753,41 @@ class _NoRecordCard extends StatelessWidget {
           ),
           TextButton(onPressed: onAddRecord, child: const Text('记一笔')),
         ],
+      ),
+    );
+  }
+}
+
+/// 常驻右上角的设置按钮：页头完整时在角落，滚动后收进小胶囊。
+/// 两处都使用同一块可按压的液态玻璃，不会在滚动时消失。
+class _SettingsGlassButton extends StatelessWidget {
+  const _SettingsGlassButton({required this.onTap, this.compact = false});
+
+  final VoidCallback onTap;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    final side = compact ? 32.0 : 40.0;
+    return LiquidGlass(
+      borderRadius: BorderRadius.circular(side / 2),
+      padding: EdgeInsets.zero,
+      tint: Colors.white,
+      opacity: 0.54,
+      gloss: 1.25,
+      shadowBlur: compact ? 12 : 18,
+      onTap: () {
+        HapticFeedback.selectionClick();
+        onTap();
+      },
+      child: SizedBox(
+        width: side,
+        height: side,
+        child: Icon(
+          Icons.settings_outlined,
+          size: compact ? 17 : 20,
+          color: AppColors.ink,
+        ),
       ),
     );
   }

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
@@ -19,22 +20,24 @@ class GlassAmbientBackground extends StatefulWidget {
   State<GlassAmbientBackground> createState() => _GlassAmbientBackgroundState();
 }
 
-class _GlassAmbientBackgroundState extends State<GlassAmbientBackground>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _cloud;
+class _GlassAmbientBackgroundState extends State<GlassAmbientBackground> {
+  // 背景只负责慢慢变色，不需要每秒重画 60 次。5 次/秒足够顺滑，
+  // 可以省下大量全屏渐变和后续玻璃采样/合成的开销。
+  Timer? _timer;
+  double _phase = 0;
 
   @override
   void initState() {
     super.initState();
-    _cloud = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 36),
-    )..repeat();
+    _timer = Timer.periodic(const Duration(milliseconds: 200), (_) {
+      if (!mounted || MediaQuery.disableAnimationsOf(context)) return;
+      setState(() => _phase = (_phase + 0.2 / 36) % 1.0);
+    });
   }
 
   @override
   void dispose() {
-    _cloud.dispose();
+    _timer?.cancel();
     super.dispose();
   }
 
@@ -43,15 +46,12 @@ class _GlassAmbientBackgroundState extends State<GlassAmbientBackground>
     final still = MediaQuery.disableAnimationsOf(context);
     return IgnorePointer(
       child: RepaintBoundary(
-        child: AnimatedBuilder(
-          animation: _cloud,
-          builder: (context, _) => CustomPaint(
-            painter: _FluidCloudPainter(
-              time: still ? 0 : _cloud.value,
-              still: still,
-            ),
-            child: const SizedBox.expand(),
+        child: CustomPaint(
+          painter: _FluidCloudPainter(
+            time: still ? 0 : _phase,
+            still: still,
           ),
+          child: const SizedBox.expand(),
         ),
       ),
     );
@@ -442,71 +442,70 @@ class _GlassFinishPainter extends CustomPainter {
   }
 }
 
-/// 底部弹窗的玻璃外壳。和 [showGlassSheet] 搭配使用。
-class GlassSheetSurface extends StatelessWidget {
-  const GlassSheetSurface({super.key, required this.child});
+/// 设置页、冷静清单这类二级页面自带的静态柔光底。
+///
+/// 它们原来直接使用透明的 Scaffold，页面切换时会透出上一页，看起来像残影。
+/// 给路由自己铺一层不透明的柔光底，既遮住上一页，也省掉重复的全屏云动画。
+class GlassRouteCanvas extends StatelessWidget {
+  const GlassRouteCanvas({super.key, required this.child});
 
   final Widget child;
 
   @override
   Widget build(BuildContext context) {
-    const radius = BorderRadius.vertical(top: Radius.circular(38));
-    final shape = RoundedSuperellipseBorder(borderRadius: radius);
-
-    final glass = ClipPath(
-      clipper: ShapeBorderClipper(shape: shape),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
-        child: CustomPaint(
-          foregroundPainter: const _GlassFinishPainter(
-            borderRadius: radius,
-            dark: false,
-            borderColor: null,
-            borderWidth: 1.25,
-            gloss: 1.05,
-          ),
-          child: DecoratedBox(
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xE6FFFDF9),
-                  Color(0xD9F8F4EF),
-                  Color(0xE6F6EFF5),
-                ],
-                stops: [0, 0.52, 1],
-              ),
-            ),
-            child: child,
-          ),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFF9F4F0),
+            Color(0xFFF1F7F3),
+            Color(0xFFFAF2F4),
+          ],
+          stops: [0, 0.55, 1],
         ),
       ),
-    );
-
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        borderRadius: radius,
-        boxShadow: [
-          BoxShadow(
-            color: AppColors.navy.withValues(alpha: 0.17),
-            blurRadius: 42,
-            offset: const Offset(0, -10),
-            spreadRadius: -4,
-          ),
-        ],
-      ),
-      child: glass,
+      child: child,
     );
   }
+}
+
+/// 二级页面的“Q 弹滚入”路由。
+///
+/// 不用 Cupertino 的推入式转场：那个会滑出半透明残影。这里用
+/// easeOutBack 的轻微冲刺＋回弹，像果冻被推上来后稳住。
+/// 页面本身是不透明的柔光底，所以回弹过程中看不到旧页面。
+Route<T> glassPageRoute<T>({required WidgetBuilder builder}) {
+  return PageRouteBuilder<T>(
+    transitionDuration: const Duration(milliseconds: 460),
+    reverseTransitionDuration: const Duration(milliseconds: 300),
+    pageBuilder: (context, animation, secondaryAnimation) =>
+        GlassRouteCanvas(child: builder(context)),
+    transitionsBuilder: (context, animation, secondaryAnimation, child) {
+      final curved = CurvedAnimation(
+        parent: animation,
+        curve: Curves.easeOutBack,
+        reverseCurve: Curves.easeInCubic,
+      );
+      return SlideTransition(
+        position: Tween<Offset>(
+          begin: const Offset(0, 0.055),
+          end: Offset.zero,
+        ).animate(curved),
+        child: ScaleTransition(
+          scale: Tween<double>(begin: 0.94, end: 1).animate(curved),
+          child: child,
+        ),
+      );
+    },
+  );
 }
 
 /// 统一打开液态玻璃底部弹窗。替代直接调用 showModalBottomSheet。
 Future<T?> showGlassSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
-  bool isScrollControlled = false,
-  bool useSafeArea = true,
   BoxConstraints? constraints,
 }) {
   // 用官方的自适应高度弹窗来承载所有底部面板：它自带液态玻璃的

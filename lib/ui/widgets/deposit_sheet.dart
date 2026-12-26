@@ -21,8 +21,6 @@ Future<GoalDepositOutcome?> showDepositSheet(
 ) {
   return showGlassSheet<GoalDepositOutcome>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
     constraints: const BoxConstraints(maxWidth: 560),
     builder: (sheetContext) {
       return Padding(

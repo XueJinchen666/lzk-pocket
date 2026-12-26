@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 
 /// 小金库的配色：奶油底 + 深海军蓝 + 低饱和珊瑚红。
@@ -159,17 +158,6 @@ ThemeData buildAppTheme() {
     splashColor: Colors.transparent,
     highlightColor: Colors.transparent,
     visualDensity: VisualDensity.standard,
-    // 页面切换也改用从右侧滑入的 iOS 曲线，而不是安卓默认的原地缩放。
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.fuchsia: CupertinoPageTransitionsBuilder(),
-      },
-    ),
     appBarTheme: const AppBarTheme(
       backgroundColor: Colors.transparent,
       surfaceTintColor: Colors.transparent,

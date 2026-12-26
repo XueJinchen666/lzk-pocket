@@ -146,13 +146,14 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 - 暖色柔光背景，卡片、周报卡和弹窗都是半透明果冻玻璃：超椭圆圆角、白边、高光；
 - 底部是官方 `GlassTabBar`（首页 / 流水 / 存钱 / 统计 / 勋章），选中镜片可以按住左右拖，拖过标签时有折射与弹簧回弹；
 - 「记一笔」是右侧独立的 `GlassButton`，按下去也会 Q 弹拉伸，不挡页面内容；
-- 卡片、分段按钮、开关、底部弹窗和页面转场都使用官方 `liquid_glass_widgets` 1.33.0 的 `GlassContainer`、`GlassModalSheet`、`GlassSwitch`、`GlassPage` 体系；
+- 卡片、底部弹窗和底栏使用官方 `liquid_glass_widgets` 1.33.0 的 `GlassContainer`、`GlassModalSheet`、`GlassTabBar`、`GlassPage` 体系；
 - 没有自己写十款备用底栏；v1.8.0 起只保留官方这一套。
 - v1.4.0 继续打磨：超椭圆圆角、玻璃高光与按压回弹；Dock 指示条滑动、图标弹性放大；
 - 全局 iOS 风格页面滑入、回弹滚动；流水筛选和收支切换使用会滑动的玻璃分段控件；
-- 设置里的开关换成 iOS 风格。
+- 设置里的开关保留原来的珊瑚色 Material 样式（v1.9.0 起不再使用 iOS 绿开关）。
 - **v1.5.0 流畅优化**：移除了会造成安卓掉帧的大面积实时背景模糊，改用半透明渐变、镜面高光和柔和阴影来保留果冻玻璃的观感；页面转场、滚动和弹窗都更轻快。
 - **v1.6.0 ~ v1.7.0（已归档）**：曾做过十款可切换底栏、手写的白色磨砂透镜、柔光背景和滚动收起的玻璃标题。v1.8.0 把这套手写底栏换成了官方组件，旧实验室入口已移除。
+- **v1.9.0 性能与手感**：官方玻璃档位降到 standard，背景柔光改为 5 帧/秒，底栏镜片回弹加速；删掉未用的手写玻璃外壳与多余参数；设置/冷静清单改用不透明的柔光底 + easeOutBack 弹入路由，消除设置页转场残影；右上角设置按钮两态都用可按压液态玻璃；音效开关改回原来的珊瑚色；
 - **v1.8.0 官方液态玻璃**：接入 `liquid_glass_widgets` 1.33.0 —— 可拖拽的 `GlassTabBar`、自适应高度的 `GlassModalSheet` 面板、`GlassContainer` 卡片、`GlassSwitch` 开关、`GlassPage` 共享渲染层；`记一笔` 换成带拉伸回弹的 `GlassButton`。
 
 > 这是一套独立的苹果风格实现，不是苹果公司的代码；它与 iOS 的观感接近，但系统内部算法不会完全一样。
@@ -208,7 +209,7 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 | 音效 | Android 原生 `SoundPool`，通过 MethodChannel 播放 `res/raw` 里的 wav |
 | 状态管理 | `ChangeNotifier` + `InheritedNotifier`，没有引入额外状态库 |
 | 目标平台 | Android（`flutter create` 时同时生成了 Web，仅用于开发预览） |
-| 当前版本 | 1.8.0+9（官方 GlassTabBar + GlassModalSheet + GlassSwitch） |
+| 当前版本 | 1.9.0+10（官方 GlassTabBar + GlassModalSheet + GlassContainer） |
 
 **第三方依赖 3 个**：`hive`、`hive_flutter`（本地存储），以及 `liquid_glass_widgets` 1.33.0（MIT，本地渲染的官方液态玻璃组件库，不含任何联网逻辑或统计 SDK）。国际化用 Flutter 自带的 `flutter_localizations`，自动更新用 `dart:io HttpClient`。
 
@@ -335,7 +336,7 @@ storeFile=/绝对路径/lzk-release.jks
 ```bash
 git init
 git add .
-git commit -m "feat: 小金库 v1.8.0，官方液态玻璃组件"
+git commit -m "feat: 小金库 v1.9.0，性能与手感液态玻璃组件"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -344,7 +345,7 @@ git push -u origin main
 ### 用 GitHub Release 发布 APK
 
 1. 打开仓库页面 → 右侧 **Releases** → **Draft a new release**；
-2. Tag 填 `v1.8.0`，标题填「小金库 v1.8.0」；
+2. Tag 填 `v1.9.0`，标题填「小金库 v1.9.0」；
 3. 上传 `build/app/outputs/flutter-apk/app-release.apk`；
 4. 写一点更新说明，点 **Publish release**；
 5. 别人在 Release 页面点 APK 就能下载安装。
@@ -456,7 +457,8 @@ Hive 会在这台手机的 App 私有目录里创建四个 box：
 
 ## 更新记录
 
-- **v1.8.0**：全面接入 `liquid_glass_widgets` 1.33.0 官方液态玻璃组件 —— 可拖拽折射的 GlassTabBar、带 Q 弹拉伸的 GlassButton、GlassContainer 卡片、GlassSwitch 开关、GlassModalSheet 底部面板、GlassPage 渲染层；移除旧手写十款底栏、设置里的底栏实验室和手写透镜代码；保留 v1.7.0 的静态柔光背景、滚动收起玻璃标题和隐藏底部手势线。
+- **v1.9.0**：性能与手感优化 —— 官方玻璃统一 standard 档、背景柔光降到 5fps、GlassTabBar 镜片拉伸/回弹缩短；删掉未用手写外壳与参数；设置/冷静清单路由改成不透明柔光底 + Q 弹滚入（残影修复）；右上角设置按钮常驻并改为液态玻璃；音效开关改回原来的珊瑚色样式。
+- **v1.8.0**：全面接入 `liquid_glass_widgets` 1.33.0 官方液态玻璃组件 —— 可拖拽折射的 GlassTabBar、带 Q 弹拉伸的 GlassButton、GlassContainer 卡片、GlassSheet/GlassModalSheet 底部面板、GlassPage 渲染层；移除旧手写十款底栏、设置里的底栏实验室和手写透镜代码；保留 v1.7.0 的静态柔光背景、滚动收起玻璃标题和隐藏底部手势线。
 - **v1.7.0**：白色磨砂透镜（更通透，拖拽带回弹和折光），流体柔光背景，滚动自动收起的玻璃标题，隐藏底部手势条保留状态栏；去掉每次启动的随机提示和首页「今日一句」。
 - **v1.6.0**：底栏实验室 —— 十款风格动态底栏（伸缩标签 / 浮岛让位 / 弹线落点 / 磨砂透镜 / 翻面选中 / 环轨居中 / 抽屉书签 / 聚光追踪 / 双岛开合 / 墨滴相连），点击、按住横滑都能切换；选择保存在本机，默认「磨砂透镜」。
 - **v1.5.0**：性能修复 —— 移除大面积实时 `BackdropFilter`，保留玻璃渐变/高光/阴影；更新仓库改为开箱即用，设置页显示「已内置」并可自定义，下载前检查文件完整性。
@@ -517,7 +519,7 @@ App 里的「存钱率」「预算」只是帮助养成习惯的小工具，不�
 - 制作人：**薛景辰**
 - 首席体验官：**李政坤**
 - 技术栈：Flutter 3.50.3 / Dart 3.14.3 / Hive
-- 版本：v1.8.0+9
+- 版本：v1.9.0+10
 - 许可：MIT
 
 ---

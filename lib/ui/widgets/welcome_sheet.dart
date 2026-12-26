@@ -10,8 +10,6 @@ import 'liquid_glass.dart';
 Future<void> showWelcomeSheet(BuildContext context) {
   return showGlassSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
     builder: (sheetContext) => const _WelcomeSheet(),
   );
 }

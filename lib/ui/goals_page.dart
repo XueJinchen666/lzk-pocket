@@ -30,8 +30,6 @@ class _GoalsPageState extends State<GoalsPage> {
   Future<void> _addGoal() async {
     final draft = await showGlassSheet<GoalDraft>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (_) => const _NewGoalSheet(),
     );

@@ -68,7 +68,18 @@ class PocketApp extends StatelessWidget {
         builder: (context, child) => GlassTheme(
           // 官方 GlassTabBar / GlassContainer / GlassModalSheet 的 iOS 27
           // 渲染参数。亮度跟随我们的浅色 Material Theme。
-          data: const GlassThemeData.ios27(),
+          // 保留 iOS 27 的造型与高光，只把逐像素的着色器档位降到
+          // standard：观感基本一致，滚动/切页时的合成开销明显更低。
+          // 之前默认的 premium 会在多个玻璃控件同时出现时持续吃 GPU，
+          // 手机用一会儿就会发热、掉帧。
+          data: GlassThemeData.ios27().copyWith(
+            light: GlassThemeData.ios27().light.copyWith(
+              quality: GlassQuality.standard,
+            ),
+            dark: GlassThemeData.ios27().dark.copyWith(
+              quality: GlassQuality.standard,
+            ),
+          ),
           child: MediaQuery.withClampedTextScaling(
             minScaleFactor: 0.9,
             maxScaleFactor: 1.25,

@@ -124,6 +124,18 @@ class _AppShellState extends State<AppShell> {
           selectedLabelColor: AppColors.ink,
           unselectedLabelColor: AppColors.inkSoft,
           pressScale: 1.06,
+          quality: GlassQuality.standard,
+          // 原厂节奏走完整一段要 410–660ms，手指已经到下一格但镜片还在追。
+          // 把拉伸、回弹和拖尾都缩短，保留 Q 弹但不再拖泥带水。
+          indicatorJelly: const IndicatorJellyPhysics(
+            travelStretchDuration: Duration(milliseconds: 250),
+            travelStretchHold: Duration(milliseconds: 55),
+            travelStretchRelaxDuration: Duration(milliseconds: 220),
+            travelFlattenDuration: Duration(milliseconds: 230),
+            travelFlattenHold: Duration(milliseconds: 140),
+            trailingDuration: Duration(milliseconds: 380),
+            dragTrailingDuration: Duration(milliseconds: 120),
+          ),
         ),
       ),
     );

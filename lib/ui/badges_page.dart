@@ -150,7 +150,6 @@ class BadgesPage extends StatelessWidget {
   }) {
     showGlassSheet<void>(
       context: context,
-      useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 560),
       builder: (context) => SafeArea(
         top: false,

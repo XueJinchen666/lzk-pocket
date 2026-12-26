@@ -219,7 +219,6 @@ class _RecordCalendarState extends State<RecordCalendar> {
 
     showGlassSheet<void>(
       context: context,
-      useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 620),
       builder: (sheetContext) => SafeArea(
         top: false,

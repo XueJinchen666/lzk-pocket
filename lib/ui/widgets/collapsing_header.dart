@@ -70,7 +70,7 @@ class _CollapsingHeaderState extends State<CollapsingHeader> {
                       padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
                       borderRadius: BorderRadius.circular(24),
                       tint: Colors.white,
-                      opacity: 0.62,
+                      opacity: 0.78,
                       shadowBlur: 18,
                       gloss: 1.15,
                       child: Row(

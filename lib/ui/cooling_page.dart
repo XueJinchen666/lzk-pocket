@@ -103,8 +103,6 @@ class CoolingPage extends StatelessWidget {
   Future<void> _add(BuildContext context) async {
     final draft = await showGlassSheet<_CoolingDraft>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 620),
       builder: (_) => const _AddCoolingSheet(),
     );

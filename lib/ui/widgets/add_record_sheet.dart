@@ -14,8 +14,6 @@ import 'liquid_glass.dart';
 Future<bool?> showAddRecordSheet(BuildContext context) {
   return showGlassSheet<bool>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
     constraints: const BoxConstraints(maxWidth: 620),
     builder: (sheetContext) {
       return Padding(

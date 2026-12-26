@@ -290,8 +290,6 @@ class _HudLinesPainter extends CustomPainter {
 Future<void> showWeeklyReportSheet(BuildContext context, AppStore store) {
   return showGlassSheet<void>(
     context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
     constraints: const BoxConstraints(maxWidth: 620),
     builder: (sheetContext) => _WeeklyReportSheet(store: store),
   );

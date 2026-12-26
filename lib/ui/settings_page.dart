@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../app_info.dart';
 import '../app_scope.dart';
@@ -1006,12 +1005,11 @@ class _SwitchRow extends StatelessWidget {
                 ],
               ),
             ),
-            GlassSwitch(
+            Switch.adaptive(
               value: value,
               onChanged: onChanged,
-              width: 52,
-              height: 30,
-              activeColor: const Color(0xFF34C759),
+              activeThumbColor: AppColors.coral,
+              activeTrackColor: AppColors.coralSoft,
             ),
           ],
         ),
