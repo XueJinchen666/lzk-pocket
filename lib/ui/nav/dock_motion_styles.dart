@@ -269,26 +269,34 @@ class LensDock extends StatelessWidget {
       onAdd: onAdd,
       nav: LiquidGlass(
         borderRadius: BorderRadius.circular(36),
-        tint: const Color(0xFF0B1733),
-        opacity: 0.92,
-        gloss: 1.1,
+        // 白色透明玻璃底座：让背景的柔光透上来，像一块悬在空中的白玻璃。
+        tint: Colors.white,
+        opacity: 0.42,
+        // 只在这一小块底栏上做实时磨砂；面积小、不拖累整个页面。
+        backdropBlur: 18,
+        gloss: 1.4,
+        borderColor: Colors.white.withValues(alpha: 0.94),
         padding: const EdgeInsets.all(4),
         child: SizedBox(
           height: 72,
           child: IndexedTransition(
             index: index,
-            duration: const Duration(milliseconds: 360),
+            duration: const Duration(milliseconds: 420),
+            // easeOutBack 会稍稍冲过目标再弹回来，拖来拖去时更有弹性。
+            curve: Curves.easeOutBack,
             builder: (context, t, from, to) {
               return LayoutBuilder(
                 builder: (context, constraints) {
                   final width = constraints.maxWidth;
                   final itemWidth = width / appDockTabs.length;
                   final v = from + (to - from) * t;
-                  final flow = math.sin(math.pi * t);
+                  // 回弹超过 1 的部分用来拉伸镜片，不要把它算进正弦波里。
+                  final flow = math.sin(math.pi * t.clamp(0.0, 1.0));
+                  final overshoot = (t - 1.0).clamp(0.0, 0.2);
                   final dir = to >= from ? 1.0 : -1.0;
                   final centerX = (v + 0.5) * itemWidth;
-                  final lensW = 58 * (1 + 0.17 * flow);
-                  final lensH = 58 * (1 - 0.06 * flow);
+                  final lensW = 58 * (1 + 0.22 * flow + 0.12 * overshoot);
+                  final lensH = 58 * (1 - 0.11 * flow - 0.05 * overshoot);
                   final lensIndex = v.round().clamp(0, 4);
                   return Stack(
                     clipBehavior: Clip.none,
@@ -327,6 +335,7 @@ class LensDock extends StatelessWidget {
                           child: _LensGlass(
                             icon: appDockTabs[lensIndex].selectedIcon,
                             flow: flow,
+                            overshoot: overshoot,
                             dir: dir,
                           ),
                         ),
@@ -365,7 +374,7 @@ class _LensSlot extends StatelessWidget {
       child: Center(
         child: Opacity(
           opacity: opacity,
-          child: Icon(tab.icon, size: 23, color: const Color(0xFFEFF5FF)),
+          child: Icon(tab.icon, size: 23, color: const Color(0xFF26436D)),
         ),
       ),
     );
@@ -387,9 +396,11 @@ class _LensAuraPainter extends CustomPainter {
       Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFF648EFE).withValues(alpha: 0.28),
-            const Color(0xFF648EFE).withValues(alpha: 0),
+            Colors.white.withValues(alpha: 0.58),
+            const Color(0xFF9BC5FF).withValues(alpha: 0.26),
+            const Color(0xFF9BC5FF).withValues(alpha: 0),
           ],
+          stops: const [0, 0.42, 1],
         ).createShader(rect),
     );
     // 底部一条很淡的流动光带，移动时最容易看出来。
@@ -400,9 +411,9 @@ class _LensAuraPainter extends CustomPainter {
         ..shader = LinearGradient(
           colors: [
             const Color(0xFF9BC8FE).withValues(alpha: 0),
-            const Color(0xFF9BC8FE).withValues(alpha: 0.15),
-            const Color(0xFFDCD3FF).withValues(alpha: 0.10),
-            const Color(0xFFDCD3FF).withValues(alpha: 0),
+            Colors.white.withValues(alpha: 0.34),
+            const Color(0xFFD6E7FF).withValues(alpha: 0.18),
+            const Color(0xFF9BC8FE).withValues(alpha: 0),
           ],
         ).createShader(band),
     );
@@ -414,10 +425,16 @@ class _LensAuraPainter extends CustomPainter {
 }
 
 class _LensGlass extends StatefulWidget {
-  const _LensGlass({required this.icon, required this.flow, required this.dir});
+  const _LensGlass({
+    required this.icon,
+    required this.flow,
+    required this.overshoot,
+    required this.dir,
+  });
 
   final IconData icon;
   final double flow;
+  final double overshoot;
   final double dir;
 
   @override
@@ -439,58 +456,56 @@ class _LensGlassState extends State<_LensGlass>
 
   @override
   Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: widget.flow),
-      duration: const Duration(milliseconds: 220),
-      builder: (context, flow, _) {
-        return LayoutBuilder(
-          builder: (context, constraints) {
-            final size = constraints.biggest;
-            return AnimatedBuilder(
-              animation: _idle,
-              builder: (context, _) {
-                final twist = 0.34 + 0.18 * math.sin(_idle.value * math.pi * 2);
-                return Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    Positioned.fill(
-                      child: CustomPaint(
-                        painter: _LensGlassPainter(twist: twist),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final size = constraints.biggest;
+        return AnimatedBuilder(
+          animation: _idle,
+          builder: (context, _) {
+            final twist = 0.34 + 0.18 * math.sin(_idle.value * math.pi * 2);
+            return Stack(
+              alignment: Alignment.center,
+              children: [
+                Positioned.fill(
+                  child: CustomPaint(painter: _LensGlassPainter(twist: twist)),
+                ),
+                Transform.translate(
+                  offset: Offset(
+                    0.8 * widget.dir * widget.flow,
+                    -1.2 * widget.flow - 1.2 * widget.overshoot,
+                  ),
+                  child: Transform.rotate(
+                    angle: -0.12 * widget.dir * widget.flow,
+                    child: Transform.scale(
+                      scale: 1 - 0.10 * widget.flow - 0.05 * widget.overshoot,
+                      child: Icon(
+                        widget.icon,
+                        size: math.min(size.width, size.height) * 0.53,
+                        color: const Color(0xFF16325F),
                       ),
                     ),
-                    Transform.translate(
-                      offset: Offset(0, -1),
-                      child: Transform.rotate(
-                        angle: -0.09 * widget.dir * flow,
-                        child: Transform.scale(
-                          scale: 1 - 0.10 * flow,
-                          child: Icon(
-                            widget.icon,
-                            size: math.min(size.width, size.height) * 0.54,
-                            color: const Color(0xFF142D58),
-                          ),
-                        ),
+                  ),
+                ),
+                // 左上角一小条反光，玻璃感就靠它。
+                Positioned(
+                  left: size.width * 0.21,
+                  top: size.height * 0.14,
+                  child: Transform.rotate(
+                    angle: -0.30,
+                    child: Container(
+                      width: size.width * 0.25,
+                      height: 3.0,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.96),
+                        borderRadius: BorderRadius.circular(3),
+                        boxShadow: const [
+                          BoxShadow(color: Color(0x66FFFFFF), blurRadius: 5),
+                        ],
                       ),
                     ),
-                    // 左上角一小条反光，玻璃感就靠它。
-                    Positioned(
-                      left: size.width * 0.23,
-                      top: size.height * 0.15,
-                      child: Transform.rotate(
-                        angle: -0.26,
-                        child: Container(
-                          width: size.width * 0.21,
-                          height: 3.2,
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.82),
-                            borderRadius: BorderRadius.circular(3),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                );
-              },
+                  ),
+                ),
+              ],
             );
           },
         );
@@ -509,41 +524,73 @@ class _LensGlassPainter extends CustomPainter {
     final center = size.center(Offset.zero);
     final r = math.min(size.width, size.height) / 2;
 
+    // 悬在玻璃底座上方的一圈软影子。
     canvas.drawOval(
       Rect.fromCenter(
-        center: center.translate(0, 4),
+        center: center.translate(0, 4.5),
         width: size.width * 0.93,
-        height: size.height * 0.82,
+        height: size.height * 0.78,
       ),
       Paint()
-        ..color = const Color(0x5501092A)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 5),
+        ..color = const Color(0x5217325A)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 7),
     );
 
     final disc = Rect.fromCenter(
       center: center,
-      width: size.width - 4,
-      height: size.height - 4,
+      width: size.width - 3,
+      height: size.height - 3,
     );
+    // 镜片本体是透亮的白色，而不是蓝色实心球：从上往下能透出底下的颜色。
     canvas.drawOval(
       disc,
       Paint()
         ..shader = RadialGradient(
-          center: const Alignment(-0.48, -0.4),
-          radius: 1.32,
+          center: const Alignment(-0.48, -0.52),
+          radius: 1.38,
           colors: const [
-            Color(0xFFF7FFFF),
-            Color(0xFFCFE6FF),
-            Color(0xFFA6C9FF),
-            Color(0xFFF2FBFF),
+            Color(0xFFFFFFFF),
+            Color(0xFAFFFFFF),
+            Color(0xD6EEF8FF),
+            Color(0xEEFFFFFF),
+            Color(0xFFFFFFFF),
           ],
-          stops: const [0, 0.32, 0.7, 1],
+          stops: const [0, 0.30, 0.63, 0.86, 1],
         ).createShader(disc),
     );
 
     canvas.save();
+    canvas.clipPath(Path()..addOval(disc));
+    // 右下角透出一点冰蓝折光，左上角再补一层白光。
+    final cool = Rect.fromCircle(
+      center: center.translate(size.width * 0.2, size.height * 0.22),
+      radius: r * 0.82,
+    );
+    canvas.drawOval(
+      cool,
+      Paint()
+        ..shader = RadialGradient(
+          colors: const [Color(0x668DBAFF), Color(0x008DBAFF)],
+        ).createShader(cool),
+    );
+    final whiteGlow = Rect.fromCircle(
+      center: center.translate(-size.width * 0.17, -size.height * 0.2),
+      radius: r * 0.66,
+    );
+    canvas.drawOval(
+      whiteGlow,
+      Paint()
+        ..shader = RadialGradient(
+          colors: const [Color(0xD9FFFFFF), Color(0x00FFFFFF)],
+        ).createShader(whiteGlow),
+    );
+    canvas.restore();
+
+    canvas.save();
     canvas.translate(center.dx, center.dy);
     canvas.rotate(twist);
+
+    // 外圈亮边：白、冰蓝、深蓝交替，像一圈被光照到的玻璃切面。
     canvas.drawCircle(
       Offset.zero,
       r - 3,
@@ -553,13 +600,31 @@ class _LensGlassPainter extends CustomPainter {
         ..shader = const SweepGradient(
           colors: [
             Color(0xFFFFFFFF),
-            Color(0x55FFFFFF),
-            Color(0xAA18213D),
+            Color(0x80FFFFFF),
+            Color(0x8C1E355A),
             Color(0xCCFFFFFF),
-            Color(0x55FFFFFF),
+            Color(0x66FFFFFF),
             Color(0xFFFFFFFF),
           ],
         ).createShader(Rect.fromCircle(center: Offset.zero, radius: r)),
+    );
+    // 内圈一层反光细环，让镜片有厚度。
+    canvas.drawCircle(
+      Offset.zero,
+      r - 8,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.1
+        ..shader = const SweepGradient(
+          colors: [
+            Color(0x99FFFFFF),
+            Color(0x00FFFFFF),
+            Color(0x660F2A50),
+            Color(0x88FFFFFF),
+            Color(0x00FFFFFF),
+            Color(0x99FFFFFF),
+          ],
+        ).createShader(Rect.fromCircle(center: Offset.zero, radius: r - 8)),
     );
     canvas.drawArc(
       Rect.fromCircle(center: Offset.zero, radius: r - 7),
@@ -567,9 +632,9 @@ class _LensGlassPainter extends CustomPainter {
       1.25,
       false,
       Paint()
-        ..color = Colors.white.withValues(alpha: 0.78)
+        ..color = Colors.white.withValues(alpha: 0.96)
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.9
+        ..strokeWidth = 2.2
         ..strokeCap = StrokeCap.round,
     );
     canvas.drawArc(

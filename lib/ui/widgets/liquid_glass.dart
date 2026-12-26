@@ -1,73 +1,55 @@
+import 'dart:math' as math;
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../../core/theme.dart';
 
-/// 全 App 共用的背景：奶油底上漂着几团柔光。
+/// 全 App 共用的背景：奶油底上漂着几团慢慢流动的柔光云。
 ///
 /// 液态玻璃需要“底下有东西”才看得出通透感。这里不用图片，
 /// 只用径向渐变画柔光，避免增加包体，也不会有网络资源。
-class GlassAmbientBackground extends StatelessWidget {
+/// 六团颜色以 36 秒为周期轻轻游动，玻璃卡片下面的颜色会随呼吸变化，
+/// 但速度足够慢，不会抢正文的注意力。
+class GlassAmbientBackground extends StatefulWidget {
   const GlassAmbientBackground({super.key});
 
   @override
+  State<GlassAmbientBackground> createState() => _GlassAmbientBackgroundState();
+}
+
+class _GlassAmbientBackgroundState extends State<GlassAmbientBackground>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _cloud;
+
+  @override
+  void initState() {
+    super.initState();
+    _cloud = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 36),
+    )..repeat();
+  }
+
+  @override
+  void dispose() {
+    _cloud.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final still = MediaQuery.disableAnimationsOf(context);
     return IgnorePointer(
       child: RepaintBoundary(
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [
-                Color(0xFFF9F1E9),
-                Color(0xFFEEF5F1),
-                Color(0xFFF5ECF3),
-                Color(0xFFF8F1E6),
-              ],
-              stops: [0, 0.34, 0.68, 1],
+        child: AnimatedBuilder(
+          animation: _cloud,
+          builder: (context, _) => CustomPaint(
+            painter: _FluidCloudPainter(
+              time: still ? 0 : _cloud.value,
+              still: still,
             ),
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: const [
-              // 中央的浅白光让正文始终清楚，不会被边缘颜色压住。
-              _Glow(
-                color: Color(0xFFFFFCF6),
-                alignment: Alignment(0.05, -0.05),
-                size: 470,
-                opacity: 0.62,
-              ),
-              _Glow(
-                color: Color(0xFFE6A0AB),
-                alignment: Alignment(-0.98, -0.82),
-                size: 390,
-                opacity: 0.42,
-              ),
-              _Glow(
-                color: Color(0xFF83C7B4),
-                alignment: Alignment(1.05, -0.16),
-                size: 360,
-                opacity: 0.37,
-              ),
-              _Glow(
-                color: Color(0xFFA99BDD),
-                alignment: Alignment(-0.8, 0.68),
-                size: 390,
-                opacity: 0.31,
-              ),
-              _Glow(
-                color: Color(0xFFF0BD82),
-                alignment: Alignment(0.95, 0.9),
-                size: 340,
-                opacity: 0.29,
-              ),
-              _Glow(
-                color: Color(0xFFB3D9E5),
-                alignment: Alignment(0.16, -1.02),
-                size: 280,
-                opacity: 0.24,
-              ),
-            ],
+            child: const SizedBox.expand(),
           ),
         ),
       ),
@@ -75,40 +57,135 @@ class GlassAmbientBackground extends StatelessWidget {
   }
 }
 
-class _Glow extends StatelessWidget {
-  const _Glow({
-    required this.color,
-    required this.alignment,
-    required this.size,
-    required this.opacity,
-  });
+class _FluidCloudPainter extends CustomPainter {
+  const _FluidCloudPainter({required this.time, required this.still});
 
-  final Color color;
-  final Alignment alignment;
-  final double size;
-  final double opacity;
+  final double time;
+  final bool still;
+
+  /// 六团云的颜色、位置、大小和漂移幅度。
+  static const _clouds =
+      <
+        ({
+          Color color,
+          Alignment alignment,
+          double size,
+          double opacity,
+          double phase,
+          double driftX,
+          double driftY,
+        })
+      >[
+        // 中央的浅白光让正文始终清楚，不会被边缘颜色压住。
+        (
+          color: Color(0xFFFFFCF6),
+          alignment: Alignment(0.05, -0.05),
+          size: 470,
+          opacity: 0.62,
+          phase: 0.00,
+          driftX: 10,
+          driftY: 16,
+        ),
+        (
+          color: Color(0xFFE6A0AB),
+          alignment: Alignment(-0.98, -0.82),
+          size: 390,
+          opacity: 0.42,
+          phase: 0.18,
+          driftX: 22,
+          driftY: 18,
+        ),
+        (
+          color: Color(0xFF83C7B4),
+          alignment: Alignment(1.05, -0.16),
+          size: 360,
+          opacity: 0.37,
+          phase: 0.37,
+          driftX: 16,
+          driftY: 25,
+        ),
+        (
+          color: Color(0xFFA99BDD),
+          alignment: Alignment(-0.8, 0.68),
+          size: 390,
+          opacity: 0.31,
+          phase: 0.55,
+          driftX: 24,
+          driftY: 20,
+        ),
+        (
+          color: Color(0xFFF0BD82),
+          alignment: Alignment(0.95, 0.9),
+          size: 340,
+          opacity: 0.29,
+          phase: 0.72,
+          driftX: 15,
+          driftY: 24,
+        ),
+        (
+          color: Color(0xFFB3D9E5),
+          alignment: Alignment(0.16, -1.02),
+          size: 280,
+          opacity: 0.24,
+          phase: 0.88,
+          driftX: 18,
+          driftY: 14,
+        ),
+      ];
 
   @override
-  Widget build(BuildContext context) {
-    return Align(
-      alignment: alignment,
-      child: Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          gradient: RadialGradient(
-            colors: [
-              color.withValues(alpha: opacity),
-              color.withValues(alpha: opacity * 0.62),
-              color.withValues(alpha: 0),
-            ],
-            stops: const [0, 0.42, 1],
-          ),
-        ),
-      ),
+  void paint(Canvas canvas, Size size) {
+    final rect = Offset.zero & size;
+    // 奶油底：四个方向微微偏粉、偏薄荷、偏紫，像晨光里的窗。
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            Color(0xFFF9F1E9),
+            Color(0xFFEEF5F1),
+            Color(0xFFF5ECF3),
+            Color(0xFFF8F1E6),
+          ],
+          stops: [0, 0.34, 0.68, 1],
+        ).createShader(rect),
     );
+
+    for (final cloud in _clouds) {
+      final wave = still ? 0.0 : math.sin((time + cloud.phase) * math.pi * 2);
+      final counter = still
+          ? 0.0
+          : math.cos((time * 0.8 + cloud.phase * 1.3) * math.pi * 2);
+      // 复刻原来 Align 的布局：大光团可以一部分飘出屏幕边缘。
+      final cx =
+          size.width / 2 +
+          (size.width - cloud.size) * cloud.alignment.x / 2 +
+          wave * cloud.driftX;
+      final cy =
+          size.height / 2 +
+          (size.height - cloud.size) * cloud.alignment.y / 2 +
+          counter * cloud.driftY;
+      final breathe = still ? 1.0 : 1 + 0.065 * wave;
+      final radius = cloud.size * 0.5 * breathe;
+      final center = Offset(cx, cy);
+      final paint = Paint()
+        ..shader = RadialGradient(
+          colors: [
+            cloud.color.withValues(alpha: cloud.opacity),
+            cloud.color.withValues(alpha: cloud.opacity * 0.62),
+            cloud.color.withValues(alpha: 0),
+          ],
+          stops: const [0, 0.42, 1],
+        ).createShader(Rect.fromCircle(center: center, radius: radius));
+      canvas.drawCircle(center, radius, paint);
+    }
   }
+
+  @override
+  bool shouldRepaint(covariant _FluidCloudPainter oldDelegate) =>
+      oldDelegate.time != time || oldDelegate.still != still;
 }
 
 /// 液态玻璃容器。
@@ -125,14 +202,15 @@ class LiquidGlass extends StatelessWidget {
     this.borderRadius = const BorderRadius.all(Radius.circular(24)),
     this.padding,
     this.tint = Colors.white,
-    this.opacity = 0.58,
+    this.opacity = 0.50,
     this.borderColor,
     this.borderWidth = 1.1,
     this.shadow = true,
     this.shadowColor,
     this.shadowBlur = 24,
     this.onTap,
-    this.gloss = 1,
+    this.gloss = 1.1,
+    this.backdropBlur = 0,
   });
 
   final Widget child;
@@ -149,6 +227,10 @@ class LiquidGlass extends StatelessWidget {
 
   /// 镜面反光的强度，0 表示关闭。默认 1。
   final double gloss;
+
+  /// 可选的实时背景模糊。默认关闭（列表里大量使用会掉帧）；
+  /// 只给面积很小的底栏、镜片这类“真磨砂”关键位置按需打开。
+  final double backdropBlur;
 
   bool get _isDark => tint.computeLuminance() < 0.25;
 
@@ -195,6 +277,16 @@ class LiquidGlass extends StatelessWidget {
       clipper: ShapeBorderClipper(shape: shape),
       child: content,
     );
+
+    if (backdropBlur > 0) {
+      surface = ClipPath(
+        clipper: ShapeBorderClipper(shape: shape),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: backdropBlur, sigmaY: backdropBlur),
+          child: surface,
+        ),
+      );
+    }
 
     if (shadow) {
       final color = shadowColor ?? (dark ? Colors.black : AppColors.navy);
@@ -256,10 +348,10 @@ class _GlassPressableState extends State<_GlassPressable> {
       onTapCancel: () => _setPressed(false),
       onTap: widget.onTap,
       child: AnimatedScale(
-        scale: _pressed ? 0.972 : 1,
+        scale: _pressed ? 0.955 : 1,
         duration: _pressed
-            ? const Duration(milliseconds: 110)
-            : const Duration(milliseconds: 300),
+            ? const Duration(milliseconds: 90)
+            : const Duration(milliseconds: 360),
         curve: _pressed ? Curves.easeOutCubic : Curves.easeOutBack,
         child: widget.child,
       ),
@@ -362,24 +454,31 @@ class GlassSheetSurface extends StatelessWidget {
 
     final glass = ClipPath(
       clipper: ShapeBorderClipper(shape: shape),
-      child: CustomPaint(
-        foregroundPainter: const _GlassFinishPainter(
-          borderRadius: radius,
-          dark: false,
-          borderColor: null,
-          borderWidth: 1.25,
-          gloss: 0.95,
-        ),
-        child: DecoratedBox(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFCFFFDF9), Color(0xF9F9F4EF), Color(0xFCF5EFF4)],
-              stops: [0, 0.52, 1],
-            ),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 24, sigmaY: 24),
+        child: CustomPaint(
+          foregroundPainter: const _GlassFinishPainter(
+            borderRadius: radius,
+            dark: false,
+            borderColor: null,
+            borderWidth: 1.25,
+            gloss: 1.05,
           ),
-          child: child,
+          child: DecoratedBox(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  Color(0xE6FFFDF9),
+                  Color(0xD9F8F4EF),
+                  Color(0xE6F6EFF5),
+                ],
+                stops: [0, 0.52, 1],
+              ),
+            ),
+            child: child,
+          ),
         ),
       ),
     );

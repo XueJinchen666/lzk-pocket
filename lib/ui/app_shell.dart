@@ -1,9 +1,6 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
-import '../core/theme.dart';
 import 'badges_page.dart';
 import 'goals_page.dart';
 import 'home_page.dart';
@@ -11,7 +8,6 @@ import 'records_page.dart';
 import 'stats_page.dart';
 import 'widgets/add_record_sheet.dart';
 import 'widgets/badge_dialogs.dart';
-import 'widgets/liquid_glass.dart';
 import 'widgets/welcome_sheet.dart';
 import 'nav/app_dock.dart';
 import 'nav/dock_core.dart';
@@ -29,8 +25,6 @@ class AppShell extends StatefulWidget {
 class _AppShellState extends State<AppShell> {
   int _index = 0;
   bool _started = false;
-  OverlayEntry? _tipEntry;
-  Timer? _tipTimer;
 
   @override
   void initState() {
@@ -49,78 +43,6 @@ class _AppShellState extends State<AppShell> {
       if (!mounted) return;
       await store.markWelcomeSeen();
     }
-    if (!mounted) return;
-    if (!firstLaunch) _showStartupTip();
-  }
-
-  /// 每次冷启动随机一句。用顶部轻量浮层，5 秒后自己消失。
-  void _showStartupTip() {
-    final store = AppScope.of(context);
-    if (!store.showTips) return;
-    _hideTip();
-
-    final entry = OverlayEntry(
-      builder: (overlayContext) {
-        final top = MediaQuery.of(overlayContext).padding.top + 10;
-        return Positioned(
-          top: top,
-          left: 16,
-          right: 16,
-          child: Material(
-            color: Colors.transparent,
-            child: GestureDetector(
-              onTap: _hideTip,
-              child: LiquidGlass(
-                padding: const EdgeInsets.fromLTRB(14, 10, 8, 10),
-                borderRadius: BorderRadius.circular(22),
-                tint: AppColors.navy,
-                opacity: 0.91,
-                shadowBlur: 26,
-                borderColor: Colors.white.withValues(alpha: 0.18),
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.lightbulb_outline_rounded,
-                      size: 19,
-                      color: AppColors.amber,
-                    ),
-                    const SizedBox(width: 9),
-                    Expanded(
-                      child: Text(
-                        store.openingTip,
-                        style: const TextStyle(
-                          fontSize: 12.5,
-                          height: 1.45,
-                          color: AppColors.surface,
-                        ),
-                      ),
-                    ),
-                    IconButton(
-                      onPressed: _hideTip,
-                      icon: const Icon(Icons.close_rounded, size: 17),
-                      color: AppColors.surface.withValues(alpha: 0.72),
-                      visualDensity: VisualDensity.compact,
-                      tooltip: '关掉',
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        );
-      },
-    );
-    _tipEntry = entry;
-    Overlay.of(context).insert(entry);
-    _tipTimer = Timer(const Duration(seconds: 5), _hideTip);
-  }
-
-  void _hideTip() {
-    _tipTimer?.cancel();
-    _tipTimer = null;
-    final entry = _tipEntry;
-    _tipEntry = null;
-    if (entry != null && entry.mounted) entry.remove();
   }
 
   Future<void> _addRecord() async {
@@ -132,12 +54,6 @@ class _AppShellState extends State<AppShell> {
   void _goTab(int index) {
     if (_index == index) return;
     setState(() => _index = index);
-  }
-
-  @override
-  void dispose() {
-    _hideTip();
-    super.dispose();
   }
 
   @override

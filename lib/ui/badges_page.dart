@@ -5,6 +5,7 @@ import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
 import 'widgets/charts.dart';
+import 'widgets/collapsing_header.dart';
 import 'widgets/common.dart';
 import 'widgets/soft_card.dart';
 import 'widgets/liquid_glass.dart';
@@ -19,119 +20,122 @@ class BadgesPage extends StatelessWidget {
     final unlocked = store.unlockedBadgeCount;
     final ratio = badgeDefs.isEmpty ? 0.0 : unlocked / badgeDefs.length;
 
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 150),
-        children: [
-          const PageHeader(
-            title: '勋章',
-            subtitle: '自己知道就行',
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-            child: SoftCard(
-              color: AppColors.navy,
-              borderColor: Colors.transparent,
-              padding: const EdgeInsets.fromLTRB(18, 17, 18, 16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        '$unlocked',
-                        style: const TextStyle(
-                          fontSize: 42,
-                          height: 1,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: -1,
-                          color: AppColors.surface,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(left: 4, bottom: 4),
-                        child: Text(
-                          '/ ${badgeDefs.length}',
+    return CollapsingHeader(
+      title: '勋章',
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 150),
+          children: [
+            const PageHeader(
+              title: '勋章',
+              subtitle: '自己知道就行',
+              padding: EdgeInsets.fromLTRB(20, 16, 20, 8),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
+              child: SoftCard(
+                color: AppColors.navy,
+                borderColor: Colors.transparent,
+                padding: const EdgeInsets.fromLTRB(18, 17, 18, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Text(
+                          '$unlocked',
                           style: const TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.w600,
-                            color: Color(0x99FFFDF8),
+                            fontSize: 42,
+                            height: 1,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: -1,
+                            color: AppColors.surface,
                           ),
                         ),
-                      ),
-                      const Spacer(),
-                      const Pill(
-                        text: '慢慢来',
-                        color: AppColors.navy,
-                        background: AppColors.coral,
-                        icon: Icons.auto_awesome_rounded,
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 13),
-                  SoftProgressBar(
-                    value: ratio,
-                    color: AppColors.coral,
-                    background: const Color(0x1AFFFFFF),
-                    height: 8,
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    unlocked == 0
-                        ? '记下第一笔 它就会亮起来'
-                        : unlocked == badgeDefs.length
-                        ? '全拿到了 习惯比勋章值钱'
-                        : '已经拿到 $unlocked 枚 剩下的慢慢来',
-                    style: const TextStyle(
-                      fontSize: 11,
-                      height: 1.5,
-                      color: Color(0xB3FFFDF8),
+                        Padding(
+                          padding: const EdgeInsets.only(left: 4, bottom: 4),
+                          child: Text(
+                            '/ ${badgeDefs.length}',
+                            style: const TextStyle(
+                              fontSize: 15,
+                              fontWeight: FontWeight.w600,
+                              color: Color(0x99FFFDF8),
+                            ),
+                          ),
+                        ),
+                        const Spacer(),
+                        const Pill(
+                          text: '慢慢来',
+                          color: AppColors.navy,
+                          background: AppColors.coral,
+                          icon: Icons.auto_awesome_rounded,
+                        ),
+                      ],
                     ),
-                  ),
-                ],
+                    const SizedBox(height: 13),
+                    SoftProgressBar(
+                      value: ratio,
+                      color: AppColors.coral,
+                      background: const Color(0x1AFFFFFF),
+                      height: 8,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      unlocked == 0
+                          ? '记下第一笔 它就会亮起来'
+                          : unlocked == badgeDefs.length
+                          ? '全拿到了 习惯比勋章值钱'
+                          : '已经拿到 $unlocked 枚 剩下的慢慢来',
+                      style: const TextStyle(
+                        fontSize: 11,
+                        height: 1.5,
+                        color: Color(0xB3FFFDF8),
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-          SectionHeader(
-            title: '全部勋章',
-            actionLabel: '$unlocked / ${badgeDefs.length}',
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20),
-            child: GridView.builder(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: badgeDefs.length,
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                mainAxisSpacing: 12,
-                crossAxisSpacing: 12,
-                mainAxisExtent: 188,
-              ),
-              itemBuilder: (context, index) {
-                final badge = badgeDefs[index];
-                return _BadgeCard(
-                  badge: badge,
-                  unlocked: store.isBadgeUnlocked(badge.id),
-                  unlockedAt: store.badgeUnlockedAt(badge.id),
-                  progress: store.badgeProgress(badge.id),
-                  progressLabel: store.badgeProgressLabel(badge.id),
-                  onTap: () => _showDetail(
-                    context,
-                    badge,
+            SectionHeader(
+              title: '全部勋章',
+              actionLabel: '$unlocked / ${badgeDefs.length}',
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: GridView.builder(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: badgeDefs.length,
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 12,
+                  crossAxisSpacing: 12,
+                  mainAxisExtent: 188,
+                ),
+                itemBuilder: (context, index) {
+                  final badge = badgeDefs[index];
+                  return _BadgeCard(
+                    badge: badge,
                     unlocked: store.isBadgeUnlocked(badge.id),
                     unlockedAt: store.badgeUnlockedAt(badge.id),
                     progress: store.badgeProgress(badge.id),
                     progressLabel: store.badgeProgressLabel(badge.id),
-                  ),
-                );
-              },
+                    onTap: () => _showDetail(
+                      context,
+                      badge,
+                      unlocked: store.isBadgeUnlocked(badge.id),
+                      unlockedAt: store.badgeUnlockedAt(badge.id),
+                      progress: store.badgeProgress(badge.id),
+                      progressLabel: store.badgeProgressLabel(badge.id),
+                    ),
+                  );
+                },
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

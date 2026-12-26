@@ -9,6 +9,7 @@ import '../data/models.dart';
 import 'widgets/badge_dialogs.dart';
 import 'widgets/celebration.dart';
 import 'widgets/charts.dart';
+import 'widgets/collapsing_header.dart';
 import 'widgets/common.dart';
 import 'widgets/deposit_celebration.dart';
 import 'widgets/deposit_sheet.dart';
@@ -94,128 +95,141 @@ class _GoalsPageState extends State<GoalsPage> {
     final active = store.activeGoals;
     final completed = store.completedGoals;
 
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        padding: const EdgeInsets.only(bottom: 150),
-        children: [
-          PageHeader(
-            title: '存钱目标',
-            subtitle: '想买的东西 慢慢攒出来',
-            padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
-            trailing: TextButton.icon(
-              onPressed: _addGoal,
-              icon: const Icon(Icons.add_rounded, size: 19),
-              label: const Text('新建'),
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
-            child: SoftCard(
-              color: AppColors.navy,
-              borderColor: Colors.transparent,
-              padding: const EdgeInsets.all(18),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '进行中 ${active.length} 个目标',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w800,
-                            color: AppColors.surface,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          '已经预留 ${yuan(store.reservedInGoals)}',
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: Color(0xB3FFFDF8),
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          '预留的钱还算你的 只是先锁在目标里',
-                          style: TextStyle(
-                            fontSize: 10.5,
-                            height: 1.4,
-                            color: Color(0x80FFFDF8),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    width: 48,
-                    height: 48,
-                    decoration: BoxDecoration(
-                      color: const Color(0x1AFFFFFF),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: const Icon(
-                      Icons.savings_rounded,
-                      color: AppColors.coral,
-                      size: 26,
-                    ),
-                  ),
-                ],
+    return CollapsingHeader(
+      title: '存钱目标',
+      trailing: IconButton(
+        onPressed: _addGoal,
+        tooltip: '新建目标',
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+        icon: const Icon(Icons.add_rounded, size: 21),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 150),
+          children: [
+            PageHeader(
+              title: '存钱目标',
+              subtitle: '想买的东西 慢慢攒出来',
+              padding: const EdgeInsets.fromLTRB(20, 16, 12, 8),
+              trailing: TextButton.icon(
+                onPressed: _addGoal,
+                icon: const Icon(Icons.add_rounded, size: 19),
+                label: const Text('新建'),
               ),
             ),
-          ),
-          if (active.isEmpty)
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 0),
               child: SoftCard(
-                padding: EdgeInsets.zero,
-                child: EmptyState(
-                  icon: Icons.flag_outlined,
-                  title: '还没有进行中的目标',
-                  message: '想买什么？先给它起个名字 再定个够得着的金额',
-                  actionLabel: '新建目标',
-                  onAction: _addGoal,
+                color: AppColors.navy,
+                borderColor: Colors.transparent,
+                padding: const EdgeInsets.all(18),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            '进行中 ${active.length} 个目标',
+                            style: const TextStyle(
+                              fontSize: 16,
+                              fontWeight: FontWeight.w800,
+                              color: AppColors.surface,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            '已经预留 ${yuan(store.reservedInGoals)}',
+                            style: const TextStyle(
+                              fontSize: 12,
+                              color: Color(0xB3FFFDF8),
+                            ),
+                          ),
+                          const SizedBox(height: 2),
+                          const Text(
+                            '预留的钱还算你的 只是先锁在目标里',
+                            style: TextStyle(
+                              fontSize: 10.5,
+                              height: 1.4,
+                              color: Color(0x80FFFDF8),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      width: 48,
+                      height: 48,
+                      decoration: BoxDecoration(
+                        color: const Color(0x1AFFFFFF),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: const Icon(
+                        Icons.savings_rounded,
+                        color: AppColors.coral,
+                        size: 26,
+                      ),
+                    ),
+                  ],
                 ),
-              ),
-            )
-          else ...[
-            const SectionHeader(title: '进行中'),
-            for (final goal in active)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
-                child: _GoalCard(
-                  goal: goal,
-                  onDeposit: () => _deposit(goal),
-                  onDelete: () => _deleteGoal(goal),
-                ),
-              ),
-          ],
-          if (completed.isNotEmpty) ...[
-            SectionHeader(title: '已经完成', actionLabel: '${completed.length} 个'),
-            for (final goal in completed)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
-                child: _CompletedGoalCard(
-                  goal: goal,
-                  onDelete: () => _deleteGoal(goal),
-                ),
-              ),
-          ],
-          const Padding(
-            padding: EdgeInsets.fromLTRB(28, 26, 28, 10),
-            child: Text(
-              '存钱不是不花 是把钱花在更想的地方',
-              textAlign: TextAlign.center,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.5,
-                color: AppColors.hint,
               ),
             ),
-          ),
-        ],
+            if (active.isEmpty)
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                child: SoftCard(
+                  padding: EdgeInsets.zero,
+                  child: EmptyState(
+                    icon: Icons.flag_outlined,
+                    title: '还没有进行中的目标',
+                    message: '想买什么？先给它起个名字 再定个够得着的金额',
+                    actionLabel: '新建目标',
+                    onAction: _addGoal,
+                  ),
+                ),
+              )
+            else ...[
+              const SectionHeader(title: '进行中'),
+              for (final goal in active)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+                  child: _GoalCard(
+                    goal: goal,
+                    onDeposit: () => _deposit(goal),
+                    onDelete: () => _deleteGoal(goal),
+                  ),
+                ),
+            ],
+            if (completed.isNotEmpty) ...[
+              SectionHeader(
+                title: '已经完成',
+                actionLabel: '${completed.length} 个',
+              ),
+              for (final goal in completed)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 10),
+                  child: _CompletedGoalCard(
+                    goal: goal,
+                    onDelete: () => _deleteGoal(goal),
+                  ),
+                ),
+            ],
+            const Padding(
+              padding: EdgeInsets.fromLTRB(28, 26, 28, 10),
+              child: Text(
+                '存钱不是不花 是把钱花在更想的地方',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  height: 1.5,
+                  color: AppColors.hint,
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

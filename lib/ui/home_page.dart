@@ -10,6 +10,7 @@ import 'cooling_page.dart';
 import 'settings_page.dart';
 import 'widgets/agent_sticker.dart';
 import 'widgets/charts.dart';
+import 'widgets/collapsing_header.dart';
 import 'widgets/common.dart';
 import 'widgets/liquid_glass.dart';
 import 'widgets/record_tile.dart';
@@ -36,154 +37,162 @@ class HomePage extends StatelessWidget {
     final activeGoals = store.activeGoals;
     final firstGoal = activeGoals.isEmpty ? null : activeGoals.first;
 
-    return SafeArea(
-      bottom: false,
-      child: ListView(
-        // 底部留出悬浮 Dock + 记一笔按钮的高度，最后一张卡片不会被挡住。
-        padding: const EdgeInsets.fromLTRB(20, 10, 20, 150),
-        children: [
-          PageHeader(
-            padding: EdgeInsets.zero,
-            title: '${greeting(now)}，李政坤',
-            subtitle: fullDate(now),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const AgentSticker('ace', size: 38),
-                const SizedBox(width: 6),
-                IconButton(
-                  onPressed: () => _openSettings(context),
-                  tooltip: '设置',
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.56),
-                    side: BorderSide(
-                      color: Colors.white.withValues(alpha: 0.78),
-                    ),
-                    elevation: 2,
-                    shadowColor: AppColors.navy.withValues(alpha: 0.22),
-                  ),
-                  icon: const Icon(Icons.settings_outlined, size: 21),
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-
-          _BalanceCard(
-            balance: store.availableBalance,
-            reserved: store.reservedInGoals,
-            monthNet: store.monthIncome - store.monthExpense,
-          ),
-          const SizedBox(height: 14),
-
-          Row(
-            children: [
-              Expanded(
-                child: MiniStat(
-                  label: '本月收入',
-                  value: yuan(store.monthIncome),
-                  icon: Icons.south_west_rounded,
-                  color: AppColors.mintInk,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MiniStat(
-                  label: '本月支出',
-                  value: yuan(store.monthExpense),
-                  icon: Icons.north_east_rounded,
-                  color: AppColors.coralInk,
-                ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: MiniStat(
-                  label: '连续记账',
-                  value: '${store.currentStreak} 天',
-                  icon: Icons.local_fire_department_rounded,
-                  color: AppColors.amberInk,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 14),
-          WeeklyReportCard(
-            store: store,
-            onTap: () => showWeeklyReportSheet(context, store),
-          ),
-          const SizedBox(height: 10),
-          _CoolingEntryCard(
-            store: store,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(builder: (_) => const CoolingPage()),
-            ),
-          ),
-
-          SectionHeader(
-            title: '本周零食预算',
-            actionLabel: '调整',
-            onAction: () => _openSettings(context),
-            padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
-          ),
-          _SnackBudgetCard(store: store),
-
-          if (store.showTips) ...[
-            const SectionHeader(
-              title: '今日一句',
-              padding: EdgeInsets.fromLTRB(0, 26, 0, 10),
-            ),
-            _TipCard(text: store.openingTip),
-          ],
-
-          SectionHeader(
-            title: '存钱目标',
-            actionLabel: '全部',
-            onAction: () => onGoTab(2),
-            padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
-          ),
-          if (firstGoal == null)
-            _NoGoalCard(onTap: () => onGoTab(2))
-          else ...[
-            _GoalPreview(goal: firstGoal, onTap: () => onGoTab(2)),
-            if (activeGoals.length > 1)
-              Padding(
-                padding: const EdgeInsets.only(top: 8, left: 4),
-                child: Text(
-                  '还有 ${activeGoals.length - 1} 个目标没存满 去存钱页看看',
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
-                ),
-              ),
-          ],
-
-          SectionHeader(
-            title: '最近记的',
-            actionLabel: '全部流水',
-            onAction: () => onGoTab(1),
-            padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
-          ),
-          if (recent.isEmpty)
-            _NoRecordCard(onAddRecord: onAddRecord)
-          else
-            SoftCard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
-              child: Column(
+    return CollapsingHeader(
+      title: '小金库',
+      trailing: IconButton(
+        onPressed: () => _openSettings(context),
+        tooltip: '设置',
+        padding: EdgeInsets.zero,
+        constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+        icon: const Icon(Icons.settings_outlined, size: 18),
+      ),
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          // 底部留出悬浮 Dock + 记一笔按钮的高度，最后一张卡片不会被挡住。
+          padding: const EdgeInsets.fromLTRB(20, 10, 20, 150),
+          children: [
+            PageHeader(
+              padding: EdgeInsets.zero,
+              title: '${greeting(now)}，李政坤',
+              subtitle: fullDate(now),
+              trailing: Row(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  for (var i = 0; i < recent.length; i++) ...[
-                    RecordTile(
-                      record: recent[i],
-                      onTap: () => onGoTab(1),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 2,
-                        vertical: 10,
+                  const AgentSticker('ace', size: 38),
+                  const SizedBox(width: 6),
+                  IconButton(
+                    onPressed: () => _openSettings(context),
+                    tooltip: '设置',
+                    style: IconButton.styleFrom(
+                      backgroundColor: Colors.white.withValues(alpha: 0.56),
+                      side: BorderSide(
+                        color: Colors.white.withValues(alpha: 0.78),
                       ),
+                      elevation: 2,
+                      shadowColor: AppColors.navy.withValues(alpha: 0.22),
                     ),
-                    if (i != recent.length - 1)
-                      const Divider(height: 1, indent: 54),
-                  ],
+                    icon: const Icon(Icons.settings_outlined, size: 21),
+                  ),
                 ],
               ),
             ),
-        ],
+            const SizedBox(height: 18),
+
+            _BalanceCard(
+              balance: store.availableBalance,
+              reserved: store.reservedInGoals,
+              monthNet: store.monthIncome - store.monthExpense,
+            ),
+            const SizedBox(height: 14),
+
+            Row(
+              children: [
+                Expanded(
+                  child: MiniStat(
+                    label: '本月收入',
+                    value: yuan(store.monthIncome),
+                    icon: Icons.south_west_rounded,
+                    color: AppColors.mintInk,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: MiniStat(
+                    label: '本月支出',
+                    value: yuan(store.monthExpense),
+                    icon: Icons.north_east_rounded,
+                    color: AppColors.coralInk,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: MiniStat(
+                    label: '连续记账',
+                    value: '${store.currentStreak} 天',
+                    icon: Icons.local_fire_department_rounded,
+                    color: AppColors.amberInk,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            WeeklyReportCard(
+              store: store,
+              onTap: () => showWeeklyReportSheet(context, store),
+            ),
+            const SizedBox(height: 10),
+            _CoolingEntryCard(
+              store: store,
+              onTap: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => const CoolingPage()),
+              ),
+            ),
+
+            SectionHeader(
+              title: '本周零食预算',
+              actionLabel: '调整',
+              onAction: () => _openSettings(context),
+              padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
+            ),
+            _SnackBudgetCard(store: store),
+
+            SectionHeader(
+              title: '存钱目标',
+              actionLabel: '全部',
+              onAction: () => onGoTab(2),
+              padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
+            ),
+            if (firstGoal == null)
+              _NoGoalCard(onTap: () => onGoTab(2))
+            else ...[
+              _GoalPreview(goal: firstGoal, onTap: () => onGoTab(2)),
+              if (activeGoals.length > 1)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(
+                    '还有 ${activeGoals.length - 1} 个目标没存满 去存钱页看看',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.hint,
+                    ),
+                  ),
+                ),
+            ],
+
+            SectionHeader(
+              title: '最近记的',
+              actionLabel: '全部流水',
+              onAction: () => onGoTab(1),
+              padding: const EdgeInsets.fromLTRB(0, 26, 0, 10),
+            ),
+            if (recent.isEmpty)
+              _NoRecordCard(onAddRecord: onAddRecord)
+            else
+              SoftCard(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 5,
+                ),
+                child: Column(
+                  children: [
+                    for (var i = 0; i < recent.length; i++) ...[
+                      RecordTile(
+                        record: recent[i],
+                        onTap: () => onGoTab(1),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 2,
+                          vertical: 10,
+                        ),
+                      ),
+                      if (i != recent.length - 1)
+                        const Divider(height: 1, indent: 54),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -208,10 +217,10 @@ class _BalanceCard extends StatelessWidget {
     return LiquidGlass(
       borderRadius: BorderRadius.circular(30),
       tint: AppColors.navy,
-      opacity: 0.88,
+      opacity: 0.86,
       shadowBlur: 30,
-      borderColor: Colors.white.withValues(alpha: 0.20),
-      gloss: 1.15,
+      borderColor: Colors.white.withValues(alpha: 0.26),
+      gloss: 1.3,
       child: Stack(
         children: [
           Positioned(
@@ -545,56 +554,6 @@ class _SnackBudgetCard extends StatelessWidget {
               fontSize: 11.5,
               height: 1.5,
               color: AppColors.inkSoft,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _TipCard extends StatelessWidget {
-  const _TipCard({required this.text});
-
-  final String text;
-
-  @override
-  Widget build(BuildContext context) {
-    return SoftCard(
-      color: AppColors.mintSoft,
-      borderColor: Colors.transparent,
-      padding: const EdgeInsets.all(16),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 32,
-            height: 32,
-            decoration: const BoxDecoration(
-              color: AppColors.surface,
-              shape: BoxShape.circle,
-            ),
-            child: const Icon(
-              Icons.lightbulb_outline_rounded,
-              size: 18,
-              color: AppColors.mintInk,
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  text,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    height: 1.6,
-                    fontWeight: FontWeight.w600,
-                    color: AppColors.ink,
-                  ),
-                ),
-              ],
             ),
           ),
         ],

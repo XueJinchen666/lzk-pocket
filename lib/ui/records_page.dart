@@ -9,6 +9,7 @@ import '../data/catalog.dart';
 import '../data/models.dart';
 import 'widgets/add_record_sheet.dart';
 import 'widgets/badge_dialogs.dart';
+import 'widgets/collapsing_header.dart';
 import 'widgets/common.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/record_tile.dart';
@@ -82,85 +83,90 @@ class _RecordsPageState extends State<RecordsPage> {
     }
     final days = groups.keys.toList();
 
-    return SafeArea(
-      bottom: false,
-      child: CustomScrollView(
-        slivers: [
-          SliverToBoxAdapter(
-            child: PageHeader(
-              title: '流水',
-              subtitle: '一共 ${all.length} 笔 都是你自己记的',
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _FilterSegment(
-                    selected: _filter,
-                    onChanged: (value) => setState(() => _filter = value),
-                  ),
-                  const SizedBox(height: 12),
-                  Wrap(
-                    spacing: 7,
-                    runSpacing: 7,
-                    children: [
-                      Pill(
-                        text: '${filtered.length} 笔',
-                        icon: Icons.receipt_long_rounded,
-                      ),
-                      Pill(
-                        text: '收入 ${yuan(income)}',
-                        color: AppColors.mintInk,
-                        background: AppColors.mintSoft,
-                        icon: Icons.south_west_rounded,
-                      ),
-                      Pill(
-                        text: '支出 ${yuan(expense)}',
-                        color: AppColors.coralInk,
-                        background: AppColors.coralSoft,
-                        icon: Icons.north_east_rounded,
-                      ),
-                    ],
-                  ),
-                ],
+    return CollapsingHeader(
+      title: '流水',
+      child: SafeArea(
+        bottom: false,
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: PageHeader(
+                title: '流水',
+                subtitle: '一共 ${all.length} 笔 都是你自己记的',
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 6),
               ),
             ),
-          ),
-          if (filtered.isEmpty)
-            SliverFillRemaining(
-              hasScrollBody: false,
-              child: EmptyState(
-                icon: _filter == null
-                    ? Icons.receipt_long_outlined
-                    : Icons.filter_alt_off_outlined,
-                title: _filter == null ? '还没有流水' : '这里还是空的',
-                message: _filter == null ? '从第一笔开始 慢慢就知道钱去哪了' : '换个筛选看看 或者去记一笔',
-                actionLabel: '记一笔',
-                onAction: _addRecord,
-              ),
-            )
-          else
-            SliverPadding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
-              sliver: SliverList.builder(
-                itemCount: days.length,
-                itemBuilder: (context, index) {
-                  final day = days[index];
-                  final records = groups[day]!;
-                  return _DayGroup(
-                    day: day,
-                    records: records,
-                    onTapRecord: _openDetail,
-                    onLongPressRecord: _delete,
-                  );
-                },
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _FilterSegment(
+                      selected: _filter,
+                      onChanged: (value) => setState(() => _filter = value),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 7,
+                      runSpacing: 7,
+                      children: [
+                        Pill(
+                          text: '${filtered.length} 笔',
+                          icon: Icons.receipt_long_rounded,
+                        ),
+                        Pill(
+                          text: '收入 ${yuan(income)}',
+                          color: AppColors.mintInk,
+                          background: AppColors.mintSoft,
+                          icon: Icons.south_west_rounded,
+                        ),
+                        Pill(
+                          text: '支出 ${yuan(expense)}',
+                          color: AppColors.coralInk,
+                          background: AppColors.coralSoft,
+                          icon: Icons.north_east_rounded,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
             ),
-        ],
+            if (filtered.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(
+                  icon: _filter == null
+                      ? Icons.receipt_long_outlined
+                      : Icons.filter_alt_off_outlined,
+                  title: _filter == null ? '还没有流水' : '这里还是空的',
+                  message: _filter == null
+                      ? '从第一笔开始 慢慢就知道钱去哪了'
+                      : '换个筛选看看 或者去记一笔',
+                  actionLabel: '记一笔',
+                  onAction: _addRecord,
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 150),
+                sliver: SliverList.builder(
+                  itemCount: days.length,
+                  itemBuilder: (context, index) {
+                    final day = days[index];
+                    final records = groups[day]!;
+                    return _DayGroup(
+                      day: day,
+                      records: records,
+                      onTapRecord: _openDetail,
+                      onLongPressRecord: _delete,
+                    );
+                  },
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

@@ -6,8 +6,8 @@ class AppInfo {
   AppInfo._();
 
   static const String appName = '小金库';
-  static const String version = '1.6.0';
-  static const String buildNumber = '7';
+  static const String version = '1.7.0';
+  static const String buildNumber = '8';
   static const String versionLabel = 'v$version';
 
   static const String producer = '薛景辰';

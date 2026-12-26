@@ -145,8 +145,11 @@ class NavWithAdd extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bottomInset = MediaQuery.paddingOf(context).bottom;
+    // 现在底部的系统手势条被隐藏了。Insets 变成 0 时也要给玻璃 Dock
+    // 留一点呼吸空间，不然它会贴到屏幕最下沿。
+    final bottomGap = bottomInset > 12 ? bottomInset + 8 : 18.0;
     return Padding(
-      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomInset + 8),
+      padding: EdgeInsets.fromLTRB(12, 0, 12, bottomGap),
       child: SizedBox(
         height: height,
         child: Row(

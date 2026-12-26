@@ -240,9 +240,9 @@ class MiniStat extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(12, 13, 12, 12),
       borderRadius: BorderRadius.circular(20),
       tint: Colors.white,
-      opacity: 0.48,
+      opacity: 0.38,
       shadowBlur: 16,
-      gloss: 0.9,
+      gloss: 1.15,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

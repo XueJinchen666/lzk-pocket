@@ -32,7 +32,12 @@ Future<void> main() async {
       systemNavigationBarContrastEnforced: false,
     ),
   );
-  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  // 只保留状态栏：隐藏安卓底部的手势导航横条（那根看起来像“白线”的东西）。
+  // 用户从屏幕底部往上划仍然能返回桌面 / 切应用，这是系统的全面屏手势。
+  await SystemChrome.setEnabledSystemUIMode(
+    SystemUiMode.manual,
+    overlays: [SystemUiOverlay.top],
+  );
 
   runApp(PocketApp(store: store));
 }

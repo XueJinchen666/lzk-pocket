@@ -105,18 +105,6 @@ class SettingsPage extends StatelessWidget {
               child: Column(
                 children: [
                   _SwitchRow(
-                    icon: Icons.lightbulb_outline_rounded,
-                    iconColor: AppColors.blueInk,
-                    iconBackground: AppColors.blueSoft,
-                    title: '随机财商小提示',
-                    subtitle: '每次打开 App，随机说一句',
-                    value: settings.showTips,
-                    onChanged: (value) => store.updateSettings(
-                      settings.copyWith(showTips: value),
-                    ),
-                  ),
-                  const Divider(height: 1, indent: 64),
-                  _SwitchRow(
                     icon: Icons.volume_up_outlined,
                     iconColor: AppColors.mintInk,
                     iconBackground: AppColors.mintSoft,
