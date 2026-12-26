@@ -1,7 +1,7 @@
 name: pocket
 description: "小金库：给李政坤的本地记账存钱本，纯离线、无广告、不收集信息。"
 publish_to: "none"
-version: 1.5.0+6
+version: 1.6.0+7
 
 environment:
   sdk: ^3.14.3

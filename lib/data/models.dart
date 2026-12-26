@@ -217,6 +217,7 @@ class AppSettings {
     this.largeExpenseThreshold = 50,
     this.showTips = true,
     this.soundEnabled = true,
+    this.dockStyle = 'lens',
     this.hasSeenWelcome = false,
     this.unlockedBadges = const {},
     this.updateUrl = '',
@@ -227,6 +228,9 @@ class AppSettings {
   final double largeExpenseThreshold;
   final bool showTips;
   final bool soundEnabled;
+
+  /// 底栏风格名，对应 DockStyle.name；存成字符串，数据层不依赖界面代码。
+  final String dockStyle;
   final bool hasSeenWelcome;
 
   /// badgeId -> 解锁时间（ISO8601 字符串）。
@@ -243,6 +247,7 @@ class AppSettings {
     double? largeExpenseThreshold,
     bool? showTips,
     bool? soundEnabled,
+    String? dockStyle,
     bool? hasSeenWelcome,
     Map<String, String>? unlockedBadges,
     String? updateUrl,
@@ -252,6 +257,7 @@ class AppSettings {
     largeExpenseThreshold: largeExpenseThreshold ?? this.largeExpenseThreshold,
     showTips: showTips ?? this.showTips,
     soundEnabled: soundEnabled ?? this.soundEnabled,
+    dockStyle: dockStyle ?? this.dockStyle,
     hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
     unlockedBadges: unlockedBadges ?? this.unlockedBadges,
     updateUrl: updateUrl ?? this.updateUrl,
@@ -292,6 +298,7 @@ class AppSettings {
       soundEnabled: map['soundEnabled'] is bool
           ? map['soundEnabled'] as bool
           : true,
+      dockStyle: map['dockStyle']?.toString() ?? 'lens',
       hasSeenWelcome: map['hasSeenWelcome'] is bool
           ? map['hasSeenWelcome'] as bool
           : false,
@@ -306,6 +313,7 @@ class AppSettings {
     'largeExpenseThreshold': largeExpenseThreshold,
     'showTips': showTips,
     'soundEnabled': soundEnabled,
+    'dockStyle': dockStyle,
     'hasSeenWelcome': hasSeenWelcome,
     'unlockedBadges': unlockedBadges,
     'updateUrl': updateUrl,

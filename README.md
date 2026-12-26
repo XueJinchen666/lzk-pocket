@@ -151,6 +151,7 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 - 全局 iOS 风格页面滑入、回弹滚动；流水筛选和收支切换使用会滑动的玻璃分段控件；
 - 设置里的开关换成 iOS 风格。
 - **v1.5.0 流畅优化**：移除了会造成安卓掉帧的实时背景模糊（`BackdropFilter`），改用半透明渐变、镜面高光和柔和阴影来保留果冻玻璃的观感；页面转场、滚动和弹窗都更轻快。
+- **v1.6.0 底栏实验室**：设置 → 外观 → 导航底栏里做了十款动态底栏，每款都能点图标，也能按住左右滑动来切换：伸缩标签、浮岛让位、弹线落点、磨砂透镜、翻面选中、环轨居中、抽屉书签、聚光追踪、双岛开合、墨滴相连。试到喜欢的点「就用这个」，选择会记在本机；默认是「磨砂透镜」。
 
 ### 13. 制作人与更新
 
@@ -189,6 +190,10 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 |---|---|
 | ![记一笔](docs/screenshots/add_record_glass.png) | ![每周战绩](docs/screenshots/weekly_glass.png) |
 
+| 底栏实验室（十款可换） |
+|---|
+| ![底栏实验室](docs/screenshots/dock_lab.png) |
+
 > 截图除欢迎页外，是用 `--dart-define=DEMO_SEED=true` 的演示数据拍的；欢迎页是全新安装、空账本的状态。正式安装后也是空账本，从第一笔开始记。
 
 ---
@@ -203,7 +208,7 @@ App 里用了使用者 **李政坤** 的名字和制作人 **薛景辰** 的信�
 | 音效 | Android 原生 `SoundPool`，通过 MethodChannel 播放 `res/raw` 里的 wav |
 | 状态管理 | `ChangeNotifier` + `InheritedNotifier`，没有引入额外状态库 |
 | 目标平台 | Android（`flutter create` 时同时生成了 Web，仅用于开发预览） |
-| 当前版本 | 1.5.0+6（流畅优化 + 开箱即用的自动更新） |
+| 当前版本 | 1.6.0+7（十款动态底栏 + 自动更新） |
 
 **第三方依赖只有 2 个**：`hive`、`hive_flutter`；界面库和图表都是手写的，国际化用 Flutter 自带的 `flutter_localizations`。没有广告 SDK、统计 SDK、网络库；自动更新用 Flutter 自带的 `dart:io HttpClient`。
 
@@ -330,7 +335,7 @@ storeFile=/绝对路径/lzk-release.jks
 ```bash
 git init
 git add .
-git commit -m "perf: 小金库 v1.5.0，去掉实时模糊，内置更新仓库"
+git commit -m "feat: 小金库 v1.6.0，十款动态底栏与底栏实验室"
 git branch -M main
 git remote add origin https://github.com/<你的用户名>/<仓库名>.git
 git push -u origin main
@@ -339,7 +344,7 @@ git push -u origin main
 ### 用 GitHub Release 发布 APK
 
 1. 打开仓库页面 → 右侧 **Releases** → **Draft a new release**；
-2. Tag 填 `v1.5.0`，标题填「小金库 v1.5.0」；
+2. Tag 填 `v1.6.0`，标题填「小金库 v1.6.0」；
 3. 上传 `build/app/outputs/flutter-apk/app-release.apk`；
 4. 写一点更新说明，点 **Publish release**；
 5. 别人在 Release 页面点 APK 就能下载安装。
@@ -451,6 +456,7 @@ Hive 会在这台手机的 App 私有目录里创建四个 box：
 
 ## 更新记录
 
+- **v1.6.0**：底栏实验室 —— 十款风格动态底栏（伸缩标签 / 浮岛让位 / 弹线落点 / 磨砂透镜 / 翻面选中 / 环轨居中 / 抽屉书签 / 聚光追踪 / 双岛开合 / 墨滴相连），点击、按住横滑都能切换；选择保存在本机，默认「磨砂透镜」。
 - **v1.5.0**：性能修复 —— 移除实时 `BackdropFilter`（Dock、首页主卡、弹窗、切换控件都不再每帧读屏幕），保留玻璃渐变/高光/阴影；更新仓库改为开箱即用，设置页显示「已内置」并可自定义，下载前检查文件完整性。
 - **v1.4.0**：玻璃细节打磨 —— 超椭圆圆角、高光与按压回弹，Dock 指示条平滑滑动，iOS 页面切换与回弹滚动，玻璃分段控件，iOS 风格开关。
 - **v1.3.0**：液态玻璃 UI —— 柔光背景、果冻卡片、悬浮玻璃 Dock、右侧记一笔、玻璃底部弹窗。
@@ -509,7 +515,7 @@ App 里的「存钱率」「预算」只是帮助养成习惯的小工具，不�
 - 制作人：**薛景辰**
 - 首席体验官：**李政坤**
 - 技术栈：Flutter 3.50.3 / Dart 3.14.3 / Hive
-- 版本：v1.5.0+6
+- 版本：v1.6.0+7
 - 许可：MIT
 
 ---

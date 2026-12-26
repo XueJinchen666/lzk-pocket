@@ -489,6 +489,7 @@ class AppStore extends ChangeNotifier {
     _settings = AppSettings(
       hasSeenWelcome: true,
       soundEnabled: _settings.soundEnabled,
+      dockStyle: _settings.dockStyle,
       updateUrl: _settings.updateUrl,
     );
     await _saveSettings();

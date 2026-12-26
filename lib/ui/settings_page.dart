@@ -9,6 +9,8 @@ import '../data/models.dart';
 import '../services/links.dart';
 import '../services/update_models.dart';
 import '../services/update_service.dart';
+import 'nav/dock_core.dart';
+import 'nav/dock_lab_page.dart';
 import 'widgets/common.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
@@ -46,6 +48,24 @@ class SettingsPage extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 40),
         children: [
+          const SectionHeader(title: '外观'),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: SoftCard(
+              padding: EdgeInsets.zero,
+              child: _SettingRow(
+                icon: Icons.view_week_outlined,
+                iconColor: AppColors.lavenderInk,
+                iconBackground: AppColors.lavenderSoft,
+                title: '导航底栏',
+                subtitle: '十种动态底栏，都可以试一试',
+                value: dockStyleOf(settings.dockStyle).title,
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const DockLabPage())),
+              ),
+            ),
+          ),
           const SectionHeader(title: '花钱提醒'),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),

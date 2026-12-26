@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/format.dart';
 import 'package:pocket/core/logic.dart';
 import 'package:pocket/data/models.dart';
+import 'package:pocket/ui/nav/dock_core.dart';
 
 MoneyRecord recordAt(DateTime time, {double amount = 10}) => MoneyRecord(
   id: 'test-${time.microsecondsSinceEpoch}',
@@ -154,6 +155,18 @@ void main() {
       final copy = AppSettings.fromMap(settings.toMap());
       expect(copy.updateUrl, 'https://github.com/example/repo/releases');
       expect(copy.urgeLog, [100, 200]);
+    });
+
+    test('底栏风格默认是磨砂透镜，选择可以保存，乱填会回退', () {
+      expect(AppSettings.fromMap(null).dockStyle, 'lens');
+      expect(dockStyleOf(null), DockStyle.lens);
+      expect(dockStyleOf('not-a-style'), DockStyle.lens);
+
+      final settings = AppSettings().copyWith(dockStyle: 'ink');
+      final copy = AppSettings.fromMap(settings.toMap());
+      expect(copy.dockStyle, 'ink');
+      expect(dockStyleOf(copy.dockStyle), DockStyle.ink);
+      expect(DockStyle.values.length, 10);
     });
   });
 
