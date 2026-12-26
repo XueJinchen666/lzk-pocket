@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'app_scope.dart';
 import 'core/theme.dart';
@@ -64,16 +65,21 @@ class PocketApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        builder: (context, child) => MediaQuery.withClampedTextScaling(
-          minScaleFactor: 0.9,
-          maxScaleFactor: 1.25,
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              // 所有页面共用这一层柔光背景，玻璃才能“透”出后面的颜色。
-              const GlassAmbientBackground(),
-              child ?? const SizedBox.shrink(),
-            ],
+        builder: (context, child) => GlassTheme(
+          // 官方 GlassTabBar / GlassContainer / GlassModalSheet 的 iOS 27
+          // 渲染参数。亮度跟随我们的浅色 Material Theme。
+          data: const GlassThemeData.ios27(),
+          child: MediaQuery.withClampedTextScaling(
+            minScaleFactor: 0.9,
+            maxScaleFactor: 1.25,
+            // GlassPage 给整套官方 Glass 控件提供统一的渲染层。
+            // 不开启背景采样，靠柔光背景和多层色调得到通透感，
+            // 也避免每帧额外抓一次全屏纹理。
+            child: GlassPage(
+              background: const GlassAmbientBackground(),
+              enableBackgroundSampling: false,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
         home: const AppShell(),

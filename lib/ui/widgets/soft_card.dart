@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../core/theme.dart';
 import 'liquid_glass.dart';
@@ -27,6 +28,23 @@ class SoftCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // 日常的白色卡片走官方 GlassContainer（由 GlassPage 的共享渲染层
+    // 批量绘制，省得每张卡片各开一层）。带语义色的深色 / 奶油卡片仍用
+    // 本地 LiquidGlass 调色，保持原来的层次。
+    if (color == AppColors.surface) {
+      final glass = GlassContainer(
+        padding: padding,
+        shape: LiquidRoundedSuperellipse(borderRadius: radius),
+        child: child,
+      );
+      if (onTap == null) return glass;
+      return GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: glass,
+      );
+    }
+
     final dark = color.computeLuminance() < 0.25;
     final transparentBorder = borderColor == Colors.transparent;
     final tint = color == AppColors.surface ? Colors.white : color;

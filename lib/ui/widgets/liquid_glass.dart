@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/material.dart';
+import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import '../../core/theme.dart';
 
@@ -508,20 +509,35 @@ Future<T?> showGlassSheet<T>({
   bool useSafeArea = true,
   BoxConstraints? constraints,
 }) {
-  return showModalBottomSheet<T>(
+  // 用官方的自适应高度弹窗来承载所有底部面板：它自带液态玻璃的
+  // 折射/高光/按压 Q 弹，和底栏、卡片共用 GlassPage 的渲染层。
+  return GlassModalSheet.show<T>(
     context: context,
-    isScrollControlled: isScrollControlled,
-    useSafeArea: useSafeArea,
-    backgroundColor: Colors.transparent,
-    barrierColor: AppColors.navy.withValues(alpha: 0.24),
-    elevation: 0,
-    constraints: constraints,
-    sheetAnimationStyle: const AnimationStyle(
-      duration: Duration(milliseconds: 380),
-      reverseDuration: Duration(milliseconds: 240),
+    // 官方 sheet 不自带 Material 祖先；补一层透明 Material，
+    // 文字才会用主题里的干净样式，而不是带下划线的默认样式。
+    builder: (sheetContext) => Material(
+      type: MaterialType.transparency,
+      child: ConstrainedBox(
+        constraints: constraints ?? const BoxConstraints(),
+        child: builder(sheetContext),
+      ),
     ),
-    builder: (sheetContext) {
-      return GlassSheetSurface(child: builder(sheetContext));
-    },
+    detents: const {GlassSheetDetent.fitted},
+    initialState: GlassSheetState.half,
+    mode: GlassSheetMode.dismissible,
+    showDragIndicator: false,
+    topBorderRadius: 38,
+    fullTopBorderRadius: 38,
+    bottomBorderRadius: 38,
+    fullBottomBorderRadius: 38,
+    horizontalMargin: 0,
+    bottomMargin: 8,
+    padding: EdgeInsets.zero,
+    barrierColor: AppColors.navy.withValues(alpha: 0.24),
+    isDismissible: true,
+    // 玻璃材质在 fitted 高度下也保留足够的奶油底色，避免正文与
+    // 背后的页面叠在一起看不清。
+    fillThreshold: 0.0,
+    expandedColor: const Color(0xFFFDF9F2),
   );
 }
