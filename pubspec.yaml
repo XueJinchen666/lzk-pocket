@@ -1,0 +1,25 @@
+name: pocket
+description: "小金库：简洁的本地记账存钱应用，数据只保存在本机。"
+publish_to: "none"
+version: 2.1.0+13
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  hive: ^2.2.3
+  hive_flutter: ^1.1.0
+  crypto: ^3.0.6
+  liquid_glass_widgets: 1.33.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

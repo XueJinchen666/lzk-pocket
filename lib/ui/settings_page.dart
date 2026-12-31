@@ -1,0 +1,639 @@
+import 'package:flutter/material.dart';
+
+import '../app_info.dart';
+import '../app_scope.dart';
+import '../core/format.dart';
+import '../core/theme.dart';
+import '../data/catalog.dart';
+import '../services/links.dart';
+import '../services/update_models.dart';
+import '../services/update_service.dart';
+import 'widgets/dialogs.dart';
+import 'widgets/soft_card.dart';
+
+/// 设置：预算、提醒、更新和数据管理。
+class SettingsPage extends StatelessWidget {
+  const SettingsPage({super.key});
+
+  Future<void> _editBudget(BuildContext context) async {
+    final store = AppScope.of(context);
+    final result = await showBudgetEditor(
+      context,
+      initialCategory: store.settings.budgetCategory,
+      initialAmount: store.settings.weeklyBudget,
+      categories: expenseCategories.map((c) => c.label).toList(),
+    );
+    if (result == null || !context.mounted) return;
+    await store.updateSettings(
+      store.settings.copyWith(
+        weeklyBudget: result.amount,
+        budgetCategory: result.category,
+      ),
+    );
+  }
+
+  Future<void> _editThreshold(BuildContext context) async {
+    final store = AppScope.of(context);
+    final value = await showAmountSettingDialog(
+      context,
+      title: '大额支出提醒线',
+      helper: '单笔支出达到这个金额时，记账前会再向你确认一次。',
+      initial: store.settings.largeExpenseThreshold,
+      min: 10,
+      max: 100000,
+    );
+    if (value == null || !context.mounted) return;
+    await store.updateSettings(store.settings.copyWith(largeExpenseThreshold: value));
+  }
+
+  Future<void> _editRepository(BuildContext context) async {
+    final store = AppScope.of(context);
+    final current = store.settings.updateUrl.trim().isEmpty
+        ? AppInfo.defaultUpdateUrl
+        : store.settings.updateUrl.trim();
+    final value = await showDialog<String>(
+      context: context,
+      builder: (_) => _RepositoryDialog(initial: current),
+    );
+    if (value == null || !context.mounted) return;
+    final normalized = value.trim();
+    await store.updateSettings(
+      store.settings.copyWith(
+        updateUrl: normalized == AppInfo.defaultUpdateUrl ? '' : normalized,
+      ),
+    );
+  }
+
+  Future<void> _checkUpdate(BuildContext context) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (_) => const _UpdateDialog(),
+    );
+  }
+
+  Future<void> _clearAll(BuildContext context) async {
+    final store = AppScope.of(context);
+    final ok = await showConfirmDialog(
+      context,
+      title: '清空所有数据？',
+      message: '所有流水、存钱目标和设置都会被删除，而且找不回来。确定要从头开始吗？',
+      cancelLabel: '取消',
+      confirmLabel: '全部清空',
+      danger: true,
+    );
+    if (!ok || !context.mounted) return;
+    await store.clearAllData();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('数据已清空')),
+    );
+  }
+
+  void _showDataInfo(BuildContext context) {
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('数据保存在哪里'),
+        content: const Text(
+          '流水、存钱目标和设置都保存在这台手机上的 Hive 数据库里，不需要登录，也不会上传到任何服务器。\n\n删除 App 或清除应用数据后，记录无法恢复。',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('知道了'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    final settings = store.settings;
+    final repo = settings.updateUrl.trim().isEmpty ? '已内置' : '已自定义';
+
+    return Scaffold(
+      appBar: AppBar(title: const Text('设置')),
+      body: ListView(
+        padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + MediaQuery.paddingOf(context).bottom),
+        children: [
+          const _GroupTitle('预算与提醒'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SettingRow(
+                  icon: Icons.local_cafe_outlined,
+                  iconColor: AppColors.amber,
+                  title: '每周预算',
+                  subtitle: '只统计“${settings.budgetCategory}”这一类的支出',
+                  value: yuan(settings.weeklyBudget),
+                  onTap: () => _editBudget(context),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.notifications_none_rounded,
+                  iconColor: AppColors.orange,
+                  title: '大额支出提醒',
+                  subtitle: '单笔支出达到这个数时，先确认一次',
+                  value: yuan(settings.largeExpenseThreshold),
+                  onTap: () => _editThreshold(context),
+                ),
+              ],
+            ),
+          ),
+          const _GroupTitle('软件更新'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SettingRow(
+                  icon: Icons.system_update_alt_rounded,
+                  iconColor: AppColors.primary,
+                  title: '检查更新',
+                  subtitle: '查找并安装新版 APK',
+                  onTap: () => _checkUpdate(context),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.link_rounded,
+                  iconColor: AppColors.inkSoft,
+                  title: '更新仓库',
+                  subtitle: '默认使用内置的 GitHub 仓库',
+                  value: repo,
+                  onTap: () => _editRepository(context),
+                ),
+              ],
+            ),
+          ),
+          const _GroupTitle('数据'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SettingRow(
+                  icon: Icons.phone_android_rounded,
+                  iconColor: AppColors.inkSoft,
+                  title: '数据保存在哪里',
+                  subtitle: '只存在本机，卸载后不会保留',
+                  value: '本地',
+                  onTap: () => _showDataInfo(context),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.delete_outline_rounded,
+                  iconColor: AppColors.red,
+                  title: '清空所有数据',
+                  subtitle: '流水、目标和设置都会删除',
+                  titleColor: AppColors.red,
+                  onTap: () => _clearAll(context),
+                ),
+              ],
+            ),
+          ),
+          const _GroupTitle('关于'),
+          SoftCard(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppColors.primarySoft,
+                        borderRadius: BorderRadius.circular(13),
+                      ),
+                      child: const Icon(Icons.savings_outlined, color: AppColors.primary),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('小金库',
+                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                          SizedBox(height: 2),
+                          Text('简单、安静的本地记账本',
+                              style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+                        ],
+                      ),
+                    ),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      decoration: BoxDecoration(
+                        color: AppColors.surfaceAlt,
+                        borderRadius: BorderRadius.circular(99),
+                      ),
+                      child: const Text('本地优先',
+                          style: TextStyle(fontSize: 11.5, color: AppColors.inkSoft)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                _InfoLine(icon: Icons.info_outline_rounded, text: '版本 ${AppInfo.versionLabel}'),
+                const SizedBox(height: 6),
+                _InfoLine(icon: Icons.layers_outlined, text: AppInfo.techStack),
+                const SizedBox(height: 6),
+                _InfoLine(icon: Icons.description_outlined, text: '${AppInfo.license} License'),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton(
+                    onPressed: () => _showDataInfo(context),
+                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 0)),
+                    child: const Text('了解数据说明'),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _GroupTitle extends StatelessWidget {
+  const _GroupTitle(this.title);
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+      child: Text(title,
+          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
+    );
+  }
+}
+
+class _SettingRow extends StatelessWidget {
+  const _SettingRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    this.value,
+    this.titleColor,
+    this.onTap,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final String? value;
+  final Color? titleColor;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Container(
+              width: 34,
+              height: 34,
+              decoration: BoxDecoration(
+                color: iconColor.withValues(alpha: 0.11),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(icon, size: 19, color: iconColor),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title,
+                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: titleColor ?? AppColors.ink)),
+                  const SizedBox(height: 2),
+                  Text(subtitle, style: const TextStyle(fontSize: 11.5, color: AppColors.hint)),
+                ],
+              ),
+            ),
+            if (value != null) ...[
+              const SizedBox(width: 8),
+              Text(value!, style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+            ],
+            if (onTap != null) ...[
+              const SizedBox(width: 2),
+              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.hint),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _InfoLine extends StatelessWidget {
+  const _InfoLine({required this.icon, required this.text});
+
+  final IconData icon;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Icon(icon, size: 15, color: AppColors.hint),
+        const SizedBox(width: 7),
+        Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+      ],
+    );
+  }
+}
+
+class _RepositoryDialog extends StatefulWidget {
+  const _RepositoryDialog({required this.initial});
+
+  final String initial;
+
+  @override
+  State<_RepositoryDialog> createState() => _RepositoryDialogState();
+}
+
+class _RepositoryDialogState extends State<_RepositoryDialog> {
+  late final TextEditingController _controller;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: widget.initial);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _save() {
+    final parsed = parseGithubRepo(_controller.text) ??
+        parseGithubRepo('https://github.com/${_controller.text.trim()}');
+    if (parsed == null) {
+      setState(() => _error = '请输入 GitHub 仓库地址，例如 owner/repo');
+      return;
+    }
+    Navigator.of(context).pop('https://github.com/$parsed');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('更新仓库'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Text(
+              '填写 GitHub 仓库地址；默认使用内置仓库，也可以改成你自己的仓库。例如：\nhttps://github.com/你的用户名/lzk-pocket',
+              style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.inkSoft),
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              controller: _controller,
+              autofocus: true,
+              keyboardType: TextInputType.url,
+              decoration: InputDecoration(
+                labelText: 'GitHub 仓库',
+                hintText: 'https://github.com/用户名/仓库名',
+                errorText: _error,
+              ),
+              onSubmitted: (_) => _save(),
+            ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+        TextButton(onPressed: _save, child: const Text('保存')),
+      ],
+    );
+  }
+}
+
+class _UpdateDialog extends StatefulWidget {
+  const _UpdateDialog();
+
+  @override
+  State<_UpdateDialog> createState() => _UpdateDialogState();
+}
+
+class _UpdateDialogState extends State<_UpdateDialog> {
+  String _phase = 'checking';
+  String _message = '正在检查新版本…';
+  String _status = '';
+  double _progress = 0;
+  UpdateInfo? _info;
+  bool _cancelled = false;
+  bool _disposed = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _check();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _cancelled = true;
+    super.dispose();
+  }
+
+  void _set(VoidCallback update) {
+    if (_disposed || !mounted) return;
+    setState(update);
+  }
+
+  String _repository() {
+    final store = AppScope.of(context);
+    final custom = store.settings.updateUrl.trim();
+    return custom.isEmpty ? AppInfo.defaultUpdateUrl : custom;
+  }
+
+  Future<void> _check() async {
+    _set(() {
+      _phase = 'checking';
+      _message = '正在检查新版本…';
+    });
+    try {
+      final info = await UpdateService.check(_repository());
+      if (!mounted) return;
+      _set(() {
+        _info = info;
+        _phase = info == null ? 'latest' : 'available';
+        _message = info == null ? '已经是最新版本' : '发现新版本 ${info.version}';
+      });
+    } on UpdateException catch (error) {
+      _set(() {
+        _phase = 'error';
+        _message = error.message;
+      });
+    } catch (_) {
+      _set(() {
+        _phase = 'error';
+        _message = '检查更新失败，请检查网络后再试';
+      });
+    }
+  }
+
+  Future<void> _download() async {
+    final info = _info;
+    if (info == null) return;
+    _set(() {
+      _phase = 'downloading';
+      _progress = 0;
+      _status = '正在准备下载…';
+      _cancelled = false;
+    });
+    try {
+      final result = await UpdateService.download(
+        info,
+        onProgress: (progress) => _set(() => _progress = progress.clamp(0.0, 1.0)),
+        onStatus: (status) => _set(() => _status = status),
+        isCancelled: () => _cancelled,
+      );
+      if (!mounted) return;
+      await UpdateService.install(result.path);
+      if (!mounted) return;
+      Navigator.of(context).pop();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('已打开系统安装器，按提示完成安装')),
+      );
+    } on UpdateException catch (error) {
+      _set(() {
+        _phase = 'error';
+        _message = error.message;
+      });
+    } catch (_) {
+      _set(() {
+        _phase = 'error';
+        _message = '下载或安装没有成功，请稍后重试';
+      });
+    }
+  }
+
+  void _openBrowser() {
+    final info = _info;
+    final url = info?.htmlUrl ?? '${_repository()}/releases/latest';
+    AppLinks.openExternal(url);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final info = _info;
+    Widget content;
+    if (_phase == 'checking') {
+      content = const Row(
+        children: [
+          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+          SizedBox(width: 14),
+          Expanded(child: Text('正在检查新版本…')),
+        ],
+      );
+    } else if (_phase == 'latest') {
+      content = const Row(
+        children: [
+          Icon(Icons.check_circle_outline_rounded, color: AppColors.primary, size: 26),
+          SizedBox(width: 12),
+          Expanded(child: Text('已经是最新版本')),
+        ],
+      );
+    } else if (_phase == 'available' && info != null) {
+      content = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('新版本 ${info.version}${info.sizeLabel.isEmpty ? '' : ' · ${info.sizeLabel}'}',
+              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink)),
+          if (info.notes.isNotEmpty) ...[
+            const SizedBox(height: 8),
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 150),
+              child: SingleChildScrollView(
+                child: Text(info.notes.replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '').trim(),
+                    style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft, height: 1.55)),
+              ),
+            ),
+          ],
+          const SizedBox(height: 12),
+          const Text('下载完成后会打开系统安装器。', style: TextStyle(fontSize: 12, color: AppColors.hint)),
+        ],
+      );
+    } else if (_phase == 'downloading') {
+      final percentText = '${(_progress * 100).round()}%';
+      content = Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(_status, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+          const SizedBox(height: 12),
+          LinearProgressIndicator(value: _progress <= 0 ? null : _progress, minHeight: 7, backgroundColor: AppColors.surfaceAlt),
+          const SizedBox(height: 8),
+          Text(percentText, style: const TextStyle(fontSize: 12.5, color: AppColors.hint)),
+        ],
+      );
+    } else {
+      content = Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Icon(Icons.error_outline_rounded, color: AppColors.red, size: 24),
+          const SizedBox(width: 10),
+          Expanded(child: Text(_message, style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5))),
+        ],
+      );
+    }
+
+    return AlertDialog(
+      title: const Text('检查更新'),
+      content: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 320),
+        child: content,
+      ),
+      actions: switch (_phase) {
+        'checking' => [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
+          ],
+        'available' => [
+            TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('暂不更新')),
+            TextButton(onPressed: _download, child: const Text('下载并安装')),
+          ],
+        'downloading' => [
+            TextButton(
+              onPressed: () {
+                _cancelled = true;
+                _set(() {
+                  _phase = 'error';
+                  _message = '已取消下载';
+                });
+              },
+              child: const Text('取消下载'),
+            ),
+          ],
+        'error' => [
+            TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+            TextButton(onPressed: _check, child: const Text('重试')),
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
+          ],
+        _ => [
+            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
+          ],
+      },
+    );
+  }
+}
