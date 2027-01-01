@@ -315,13 +315,17 @@ class _SummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     return Container(
       padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF222222), Color(0xFF000000)],
+          colors: [
+            Color.lerp(accent, Colors.white, 0.10)!,
+            Color.lerp(accent, Colors.black, 0.35)!,
+          ],
         ),
         borderRadius: BorderRadius.circular(20),
       ),

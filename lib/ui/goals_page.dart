@@ -1,10 +1,14 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../app_scope.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/models.dart';
+import '../services/photo_picker.dart';
 import 'widgets/charts.dart';
 import 'widgets/common.dart';
 import 'widgets/dialogs.dart';
@@ -23,7 +27,12 @@ class GoalsPage extends StatelessWidget {
       builder: (_) => const _NewGoalSheet(),
     );
     if (draft == null || !context.mounted) return;
-    await store.addGoal(name: draft.name, targetAmount: draft.target);
+    await store.addGoal(
+      name: draft.name,
+      targetAmount: draft.target,
+      photoBase64: draft.photoBase64,
+      photoName: draft.photoName,
+    );
   }
 
   Future<void> _deposit(BuildContext context, SavingGoal goal) async {
@@ -184,6 +193,18 @@ class _GoalCard extends StatelessWidget {
         children: [
           Row(
             children: [
+              if (goal.photoBase64.isNotEmpty) ...[
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(8),
+                  child: Image.memory(
+                    base64Decode(goal.photoBase64),
+                    width: 32,
+                    height: 32,
+                    fit: BoxFit.cover,
+                  ),
+                ),
+                const SizedBox(width: 8),
+              ],
               const Icon(
                 Icons.savings_outlined,
                 color: AppColors.primary,
@@ -353,10 +374,12 @@ class _CompletedGoal extends StatelessWidget {
 }
 
 class _GoalDraft {
-  const _GoalDraft(this.name, this.target);
+  const _GoalDraft(this.name, this.target, this.photoBase64, this.photoName);
 
   final String name;
   final double target;
+  final String photoBase64;
+  final String photoName;
 }
 
 class _NewGoalSheet extends StatefulWidget {
@@ -371,6 +394,21 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
   final _amountController = TextEditingController();
   String? _nameError;
   String? _amountError;
+  String _photoBase64 = '';
+  String _photoName = '';
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    final picked = await pickPhoto(source);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _photoBase64 = picked.base64;
+      _photoName = picked.name;
+    });
+    if (mounted) {
+      await AppScope.of(context)
+          .addPhoto(name: '存钱目标-${picked.name}', base64: picked.base64);
+    }
+  }
 
   @override
   void dispose() {
@@ -391,7 +429,8 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
       setState(() => _amountError = '金额太大了，请检查一下');
       return;
     }
-    Navigator.of(context).pop(_GoalDraft(name, target));
+    Navigator.of(context)
+        .pop(_GoalDraft(name, target, _photoBase64, _photoName));
   }
 
   @override
@@ -441,6 +480,64 @@ class _NewGoalSheetState extends State<_NewGoalSheet> {
                 counterText: '',
               ),
             ),
+            const SizedBox(height: 16),
+            _photoBase64.isEmpty
+                ? Row(
+                    children: [
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _pickPhoto(ImageSource.camera),
+                          icon: const Icon(
+                            Icons.photo_camera_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('拍一张目标图片'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: OutlinedButton.icon(
+                          onPressed: () => _pickPhoto(ImageSource.gallery),
+                          icon: const Icon(
+                            Icons.photo_library_outlined,
+                            size: 18,
+                          ),
+                          label: const Text('从相册选择'),
+                        ),
+                      ),
+                    ],
+                  )
+                : Row(
+                    children: [
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: Image.memory(
+                          base64Decode(_photoBase64),
+                          width: 60,
+                          height: 60,
+                          fit: BoxFit.cover,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      const Expanded(
+                        child: Text(
+                          '目标图片已添加',
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: '移除图片',
+                        onPressed: () => setState(() {
+                          _photoBase64 = '';
+                          _photoName = '';
+                        }),
+                        icon: const Icon(Icons.close_rounded, size: 18),
+                      ),
+                    ],
+                  ),
             const SizedBox(height: 16),
             TextField(
               controller: _amountController,

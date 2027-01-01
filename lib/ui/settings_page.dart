@@ -8,6 +8,9 @@ import '../data/catalog.dart';
 import '../services/links.dart';
 import '../services/update_models.dart';
 import '../services/update_service.dart';
+import 'album_page.dart';
+import 'profile_page.dart';
+import 'security_page.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
 
@@ -155,6 +158,66 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
+          const _GroupTitle('个人与安全'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SettingRow(
+                  icon: Icons.person_outline_rounded,
+                  iconColor: AppColors.ink,
+                  title: '我的资料',
+                  subtitle: '设置头像和名字，首页会同步显示',
+                  value: settings.displayName.isEmpty
+                      ? '未设置'
+                      : settings.displayName,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const ProfileEditPage(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.lock_outline_rounded,
+                  iconColor: AppColors.ink,
+                  title: '登录密码',
+                  subtitle: '打开 App 需要输入；修改时需验证旧密码',
+                  value: settings.passwordHash.isEmpty ? '未设置' : '已设置',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => const SecurityPage(),
+                    ),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.photo_library_outlined,
+                  iconColor: AppColors.ink,
+                  title: 'App 相册',
+                  subtitle: '管理保存在这个 App 里的图片',
+                  value: '${store.photos.length} 张',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => const AlbumPage()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const _GroupTitle('记账辅助'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: _SwitchSettingRow(
+              icon: Icons.document_scanner_outlined,
+              iconColor: AppColors.ink,
+              title: '拍照识别金额',
+              subtitle: '拍小票或选图后，自动识别消费金额和备注',
+              value: settings.receiptScanEnabled,
+              onChanged: (on) => store.updateSettings(
+                store.settings.copyWith(receiptScanEnabled: on),
+              ),
+            ),
+          ),
           const _GroupTitle('软件更新'),
           SoftCard(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
@@ -186,6 +249,68 @@ class SettingsPage extends StatelessWidget {
                   subtitle: '默认使用内置的 GitHub 仓库',
                   value: repo,
                   onTap: () => _editRepository(context),
+                ),
+              ],
+            ),
+          ),
+          const _GroupTitle('功能开关（默认关闭）'),
+          SoftCard(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SwitchSettingRow(
+                  icon: Icons.map_outlined,
+                  iconColor: AppColors.ink,
+                  title: '地图导航',
+                  subtitle: '记账时可以写地点，并在记录详情里打开地图导航',
+                  value: settings.enableMap,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(enableMap: on),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.table_chart_outlined,
+                  iconColor: AppColors.ink,
+                  title: '数据导出 Excel',
+                  subtitle: '在“统计”页按日期区间导出表格',
+                  value: settings.enableExcel,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(enableExcel: on),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.picture_as_pdf_outlined,
+                  iconColor: AppColors.ink,
+                  title: '导出账单 PDF',
+                  subtitle: '在“统计”页按日期区间导出 PDF 账单',
+                  value: settings.enablePdf,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(enablePdf: on),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.palette_outlined,
+                  iconColor: AppColors.ink,
+                  title: '主题颜色',
+                  subtitle: '在“统计”页选择主题色，或从图片提取颜色',
+                  value: settings.enableTheme,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(enableTheme: on),
+                  ),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.format_size_rounded,
+                  iconColor: AppColors.ink,
+                  title: '字体设置',
+                  subtitle: '开启后可以在“统计”页调整全局字体大小',
+                  value: settings.enableFont,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(enableFont: on),
+                  ),
                 ),
               ],
             ),
@@ -471,7 +596,7 @@ class _SwitchSettingRow extends StatelessWidget {
           Switch.adaptive(
             value: value,
             onChanged: onChanged,
-            activeTrackColor: AppColors.primary,
+            activeTrackColor: Theme.of(context).colorScheme.primary,
           ),
         ],
       ),

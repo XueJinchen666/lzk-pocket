@@ -53,6 +53,11 @@ android {
                 // 方便别人 clone 后直接 flutter build apk；正式发布请配置 key.properties。
                 signingConfigs.getByName("debug")
             }
+            // 只使用中文 OCR 模型，忽略插件里未用到的其他语言类。
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
         }
     }
 }
@@ -65,4 +70,9 @@ kotlin {
 
 flutter {
     source = "../.."
+}
+
+// 小票识别需要中文模型；基础包只带拉丁字母识别。
+dependencies {
+    implementation("com.google.mlkit:text-recognition-chinese:16.0.1")
 }

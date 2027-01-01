@@ -1,11 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 
 import '../../app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
 import '../../data/catalog.dart';
 import '../../data/models.dart';
+import '../../services/photo_picker.dart';
+import '../../services/receipt_ocr.dart';
+import '../../services/receipt_parser.dart';
 import 'common.dart';
 import 'dialogs.dart';
 
@@ -44,14 +50,58 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
   late String _category = expenseCategories.first.label;
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
+  final _locationController = TextEditingController();
   String? _error;
   bool _saving = false;
+  bool _recognizing = false;
+  String _photoBase64 = '';
+  String _photoName = '';
+  String _recognizedHint = '';
 
   @override
   void dispose() {
     _amountController.dispose();
     _noteController.dispose();
+    _locationController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickPhoto(ImageSource source) async {
+    if (_recognizing || _saving) return;
+    final store = AppScope.of(context);
+    final picked = await pickPhoto(source);
+    if (picked == null || !mounted) return;
+    setState(() {
+      _photoBase64 = picked.base64;
+      _photoName = picked.name;
+      _recognizedHint = '';
+      _recognizing = true;
+    });
+    var hint = '';
+    if (store.settings.receiptScanEnabled) {
+      try {
+        final raw = await recognizeReceiptText(picked.path);
+        final result = parseReceipt(raw);
+        if (result.amount != null && mounted) {
+          final value = result.amount!;
+          _amountController.text = value == value.roundToDouble()
+              ? value.toStringAsFixed(0)
+              : value.toStringAsFixed(2);
+          if (result.note.isNotEmpty && _noteController.text.trim().isEmpty) {
+            _noteController.text = result.note;
+          }
+          hint = '已从图片识别出金额 ${yuan(value)}，可以再检查一下';
+        }
+      } catch (_) {
+        if (mounted) hint = '图片已添加，但没能识别出金额，可以手动填写';
+      }
+    }
+    await store.addPhoto(name: '记账-${picked.name}', base64: picked.base64);
+    if (!mounted) return;
+    setState(() {
+      _recognizing = false;
+      _recognizedHint = hint;
+    });
   }
 
   void _switchType(RecordType type) {
@@ -103,6 +153,9 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
       amount: value,
       category: _category,
       note: _noteController.text.trim(),
+      photoBase64: _photoBase64,
+      photoName: _photoName,
+      location: _locationController.text.trim(),
     );
     if (!mounted) return;
     Navigator.of(context).pop(true);
@@ -218,6 +271,76 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
                   ),
               ],
             ),
+            const SizedBox(height: 16),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _recognizing
+                        ? null
+                        : () => _pickPhoto(ImageSource.camera),
+                    icon: const Icon(Icons.photo_camera_outlined, size: 18),
+                    label: const Text('拍照 / 识别'),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    onPressed: _recognizing
+                        ? null
+                        : () => _pickPhoto(ImageSource.gallery),
+                    icon: const Icon(Icons.photo_library_outlined, size: 18),
+                    label: const Text('从相册选择'),
+                  ),
+                ),
+              ],
+            ),
+            if (_recognizing) ...[
+              const SizedBox(height: 8),
+              const Text(
+                '正在识别图片里的金额…',
+                style: TextStyle(fontSize: 12, color: AppColors.hint),
+              ),
+            ],
+            if (_recognizedHint.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                _recognizedHint,
+                style: const TextStyle(fontSize: 12, color: AppColors.primary),
+              ),
+            ],
+            if (_photoBase64.isNotEmpty) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: Image.memory(
+                      base64Decode(_photoBase64),
+                      width: 64,
+                      height: 64,
+                      fit: BoxFit.cover,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  const Expanded(
+                    child: Text(
+                      '照片会同时保存到 App 相册',
+                      style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: '移除照片',
+                    onPressed: () => setState(() {
+                      _photoBase64 = '';
+                      _photoName = '';
+                      _recognizedHint = '';
+                    }),
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 22),
             TextField(
               controller: _noteController,
@@ -229,6 +352,19 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
                 counterText: '',
               ),
             ),
+            if (AppScope.of(context).settings.enableMap)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: TextField(
+                  controller: _locationController,
+                  maxLength: 40,
+                  decoration: const InputDecoration(
+                    hintText: '地点（可选），例如：公司、商场',
+                    prefixIcon: Icon(Icons.place_outlined, size: 20),
+                    counterText: '',
+                  ),
+                ),
+              ),
             const SizedBox(height: 10),
             Row(
               children: [

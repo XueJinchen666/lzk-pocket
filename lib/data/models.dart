@@ -16,6 +16,9 @@ class MoneyRecord {
     required this.category,
     required this.note,
     required this.createdAt,
+    this.photoBase64 = '',
+    this.photoName = '',
+    this.location = '',
   });
 
   final String id;
@@ -24,6 +27,9 @@ class MoneyRecord {
   final String category;
   final String note;
   final DateTime createdAt;
+  final String photoBase64;
+  final String photoName;
+  final String location;
 
   bool get isIncome => type == RecordType.income;
 
@@ -34,6 +40,9 @@ class MoneyRecord {
     'category': category,
     'note': note,
     'createdAt': createdAt.toIso8601String(),
+    'photoBase64': photoBase64,
+    'photoName': photoName,
+    'location': location,
   };
 
   factory MoneyRecord.fromMap(Map<dynamic, dynamic> map) => MoneyRecord(
@@ -46,6 +55,9 @@ class MoneyRecord {
     note: map['note']?.toString() ?? '',
     createdAt:
         DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+    photoBase64: map['photoBase64']?.toString() ?? '',
+    photoName: map['photoName']?.toString() ?? '',
+    location: map['location']?.toString() ?? '',
   );
 }
 
@@ -58,6 +70,8 @@ class SavingGoal {
     required this.savedAmount,
     required this.createdAt,
     this.completedAt,
+    this.photoBase64 = '',
+    this.photoName = '',
   });
 
   final String id;
@@ -66,6 +80,8 @@ class SavingGoal {
   final double savedAmount;
   final DateTime createdAt;
   final DateTime? completedAt;
+  final String photoBase64;
+  final String photoName;
 
   bool get isCompleted => completedAt != null || savedAmount >= targetAmount;
   double get progress =>
@@ -78,6 +94,8 @@ class SavingGoal {
     double? targetAmount,
     double? savedAmount,
     DateTime? completedAt,
+    String? photoBase64,
+    String? photoName,
   }) => SavingGoal(
     id: id,
     name: name ?? this.name,
@@ -85,6 +103,8 @@ class SavingGoal {
     savedAmount: savedAmount ?? this.savedAmount,
     createdAt: createdAt,
     completedAt: completedAt ?? this.completedAt,
+    photoBase64: photoBase64 ?? this.photoBase64,
+    photoName: photoName ?? this.photoName,
   );
 
   Map<String, dynamic> toMap() => {
@@ -94,6 +114,8 @@ class SavingGoal {
     'savedAmount': savedAmount,
     'createdAt': createdAt.toIso8601String(),
     'completedAt': completedAt?.toIso8601String(),
+    'photoBase64': photoBase64,
+    'photoName': photoName,
   };
 
   factory SavingGoal.fromMap(Map<dynamic, dynamic> map) => SavingGoal(
@@ -104,6 +126,8 @@ class SavingGoal {
     createdAt:
         DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
     completedAt: DateTime.tryParse(map['completedAt']?.toString() ?? ''),
+    photoBase64: map['photoBase64']?.toString() ?? '',
+    photoName: map['photoName']?.toString() ?? '',
   );
 }
 
@@ -118,6 +142,16 @@ class AppSettings {
     this.displayName = '',
     this.avatarBase64 = '',
     this.autoCheckUpdate = true,
+    this.passwordHash = '',
+    this.receiptScanEnabled = true,
+    this.enableMap = false,
+    this.enableExcel = false,
+    this.enablePdf = false,
+    this.enableTheme = false,
+    this.enableFont = false,
+    this.themeSeed = 0,
+    this.fontScale = 1.0,
+    this.fontFamily = 'system',
   });
 
   final double weeklyBudget;
@@ -128,6 +162,16 @@ class AppSettings {
   final String displayName;
   final String avatarBase64;
   final bool autoCheckUpdate;
+  final String passwordHash;
+  final bool receiptScanEnabled;
+  final bool enableMap;
+  final bool enableExcel;
+  final bool enablePdf;
+  final bool enableTheme;
+  final bool enableFont;
+  final int themeSeed;
+  final double fontScale;
+  final String fontFamily;
 
   AppSettings copyWith({
     double? weeklyBudget,
@@ -138,6 +182,16 @@ class AppSettings {
     String? displayName,
     String? avatarBase64,
     bool? autoCheckUpdate,
+    String? passwordHash,
+    bool? receiptScanEnabled,
+    bool? enableMap,
+    bool? enableExcel,
+    bool? enablePdf,
+    bool? enableTheme,
+    bool? enableFont,
+    int? themeSeed,
+    double? fontScale,
+    String? fontFamily,
   }) => AppSettings(
     weeklyBudget: weeklyBudget ?? this.weeklyBudget,
     budgetCategory: budgetCategory ?? this.budgetCategory,
@@ -147,6 +201,16 @@ class AppSettings {
     displayName: displayName ?? this.displayName,
     avatarBase64: avatarBase64 ?? this.avatarBase64,
     autoCheckUpdate: autoCheckUpdate ?? this.autoCheckUpdate,
+    passwordHash: passwordHash ?? this.passwordHash,
+    receiptScanEnabled: receiptScanEnabled ?? this.receiptScanEnabled,
+    enableMap: enableMap ?? this.enableMap,
+    enableExcel: enableExcel ?? this.enableExcel,
+    enablePdf: enablePdf ?? this.enablePdf,
+    enableTheme: enableTheme ?? this.enableTheme,
+    enableFont: enableFont ?? this.enableFont,
+    themeSeed: themeSeed ?? this.themeSeed,
+    fontScale: fontScale ?? this.fontScale,
+    fontFamily: fontFamily ?? this.fontFamily,
   );
 
   Map<String, dynamic> toMap() => {
@@ -158,6 +222,16 @@ class AppSettings {
     'displayName': displayName,
     'avatarBase64': avatarBase64,
     'autoCheckUpdate': autoCheckUpdate,
+    'passwordHash': passwordHash,
+    'receiptScanEnabled': receiptScanEnabled,
+    'enableMap': enableMap,
+    'enableExcel': enableExcel,
+    'enablePdf': enablePdf,
+    'enableTheme': enableTheme,
+    'enableFont': enableFont,
+    'themeSeed': themeSeed,
+    'fontScale': fontScale,
+    'fontFamily': fontFamily,
   };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
@@ -177,5 +251,47 @@ class AppSettings {
     displayName: (map['displayName']?.toString() ?? '').trim(),
     avatarBase64: map['avatarBase64']?.toString() ?? '',
     autoCheckUpdate: map['autoCheckUpdate'] as bool? ?? true,
+    passwordHash: map['passwordHash']?.toString() ?? '',
+    receiptScanEnabled: map['receiptScanEnabled'] as bool? ?? true,
+    enableMap: map['enableMap'] as bool? ?? false,
+    enableExcel: map['enableExcel'] as bool? ?? false,
+    enablePdf: map['enablePdf'] as bool? ?? false,
+    enableTheme: map['enableTheme'] as bool? ?? false,
+    enableFont: map['enableFont'] as bool? ?? false,
+    themeSeed: (map['themeSeed'] as num?)?.toInt() ?? 0,
+    fontScale: ((map['fontScale'] as num?)?.toDouble() ?? 1.0)
+        .clamp(0.85, 1.35)
+        .toDouble(),
+    fontFamily: map['fontFamily']?.toString() ?? 'system',
+  );
+}
+
+/// App 相册里的一张图片：只保存在本机。
+class PhotoItem {
+  const PhotoItem({
+    required this.id,
+    required this.name,
+    required this.base64,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String name;
+  final String base64;
+  final DateTime createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'base64': base64,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory PhotoItem.fromMap(Map<dynamic, dynamic> map) => PhotoItem(
+    id: map['id']?.toString() ?? '',
+    name: map['name']?.toString() ?? '图片',
+    base64: map['base64']?.toString() ?? '',
+    createdAt:
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
   );
 }

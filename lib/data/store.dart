@@ -17,17 +17,19 @@ class GoalDepositOutcome {
 
 /// 本地账本：所有数据都在 Hive 的 boxes 里，不上传、不联网。
 class AppStore extends ChangeNotifier {
-  AppStore._(this._records, this._goals, this._settings);
+  AppStore._(this._records, this._goals, this._settings, this._photos);
 
   final Box<dynamic> _records;
   final Box<dynamic> _goals;
   final Box<dynamic> _settings;
+  final Box<dynamic> _photos;
 
   static Future<AppStore> open() async {
     return AppStore._(
       await Hive.openBox<dynamic>('records'),
       await Hive.openBox<dynamic>('goals'),
       await Hive.openBox<dynamic>('settings'),
+      await Hive.openBox<dynamic>('photos'),
     );
   }
 
@@ -68,6 +70,16 @@ class AppStore extends ChangeNotifier {
           Map<dynamic, dynamic>.from(_settings.get('default') as Map),
         )
       : const AppSettings();
+
+  List<PhotoItem> get photos {
+    final list =
+        _photos.values
+            .map((e) => PhotoItem.fromMap(Map<dynamic, dynamic>.from(e as Map)))
+            .where((p) => p.base64.isNotEmpty)
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return list;
+  }
 
   // ---------------------------------------------------------------------------
   // 汇总
@@ -152,6 +164,9 @@ class AppStore extends ChangeNotifier {
     required double amount,
     required String category,
     String note = '',
+    String photoBase64 = '',
+    String photoName = '',
+    String location = '',
   }) async {
     final now = DateTime.now();
     final record = MoneyRecord(
@@ -161,6 +176,9 @@ class AppStore extends ChangeNotifier {
       category: category,
       note: note.trim(),
       createdAt: now,
+      photoBase64: photoBase64,
+      photoName: photoName,
+      location: location.trim(),
     );
     await _records.put(record.id, record.toMap());
     notifyListeners();
@@ -174,6 +192,8 @@ class AppStore extends ChangeNotifier {
   Future<void> addGoal({
     required String name,
     required double targetAmount,
+    String photoBase64 = '',
+    String photoName = '',
   }) async {
     final now = DateTime.now();
     final goal = SavingGoal(
@@ -182,6 +202,8 @@ class AppStore extends ChangeNotifier {
       targetAmount: targetAmount,
       savedAmount: 0,
       createdAt: now,
+      photoBase64: photoBase64,
+      photoName: photoName,
     );
     await _goals.put(goal.id, goal.toMap());
     notifyListeners();
@@ -216,6 +238,47 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
+  // ---------------------------------------------------------------------------
+  // App 相册：图片只存在本机 Hive 里，与系统相册相互独立。
+  // ---------------------------------------------------------------------------
+
+  Future<PhotoItem> addPhoto({
+    required String name,
+    required String base64,
+  }) async {
+    final now = DateTime.now();
+    final item = PhotoItem(
+      id: '${now.microsecondsSinceEpoch}-${Random().nextInt(9999)}',
+      name: name.trim().isEmpty ? '未命名图片' : name.trim(),
+      base64: base64,
+      createdAt: now,
+    );
+    await _photos.put(item.id, item.toMap());
+    notifyListeners();
+    return item;
+  }
+
+  Future<void> renamePhoto(String id, String name) async {
+    final old = _photos.get(id);
+    if (old is! Map) return;
+    final item = PhotoItem.fromMap(Map<dynamic, dynamic>.from(old));
+    await _photos.put(
+      id,
+      PhotoItem(
+        id: item.id,
+        name: name.trim().isEmpty ? '未命名图片' : name.trim(),
+        base64: item.base64,
+        createdAt: item.createdAt,
+      ).toMap(),
+    );
+    notifyListeners();
+  }
+
+  Future<void> deletePhoto(String id) async {
+    await _photos.delete(id);
+    notifyListeners();
+  }
+
   Future<void> markWelcomeSeen() async {
     await updateSettings(settings.copyWith(hasSeenWelcome: true));
   }
@@ -224,6 +287,7 @@ class AppStore extends ChangeNotifier {
     await _records.clear();
     await _goals.clear();
     await _settings.clear();
+    await _photos.clear();
     await _settings.put(
       'default',
       const AppSettings(hasSeenWelcome: true).toMap(),

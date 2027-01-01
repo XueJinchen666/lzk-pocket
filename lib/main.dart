@@ -8,6 +8,7 @@ import 'app_scope.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
 import 'ui/app_shell.dart';
+import 'ui/lock_page.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -48,37 +49,49 @@ class PocketApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return AppScope(
       store: store,
-      child: MaterialApp(
-        title: '小金库',
-        debugShowCheckedModeBanner: false,
-        theme: buildAppTheme(),
-        themeMode: ThemeMode.light,
-        locale: const Locale('zh', 'CN'),
-        supportedLocales: const [Locale('zh', 'CN')],
-        localizationsDelegates: const [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
-        ],
-        builder: (context, child) => GlassTheme(
-          data: GlassThemeData.ios27().copyWith(
-            light: GlassThemeData.ios27().light.copyWith(
-              quality: GlassQuality.standard,
+      child: ListenableBuilder(
+        listenable: store,
+        builder: (context, _) {
+          final settings = store.settings;
+          final font = settings.enableFont
+              ? settings.fontScale.clamp(0.85, 1.35).toDouble()
+              : null;
+          return MaterialApp(
+            title: '小金库',
+            debugShowCheckedModeBanner: false,
+            theme: buildAppTheme(
+              themeSeed: settings.enableTheme ? settings.themeSeed : 0,
+              fontFamily: settings.enableFont ? settings.fontFamily : 'system',
             ),
-            dark: GlassThemeData.ios27().dark.copyWith(
-              quality: GlassQuality.standard,
+            themeMode: ThemeMode.light,
+            locale: const Locale('zh', 'CN'),
+            supportedLocales: const [Locale('zh', 'CN')],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            builder: (context, child) => GlassTheme(
+              data: GlassThemeData.ios27().copyWith(
+                light: GlassThemeData.ios27().light.copyWith(
+                  quality: GlassQuality.standard,
+                ),
+                dark: GlassThemeData.ios27().dark.copyWith(
+                  quality: GlassQuality.standard,
+                ),
+              ),
+              child: MediaQuery.withClampedTextScaling(
+                minScaleFactor: font ?? 0.9,
+                maxScaleFactor: font ?? 1.25,
+                child: GlassPage(
+                  enableBackgroundSampling: false,
+                  child: child ?? const SizedBox.shrink(),
+                ),
+              ),
             ),
-          ),
-          child: MediaQuery.withClampedTextScaling(
-            minScaleFactor: 0.9,
-            maxScaleFactor: 1.25,
-            child: GlassPage(
-              enableBackgroundSampling: false,
-              child: child ?? const SizedBox.shrink(),
-            ),
-          ),
-        ),
-        home: const AppShell(),
+            home: const AppLockGate(child: AppShell()),
+          );
+        },
       ),
     );
   }

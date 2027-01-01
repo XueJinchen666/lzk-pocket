@@ -37,15 +37,16 @@ abstract final class AppColors {
   static const greySoft = Color(0xFFF0F2F0);
 }
 
-ThemeData buildAppTheme() {
+ThemeData buildAppTheme({int themeSeed = 0, String fontFamily = 'system'}) {
+  final accent = themeSeed == 0 ? AppColors.primary : Color(themeSeed);
   final scheme =
       ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
+        seedColor: accent,
         brightness: Brightness.light,
       ).copyWith(
-        primary: AppColors.primary,
+        primary: accent,
         onPrimary: Colors.white,
-        secondary: AppColors.primary,
+        secondary: accent,
         surface: AppColors.surface,
         onSurface: AppColors.ink,
         error: AppColors.red,
@@ -123,6 +124,7 @@ ThemeData buildAppTheme() {
   return ThemeData(
     useMaterial3: true,
     colorScheme: scheme,
+    fontFamily: fontFamily == 'system' ? null : fontFamily,
     scaffoldBackgroundColor: AppColors.bg,
     textTheme: textTheme,
     visualDensity: VisualDensity.standard,
@@ -152,7 +154,7 @@ ThemeData buildAppTheme() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(52),
-        backgroundColor: AppColors.primary,
+        backgroundColor: accent,
         foregroundColor: Colors.white,
         disabledBackgroundColor: AppColors.surfaceAlt,
         disabledForegroundColor: AppColors.hint,
@@ -174,7 +176,7 @@ ThemeData buildAppTheme() {
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
-        foregroundColor: AppColors.primary,
+        foregroundColor: accent,
         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
@@ -196,7 +198,7 @@ ThemeData buildAppTheme() {
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(14),
-        borderSide: const BorderSide(color: AppColors.primary, width: 1.5),
+        borderSide: BorderSide(color: accent, width: 1.5),
       ),
     ),
     dialogTheme: DialogThemeData(
@@ -249,9 +251,7 @@ ThemeData buildAppTheme() {
       textColor: AppColors.ink,
       contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
     ),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(
-      color: AppColors.primary,
-    ),
+    progressIndicatorTheme: ProgressIndicatorThemeData(color: accent),
     switchTheme: SwitchThemeData(
       thumbColor: WidgetStateProperty.resolveWith(
         (states) =>
@@ -259,7 +259,7 @@ ThemeData buildAppTheme() {
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? AppColors.primary
+            ? accent
             : const Color(0xFFD9DED8),
       ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),

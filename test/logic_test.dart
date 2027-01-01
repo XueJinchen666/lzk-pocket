@@ -2,6 +2,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pocket/core/format.dart';
 import 'package:pocket/core/logic.dart';
 import 'package:pocket/data/models.dart';
+import 'package:pocket/services/receipt_parser.dart';
+import 'package:pocket/services/security.dart';
 import 'package:pocket/services/update_models.dart';
 
 MoneyRecord recordAt(DateTime time, {double amount = 10}) => MoneyRecord(
@@ -216,6 +218,48 @@ void main() {
       expect(parseBuildNumber('更新说明\n<!-- xiaojinku-build: 12 -->'), 12);
       expect(cleanReleaseNotes('更新说明\n<!-- xiaojinku-build: 12 -->'), '更新说明');
       expect(parseBuildNumber('普通说明'), 0);
+    });
+  });
+
+  group('密码与账单识别', () {
+    test('密码只保存哈希，旧密码校验正确', () {
+      final hash = hashPassword('1234');
+      expect(hash, isNot('1234'));
+      expect(hash.length, 64);
+      expect(verifyPassword('1234', hash), isTrue);
+      expect(verifyPassword('1235', hash), isFalse);
+      expect(verifyPassword('1234', ''), isFalse);
+    });
+
+    test('新密码长度和首尾空格校验', () {
+      expect(validateNewPassword('123'), isNotNull);
+      expect(validateNewPassword(' 1234'), isNotNull);
+      expect(validateNewPassword('1234'), isNull);
+      expect(validateNewPassword('1234567890123'), isNotNull);
+    });
+
+    test('从购物小票里提取实付金额和店名', () {
+      const raw = '好邻居便利店\n矿泉水 2.00\n面包 8.50\n合计 10.50\n实付 ¥10.50';
+      final result = parseReceipt(raw);
+      expect(result.amount, 10.50);
+      expect(result.note, contains('便利店'));
+    });
+
+    test('没有关键字时取带小数的最大金额', () {
+      final result = parseReceipt('咖啡 18.00\n蛋糕 25.50\n数量 2');
+      expect(result.amount, 25.50);
+    });
+
+    test('新增功能的设置默认关闭，OCR 默认开启', () {
+      const settings = AppSettings();
+      expect(settings.receiptScanEnabled, isTrue);
+      expect(settings.enableMap, isFalse);
+      expect(settings.enableExcel, isFalse);
+      expect(settings.enablePdf, isFalse);
+      expect(settings.enableTheme, isFalse);
+      expect(settings.enableFont, isFalse);
+      expect(settings.fontScale, 1.0);
+      expect(settings.fontFamily, 'system');
     });
   });
 }

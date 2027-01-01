@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
-import '../../core/theme.dart';
-
 /// 底栏容器：左边是可变的五格导航，右边固定保留「记一笔」。
 ///
 /// 左边是官方 GlassTabBar，右边保留「记一笔」圆形按钮。
@@ -56,6 +54,7 @@ class _AddButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     return Semantics(
       button: true,
       label: '记一笔',
@@ -69,8 +68,8 @@ class _AddButton extends StatelessWidget {
         label: '记一笔',
         excludeFromSemantics: true,
         shape: const LiquidRoundedSuperellipse(borderRadius: 30),
-        color: AppColors.primary,
-        tintColor: AppColors.primary,
+        color: accent,
+        tintColor: accent,
         style: GlassButtonStyle.prominent,
         surfaceStyle: GlassSurfaceStyle.solid,
         stretch: 0.55,

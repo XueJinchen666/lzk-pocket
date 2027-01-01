@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 
+import 'dart:convert';
+
+import 'package:url_launcher/url_launcher.dart';
+
 import '../../app_scope.dart';
 import '../../core/format.dart';
 import '../../core/theme.dart';
@@ -108,9 +112,37 @@ class _RecordDetailSheet extends StatelessWidget {
                   _row('备注', note.isEmpty ? '没有备注' : note),
                   const Divider(height: 1),
                   _row('记录时间', dateTimeLabel(record.createdAt)),
+                  if (record.location.trim().isNotEmpty)
+                    _row('地点', record.location.trim()),
                 ],
               ),
             ),
+            if (record.photoBase64.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(14),
+                child: Image.memory(
+                  base64Decode(record.photoBase64),
+                  height: 180,
+                  width: double.infinity,
+                  fit: BoxFit.cover,
+                ),
+              ),
+            ],
+            if (AppScope.of(context).settings.enableMap &&
+                record.location.trim().isNotEmpty) ...[
+              const SizedBox(height: 10),
+              OutlinedButton.icon(
+                onPressed: () => launchUrl(
+                  Uri.parse(
+                    'https://uri.amap.com/search?keyword=${Uri.encodeComponent(record.location.trim())}',
+                  ),
+                  mode: LaunchMode.externalApplication,
+                ),
+                icon: const Icon(Icons.map_outlined, size: 18),
+                label: const Text('在地图中查看'),
+              ),
+            ],
             const SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () => _delete(context),

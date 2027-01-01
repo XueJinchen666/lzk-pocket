@@ -23,6 +23,14 @@ class _RecordsPageState extends State<RecordsPage> {
   _RecordFilter _filter = _RecordFilter.all;
   bool _newestFirst = true;
   DateTime? _pickedDate;
+  final _searchController = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -57,7 +65,14 @@ class _RecordsPageState extends State<RecordsPage> {
           };
           final dateOk =
               _pickedDate == null || _sameDay(r.createdAt, _pickedDate!);
-          return typeOk && dateOk;
+          final q = _query.trim().toLowerCase();
+          final queryOk =
+              q.isEmpty ||
+              r.category.toLowerCase().contains(q) ||
+              r.note.toLowerCase().contains(q) ||
+              r.amount.toStringAsFixed(2).contains(q) ||
+              r.location.toLowerCase().contains(q);
+          return typeOk && dateOk && queryOk;
         }).toList()..sort(
           (a, b) => _newestFirst
               ? b.createdAt.compareTo(a.createdAt)
@@ -91,6 +106,28 @@ class _RecordsPageState extends State<RecordsPage> {
             PageHeader(
               title: '流水',
               subtitle: all.isEmpty ? '每一笔都会记在这里' : '一共 ${all.length} 笔',
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              child: TextField(
+                controller: _searchController,
+                onChanged: (value) => setState(() => _query = value),
+                textInputAction: TextInputAction.search,
+                decoration: InputDecoration(
+                  hintText: '搜索分类、备注、金额或地点',
+                  prefixIcon: const Icon(Icons.search_rounded),
+                  suffixIcon: _query.isEmpty
+                      ? null
+                      : IconButton(
+                          tooltip: '清空搜索',
+                          onPressed: () {
+                            _searchController.clear();
+                            setState(() => _query = '');
+                          },
+                          icon: const Icon(Icons.close_rounded),
+                        ),
+                ),
+              ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
@@ -215,7 +252,9 @@ class _RecordsPageState extends State<RecordsPage> {
               EmptyState(
                 icon: Icons.receipt_long_outlined,
                 title: '这里还是空的',
-                message: _pickedDate != null
+                message: _query.trim().isNotEmpty
+                    ? '没有找到包含“${_query.trim()}”的记录。'
+                    : _pickedDate != null
                     ? '这天没有符合条件的记录，可以换个日期或类型。'
                     : '换个筛选看看，或者点右下角记一笔。',
                 padding: const EdgeInsets.symmetric(
@@ -346,17 +385,16 @@ class _FilterChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final accent = Theme.of(context).colorScheme.primary;
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 140),
         padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
         decoration: BoxDecoration(
-          color: selected ? AppColors.primary : AppColors.surface,
+          color: selected ? accent : AppColors.surface,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(
-            color: selected ? AppColors.primary : AppColors.line,
-          ),
+          border: Border.all(color: selected ? accent : AppColors.line),
         ),
         child: Text(
           label,

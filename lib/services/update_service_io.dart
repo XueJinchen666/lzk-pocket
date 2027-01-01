@@ -424,14 +424,17 @@ Future<_Probe?> _pickBestProbe(
   hardTimer = Timer(_probeHardLimit, finish);
 
   for (final source in sources) {
-    _probeSource(source, expectedSize, cancelled).then((probe) {
-      if (probe != null && !cancelled()) found.add(probe);
-    }).catchError((_) {
-      // 单条线路探测失败不影响其他线路。
-    }).whenComplete(() {
-      outstanding--;
-      if (outstanding == 0) finish();
-    });
+    _probeSource(source, expectedSize, cancelled)
+        .then((probe) {
+          if (probe != null && !cancelled()) found.add(probe);
+        })
+        .catchError((_) {
+          // 单条线路探测失败不影响其他线路。
+        })
+        .whenComplete(() {
+          outstanding--;
+          if (outstanding == 0) finish();
+        });
   }
 
   return completer.future.whenComplete(() {
