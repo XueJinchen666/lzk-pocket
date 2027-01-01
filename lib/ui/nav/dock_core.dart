@@ -7,7 +7,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 /// 左边是官方 GlassTabBar，右边保留「记一笔」圆形按钮。
 /// 两者并排，底栏高度和页面底部留白都保持一致。
 class NavWithAdd extends StatelessWidget {
-  const NavWithAdd({
+  NavWithAdd({
     super.key,
     required this.nav,
     required this.height,
@@ -34,9 +34,9 @@ class NavWithAdd extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.end,
           children: [
             Expanded(child: nav),
-            const SizedBox(width: 8),
+            SizedBox(width: 8),
             Padding(
-              padding: const EdgeInsets.only(bottom: 3),
+              padding: EdgeInsets.only(bottom: 3),
               child: _AddButton(onTap: onAdd, enabled: enabled),
             ),
           ],
@@ -47,7 +47,7 @@ class NavWithAdd extends StatelessWidget {
 }
 
 class _AddButton extends StatelessWidget {
-  const _AddButton({required this.onTap, required this.enabled});
+  _AddButton({required this.onTap, required this.enabled});
 
   final VoidCallback onTap;
   final bool enabled;
@@ -55,6 +55,7 @@ class _AddButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    final foreground = Theme.of(context).colorScheme.onPrimary;
     return Semantics(
       button: true,
       label: '记一笔',
@@ -67,7 +68,7 @@ class _AddButton extends StatelessWidget {
         height: 58,
         label: '记一笔',
         excludeFromSemantics: true,
-        shape: const LiquidRoundedSuperellipse(borderRadius: 30),
+        shape: LiquidRoundedSuperellipse(borderRadius: 30),
         color: accent,
         tintColor: accent,
         style: GlassButtonStyle.prominent,
@@ -81,7 +82,7 @@ class _AddButton extends StatelessWidget {
             Icon(
               Icons.add_rounded,
               size: 22,
-              color: Colors.white.withValues(alpha: enabled ? 1 : 0.65),
+              color: foreground.withValues(alpha: enabled ? 1 : 0.65),
             ),
             Text(
               '记一笔',
@@ -89,7 +90,7 @@ class _AddButton extends StatelessWidget {
                 fontSize: 10,
                 height: 1.1,
                 fontWeight: FontWeight.w800,
-                color: Colors.white.withValues(alpha: enabled ? 1 : 0.65),
+                color: foreground.withValues(alpha: enabled ? 1 : 0.65),
               ),
             ),
           ],

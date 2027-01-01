@@ -5,7 +5,7 @@ import '../../data/catalog.dart';
 
 /// 页面大标题，右侧可以放一个操作按钮。
 class PageHeader extends StatelessWidget {
-  const PageHeader({
+  PageHeader({
     super.key,
     this.leading,
     required this.title,
@@ -27,14 +27,14 @@ class PageHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (leading != null) ...[leading!, const SizedBox(width: 12)],
+          if (leading != null) ...[leading!, SizedBox(width: 12)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: Theme.of(context).textTheme.headlineMedium),
                 if (subtitle != null) ...[
-                  const SizedBox(height: 4),
+                  SizedBox(height: 4),
                   Text(
                     subtitle!,
                     style: Theme.of(context).textTheme.bodyMedium,
@@ -52,7 +52,7 @@ class PageHeader extends StatelessWidget {
 
 /// 小标题 + 右侧动作文字。
 class SectionHeader extends StatelessWidget {
-  const SectionHeader({
+  SectionHeader({
     super.key,
     required this.title,
     this.actionLabel,
@@ -84,7 +84,7 @@ class SectionHeader extends StatelessWidget {
 
 /// 分类图标的小圆底。
 class CategoryAvatar extends StatelessWidget {
-  const CategoryAvatar({super.key, required this.category, this.size = 42});
+  CategoryAvatar({super.key, required this.category, this.size = 42});
 
   final SpendCategory category;
   final double size;
@@ -102,7 +102,7 @@ class CategoryAvatar extends StatelessWidget {
 
 /// 空状态。
 class EmptyState extends StatelessWidget {
-  const EmptyState({
+  EmptyState({
     super.key,
     required this.icon,
     required this.title,
@@ -128,26 +128,26 @@ class EmptyState extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               color: AppColors.surfaceAlt,
               shape: BoxShape.circle,
             ),
             child: Icon(icon, size: 28, color: AppColors.hint),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             title,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium,
           ),
-          const SizedBox(height: 6),
+          SizedBox(height: 6),
           Text(
             message,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyMedium,
           ),
           if (actionLabel != null && onAction != null) ...[
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             TextButton(onPressed: onAction, child: Text(actionLabel!)),
           ],
         ],
@@ -158,7 +158,7 @@ class EmptyState extends StatelessWidget {
 
 /// 底部弹窗顶部的小横条。
 class SheetHandle extends StatelessWidget {
-  const SheetHandle({super.key});
+  SheetHandle({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -166,7 +166,7 @@ class SheetHandle extends StatelessWidget {
       child: Container(
         width: 36,
         height: 4,
-        margin: const EdgeInsets.only(top: 10, bottom: 8),
+        margin: EdgeInsets.only(top: 10, bottom: 8),
         decoration: BoxDecoration(
           color: AppColors.line,
           borderRadius: BorderRadius.circular(99),
@@ -178,7 +178,7 @@ class SheetHandle extends StatelessWidget {
 
 /// 首页的收支小指标。
 class MiniStat extends StatelessWidget {
-  const MiniStat({
+  MiniStat({
     super.key,
     required this.label,
     required this.value,
@@ -194,7 +194,7 @@ class MiniStat extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
+      padding: EdgeInsets.fromLTRB(14, 14, 14, 12),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(16),
@@ -204,26 +204,26 @@ class MiniStat extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 19, color: color),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               value,
               maxLines: 1,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
                 color: AppColors.ink,
               ),
             ),
           ),
-          const SizedBox(height: 3),
+          SizedBox(height: 3),
           Text(
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontSize: 12, color: AppColors.hint),
+            style: TextStyle(fontSize: 12, color: AppColors.hint),
           ),
         ],
       ),

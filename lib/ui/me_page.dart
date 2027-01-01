@@ -9,11 +9,11 @@ import 'widgets/user_avatar.dart';
 
 /// 「我的」页：只放一张个人资料卡片，点开可以修改名字和头像。
 class MePage extends StatelessWidget {
-  const MePage({super.key});
+  MePage({super.key});
 
   Future<void> _openProfile(BuildContext context) async {
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const ProfileEditPage()));
+        .push(MaterialPageRoute<void>(builder: (_) => ProfileEditPage()));
   }
 
   @override
@@ -21,28 +21,28 @@ class MePage extends StatelessWidget {
     final settings = AppScope.of(context).settings;
     final name = settings.displayName.trim();
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
+      padding: EdgeInsets.only(bottom: 120),
       child: SafeArea(
         bottom: false,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const PageHeader(title: '我的'),
+            PageHeader(title: '我的'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
                 onTap: () => _openProfile(context),
                 radius: 24,
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 24,
                 ),
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 92),
+                  constraints: BoxConstraints(minHeight: 92),
                   child: Row(
                     children: [
                       UserAvatar(avatarBase64: settings.avatarBase64, size: 84),
-                      const SizedBox(width: 20),
+                      SizedBox(width: 20),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -52,15 +52,15 @@ class MePage extends StatelessWidget {
                               name.isEmpty ? '未设置名字' : name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 24,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.ink,
                                 height: 1.2,
                               ),
                             ),
-                            const SizedBox(height: 8),
-                            const Text(
+                            SizedBox(height: 8),
+                            Text(
                               '点击编辑名字和头像',
                               style: TextStyle(
                                 fontSize: 13,
@@ -70,8 +70,8 @@ class MePage extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      const Icon(
+                      SizedBox(width: 8),
+                      Icon(
                         Icons.chevron_right_rounded,
                         color: AppColors.hint,
                       ),

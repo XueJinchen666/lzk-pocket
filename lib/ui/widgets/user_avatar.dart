@@ -7,18 +7,18 @@ import '../../core/theme.dart';
 
 /// 圆形用户头像：读取本地保存的 base64 图片，失败时显示默认人形图标。
 class UserAvatar extends StatelessWidget {
-  const UserAvatar({
+  UserAvatar({
     super.key,
     required this.avatarBase64,
     this.size = 48,
-    this.iconColor = AppColors.ink,
-    this.backgroundColor = AppColors.surfaceAlt,
+    this.iconColor,
+    this.backgroundColor,
   });
 
   final String avatarBase64;
   final double size;
-  final Color iconColor;
-  final Color backgroundColor;
+  final Color? iconColor;
+  final Color? backgroundColor;
 
   Uint8List? _decode() {
     final raw = avatarBase64.trim();
@@ -37,7 +37,7 @@ class UserAvatar extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: backgroundColor,
+        color: backgroundColor ?? AppColors.surfaceAlt,
         shape: BoxShape.circle,
         border: Border.all(color: AppColors.line),
       ),
@@ -46,7 +46,7 @@ class UserAvatar extends StatelessWidget {
           ? Icon(
               Icons.person_outline_rounded,
               size: size * 0.52,
-              color: iconColor,
+              color: iconColor ?? AppColors.ink,
             )
           : Image.memory(
               bytes,
@@ -57,7 +57,7 @@ class UserAvatar extends StatelessWidget {
               errorBuilder: (_, _, _) => Icon(
                 Icons.person_outline_rounded,
                 size: size * 0.52,
-                color: iconColor,
+                color: iconColor ?? AppColors.ink,
               ),
             ),
     );

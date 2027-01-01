@@ -11,7 +11,7 @@ DateTime weekStart(DateTime date) {
   return day.subtract(Duration(days: day.weekday - 1));
 }
 
-DateTime weekEnd(DateTime date) => weekStart(date).add(const Duration(days: 7));
+DateTime weekEnd(DateTime date) => weekStart(date).add(Duration(days: 7));
 
 DateTime monthStart(DateTime date) => DateTime(date.year, date.month, 1);
 
@@ -34,13 +34,13 @@ int streakDays(List<MoneyRecord> records, {DateTime? now}) {
   final today = dayStart(now ?? DateTime.now());
   var cursor = days.contains(today)
       ? today
-      : today.subtract(const Duration(days: 1));
+      : today.subtract(Duration(days: 1));
   if (!days.contains(cursor)) return 0;
 
   var count = 0;
   while (days.contains(cursor)) {
     count++;
-    cursor = cursor.subtract(const Duration(days: 1));
+    cursor = cursor.subtract(Duration(days: 1));
   }
   return count;
 }

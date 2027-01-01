@@ -13,7 +13,7 @@ enum _RecordFilter { all, income, expense }
 
 /// 全部流水，支持按收支类型、日期筛选，以及按时间正序/倒序排列。
 class RecordsPage extends StatefulWidget {
-  const RecordsPage({super.key});
+  RecordsPage({super.key});
 
   @override
   State<RecordsPage> createState() => _RecordsPageState();
@@ -97,7 +97,7 @@ class _RecordsPageState extends State<RecordsPage> {
       ..sort((a, b) => _newestFirst ? b.compareTo(a) : a.compareTo(b));
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
+      padding: EdgeInsets.only(bottom: 120),
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -108,14 +108,14 @@ class _RecordsPageState extends State<RecordsPage> {
               subtitle: all.isEmpty ? '每一笔都会记在这里' : '一共 ${all.length} 笔',
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 14),
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 14),
               child: TextField(
                 controller: _searchController,
                 onChanged: (value) => setState(() => _query = value),
                 textInputAction: TextInputAction.search,
                 decoration: InputDecoration(
                   hintText: '搜索分类、备注、金额或地点',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  prefixIcon: Icon(Icons.search_rounded),
                   suffixIcon: _query.isEmpty
                       ? null
                       : IconButton(
@@ -124,19 +124,19 @@ class _RecordsPageState extends State<RecordsPage> {
                             _searchController.clear();
                             setState(() => _query = '');
                           },
-                          icon: const Icon(Icons.close_rounded),
+                          icon: Icon(Icons.close_rounded),
                         ),
                 ),
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '类型',
                     style: TextStyle(fontSize: 12.5, color: AppColors.hint),
                   ),
@@ -159,15 +159,15 @@ class _RecordsPageState extends State<RecordsPage> {
                 ],
               ),
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 0),
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 0),
               child: Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text(
+                  Text(
                     '排序',
                     style: TextStyle(fontSize: 12.5, color: AppColors.hint),
                   ),
@@ -183,7 +183,7 @@ class _RecordsPageState extends State<RecordsPage> {
                   ),
                   OutlinedButton.icon(
                     onPressed: _pickDate,
-                    icon: const Icon(Icons.calendar_today_outlined, size: 15),
+                    icon: Icon(Icons.calendar_today_outlined, size: 15),
                     label: Text(
                       _pickedDate == null ? '选择日期' : _dateLabel(_pickedDate!),
                     ),
@@ -194,9 +194,9 @@ class _RecordsPageState extends State<RecordsPage> {
                             ? AppColors.line
                             : AppColors.ink,
                       ),
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      minimumSize: const Size(0, 36),
-                      textStyle: const TextStyle(fontSize: 13),
+                      padding: EdgeInsets.symmetric(horizontal: 12),
+                      minimumSize: Size(0, 36),
+                      textStyle: TextStyle(fontSize: 13),
                     ),
                   ),
                   if (_pickedDate != null)
@@ -204,16 +204,16 @@ class _RecordsPageState extends State<RecordsPage> {
                       tooltip: '清除日期',
                       onPressed: () => setState(() => _pickedDate = null),
                       visualDensity: VisualDensity.compact,
-                      icon: const Icon(Icons.close_rounded, size: 18),
+                      icon: Icon(Icons.close_rounded, size: 18),
                     ),
                 ],
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 11,
                 ),
@@ -247,7 +247,7 @@ class _RecordsPageState extends State<RecordsPage> {
                 ),
               ),
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             if (days.isEmpty)
               EmptyState(
                 icon: Icons.receipt_long_outlined,
@@ -257,7 +257,7 @@ class _RecordsPageState extends State<RecordsPage> {
                     : _pickedDate != null
                     ? '这天没有符合条件的记录，可以换个日期或类型。'
                     : '换个筛选看看，或者点右下角记一笔。',
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 24,
                   vertical: 56,
                 ),
@@ -273,7 +273,7 @@ class _RecordsPageState extends State<RecordsPage> {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({
+  _Summary({
     required this.label,
     required this.value,
     required this.color,
@@ -290,9 +290,9 @@ class _Summary extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
+          style: TextStyle(fontSize: 11.5, color: AppColors.hint),
         ),
-        const SizedBox(height: 3),
+        SizedBox(height: 3),
         Text(
           value,
           maxLines: 1,
@@ -309,7 +309,7 @@ class _Summary extends StatelessWidget {
 }
 
 class _DayGroup extends StatelessWidget {
-  const _DayGroup({required this.day, required this.records});
+  _DayGroup({required this.day, required this.records});
 
   final DateTime day;
   final List<MoneyRecord> records;
@@ -327,18 +327,18 @@ class _DayGroup extends StatelessWidget {
       if (expense > 0) '支出 ${yuan(expense)}',
     ];
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      padding: EdgeInsets.fromLTRB(20, 18, 20, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 8, left: 2, right: 2),
+            padding: EdgeInsets.only(bottom: 8, left: 2, right: 2),
             child: Row(
               children: [
                 Expanded(
                   child: Text(
                     dateHeading(day),
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
                       color: AppColors.ink,
@@ -347,13 +347,13 @@ class _DayGroup extends StatelessWidget {
                 ),
                 Text(
                   parts.join(' · '),
-                  style: const TextStyle(fontSize: 12, color: AppColors.hint),
+                  style: TextStyle(fontSize: 12, color: AppColors.hint),
                 ),
               ],
             ),
           ),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             child: Column(
               children: [
                 for (var i = 0; i < records.length; i++) ...[
@@ -361,7 +361,7 @@ class _DayGroup extends StatelessWidget {
                     record: records[i],
                     onTap: () => showRecordDetailSheet(context, records[i]),
                   ),
-                  if (i != records.length - 1) const Divider(height: 1),
+                  if (i != records.length - 1) Divider(height: 1),
                 ],
               ],
             ),
@@ -373,7 +373,7 @@ class _DayGroup extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({
+  _FilterChip({
     required this.label,
     required this.selected,
     required this.onTap,
@@ -389,8 +389,8 @@ class _FilterChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 140),
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 7),
+        duration: Duration(milliseconds: 140),
+        padding: EdgeInsets.symmetric(horizontal: 15, vertical: 7),
         decoration: BoxDecoration(
           color: selected ? accent : AppColors.surface,
           borderRadius: BorderRadius.circular(99),
@@ -401,7 +401,9 @@ class _FilterChip extends StatelessWidget {
           style: TextStyle(
             fontSize: 13.5,
             fontWeight: selected ? FontWeight.w600 : FontWeight.w500,
-            color: selected ? Colors.white : AppColors.inkSoft,
+            color: selected
+                ? Theme.of(context).colorScheme.onPrimary
+                : AppColors.inkSoft,
           ),
         ),
       ),

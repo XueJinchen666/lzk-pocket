@@ -23,7 +23,7 @@ Future<GoalDepositOutcome?> showDepositSheet(
 }
 
 class _DepositSheet extends StatefulWidget {
-  const _DepositSheet({required this.goal});
+  _DepositSheet({required this.goal});
 
   final SavingGoal goal;
 
@@ -95,9 +95,9 @@ class _DepositSheetState extends State<_DepositSheet> {
         child: OutlinedButton(
           onPressed: enabled ? () => _setAmount(value) : null,
           style: OutlinedButton.styleFrom(
-            minimumSize: const Size.fromHeight(42),
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            textStyle: const TextStyle(
+            minimumSize: Size.fromHeight(42),
+            padding: EdgeInsets.symmetric(horizontal: 4),
+            textStyle: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w500,
             ),
@@ -115,7 +115,7 @@ class _DepositSheetState extends State<_DepositSheet> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const SheetHandle(),
+            SheetHandle(),
             Row(
               children: [
                 Expanded(
@@ -123,7 +123,7 @@ class _DepositSheetState extends State<_DepositSheet> {
                     '存进「${widget.goal.name}」',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 19,
                       fontWeight: FontWeight.w700,
                       color: AppColors.ink,
@@ -133,16 +133,16 @@ class _DepositSheetState extends State<_DepositSheet> {
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: AppColors.inkSoft,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
             Container(
-              padding: const EdgeInsets.all(14),
+              padding: EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(14),
@@ -154,7 +154,7 @@ class _DepositSheetState extends State<_DepositSheet> {
                       Expanded(
                         child: Text(
                           '已存 ${yuan(widget.goal.savedAmount)} / ${yuan(widget.goal.targetAmount)}',
-                          style: const TextStyle(
+                          style: TextStyle(
                             fontSize: 13.5,
                             color: AppColors.inkSoft,
                           ),
@@ -162,7 +162,7 @@ class _DepositSheetState extends State<_DepositSheet> {
                       ),
                       Text(
                         percent(widget.goal.progress),
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 13.5,
                           fontWeight: FontWeight.w600,
                           color: AppColors.primary,
@@ -170,7 +170,7 @@ class _DepositSheetState extends State<_DepositSheet> {
                       ),
                     ],
                   ),
-                  const SizedBox(height: 9),
+                  SizedBox(height: 9),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(99),
                     child: LinearProgressIndicator(
@@ -180,20 +180,20 @@ class _DepositSheetState extends State<_DepositSheet> {
                       color: AppColors.primary,
                     ),
                   ),
-                  const SizedBox(height: 9),
+                  SizedBox(height: 9),
                   Row(
                     children: [
                       Text(
                         '还差 ${yuan(widget.goal.remaining)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.inkSoft,
                         ),
                       ),
-                      const Spacer(),
+                      Spacer(),
                       Text(
                         '可自由支配 ${yuan(available)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.inkSoft,
                         ),
@@ -203,8 +203,8 @@ class _DepositSheetState extends State<_DepositSheet> {
                 ],
               ),
             ),
-            const SizedBox(height: 20),
-            const Text(
+            SizedBox(height: 20),
+            Text(
               '这次存多少',
               style: TextStyle(
                 fontSize: 13,
@@ -212,23 +212,23 @@ class _DepositSheetState extends State<_DepositSheet> {
                 fontWeight: FontWeight.w500,
               ),
             ),
-            const SizedBox(height: 6),
+            SizedBox(height: 6),
             TextField(
               controller: _controller,
-              keyboardType: const TextInputType.numberWithOptions(
+              keyboardType: TextInputType.numberWithOptions(
                 decimal: true,
               ),
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
               ],
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 28,
                 fontWeight: FontWeight.w600,
                 color: AppColors.ink,
               ),
               decoration: InputDecoration(
                 prefixText: '¥ ',
-                prefixStyle: const TextStyle(
+                prefixStyle: TextStyle(
                   fontSize: 24,
                   fontWeight: FontWeight.w600,
                   color: AppColors.ink,
@@ -237,43 +237,43 @@ class _DepositSheetState extends State<_DepositSheet> {
                 errorText: _error,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             Row(
               children: [
                 quick(10),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 quick(20),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 quick(50),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
                     onPressed: maxDeposit > 0
                         ? () => _setAmount(maxDeposit)
                         : null,
                     style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(42),
-                      padding: const EdgeInsets.symmetric(horizontal: 4),
-                      textStyle: const TextStyle(
+                      minimumSize: Size.fromHeight(42),
+                      padding: EdgeInsets.symmetric(horizontal: 4),
+                      textStyle: TextStyle(
                         fontSize: 13.5,
                         fontWeight: FontWeight.w500,
                       ),
                     ),
-                    child: const Text('全部'),
+                    child: Text('全部'),
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text(
               '存入目标后，这笔钱会先预留出来，不再计入可自由支配的余额。',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.hint,
                 height: 1.5,
               ),
             ),
-            const SizedBox(height: 18),
+            SizedBox(height: 18),
             FilledButton(
               onPressed: _saving || maxDeposit <= 0 ? null : _submit,
               child: Text(maxDeposit <= 0 ? '暂时没有可存入的金额' : '存进去'),

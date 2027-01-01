@@ -9,7 +9,12 @@ import '../services/links.dart';
 import '../services/update_models.dart';
 import '../services/update_service.dart';
 import 'album_page.dart';
+import 'appearance_page.dart';
+import 'backup_page.dart';
+import 'categories_page.dart';
+import 'ledger_page.dart';
 import 'profile_page.dart';
+import 'recurring_page.dart';
 import 'security_page.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
@@ -19,13 +24,13 @@ Future<void> showUpdateDialog(BuildContext context) {
   return showDialog<void>(
     context: context,
     barrierDismissible: false,
-    builder: (_) => const _UpdateDialog(),
+    builder: (_) => _UpdateDialog(),
   );
 }
 
 /// 设置：预算、提醒、更新和数据管理。
 class SettingsPage extends StatelessWidget {
-  const SettingsPage({super.key});
+  SettingsPage({super.key});
 
   Future<void> _editBudget(BuildContext context) async {
     final store = AppScope.of(context);
@@ -96,21 +101,21 @@ class SettingsPage extends StatelessWidget {
     await store.clearAllData();
     if (!context.mounted) return;
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('数据已清空')));
+        .showSnackBar(SnackBar(content: Text('数据已清空')));
   }
 
   void _showDataInfo(BuildContext context) {
     showDialog<void>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('数据保存在哪里'),
-        content: const Text(
+        title: Text('数据保存在哪里'),
+        content: Text(
           '流水、存钱目标和设置都保存在这台手机上的 Hive 数据库里，不需要登录，也不会上传到任何服务器。\n\n删除 App 或清除应用数据后，记录无法恢复。',
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('知道了'),
+            child: Text('知道了'),
           ),
         ],
       ),
@@ -124,7 +129,7 @@ class SettingsPage extends StatelessWidget {
     final repo = settings.updateUrl.trim().isEmpty ? '已内置' : '已自定义';
 
     return Scaffold(
-      appBar: AppBar(title: const Text('设置')),
+      appBar: AppBar(title: Text('设置')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -133,9 +138,9 @@ class SettingsPage extends StatelessWidget {
           28 + MediaQuery.paddingOf(context).bottom,
         ),
         children: [
-          const _GroupTitle('预算与提醒'),
+          _GroupTitle('预算与提醒'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
                 _SettingRow(
@@ -146,7 +151,7 @@ class SettingsPage extends StatelessWidget {
                   value: yuan(settings.weeklyBudget),
                   onTap: () => _editBudget(context),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SettingRow(
                   icon: Icons.notifications_none_rounded,
                   iconColor: AppColors.orange,
@@ -158,9 +163,75 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          const _GroupTitle('个人与安全'),
+          _GroupTitle('账本与工具'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SettingRow(
+                  icon: Icons.dark_mode_outlined,
+                  iconColor: AppColors.ink,
+                  title: '外观与显示',
+                  subtitle: '深色模式、主题颜色、字体和金额隐私遮罩',
+                  value: switch (settings.themeMode) {
+                    'dark' => '深色',
+                    'system' => '跟随系统',
+                    _ => '浅色',
+                  },
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => AppearancePage()),
+                  ),
+                ),
+                Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.menu_book_outlined,
+                  iconColor: AppColors.ink,
+                  title: '账本管理',
+                  subtitle: '分开记不同账本，记录和目标互不影响',
+                  value: store.currentBookName,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => LedgerPage()),
+                  ),
+                ),
+                Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.category_outlined,
+                  iconColor: AppColors.ink,
+                  title: '分类管理',
+                  subtitle: '添加或删除自己的收支分类',
+                  value: '${store.customCategories.length} 个',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => CategoriesPage()),
+                  ),
+                ),
+                Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.event_repeat_rounded,
+                  iconColor: AppColors.ink,
+                  title: '周期记账',
+                  subtitle: '房租、话费、会员订阅到期自动记一笔',
+                  value: '${store.recurringRules.length} 条',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => RecurringPage()),
+                  ),
+                ),
+                Divider(height: 1, indent: 46),
+                _SettingRow(
+                  icon: Icons.backup_outlined,
+                  iconColor: AppColors.ink,
+                  title: '备份与恢复',
+                  subtitle: '手动导出本地备份，换手机时再恢复',
+                  value: 'JSON',
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => BackupPage()),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          _GroupTitle('个人与安全'),
+          SoftCard(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
                 _SettingRow(
@@ -173,11 +244,11 @@ class SettingsPage extends StatelessWidget {
                       : settings.displayName,
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const ProfileEditPage(),
+                      builder: (_) => ProfileEditPage(),
                     ),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SettingRow(
                   icon: Icons.lock_outline_rounded,
                   iconColor: AppColors.ink,
@@ -186,11 +257,11 @@ class SettingsPage extends StatelessWidget {
                   value: settings.passwordHash.isEmpty ? '未设置' : '已设置',
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (_) => const SecurityPage(),
+                      builder: (_) => SecurityPage(),
                     ),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SettingRow(
                   icon: Icons.photo_library_outlined,
                   iconColor: AppColors.ink,
@@ -198,15 +269,15 @@ class SettingsPage extends StatelessWidget {
                   subtitle: '管理保存在这个 App 里的图片',
                   value: '${store.photos.length} 张',
                   onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => const AlbumPage()),
+                    MaterialPageRoute<void>(builder: (_) => AlbumPage()),
                   ),
                 ),
               ],
             ),
           ),
-          const _GroupTitle('记账辅助'),
+          _GroupTitle('记账辅助'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: _SwitchSettingRow(
               icon: Icons.document_scanner_outlined,
               iconColor: AppColors.ink,
@@ -218,9 +289,9 @@ class SettingsPage extends StatelessWidget {
               ),
             ),
           ),
-          const _GroupTitle('软件更新'),
+          _GroupTitle('软件更新'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
                 _SettingRow(
@@ -230,7 +301,7 @@ class SettingsPage extends StatelessWidget {
                   subtitle: '查找并安装新版 APK',
                   onTap: () => _checkUpdate(context),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
                   icon: Icons.sync_rounded,
                   iconColor: AppColors.primary,
@@ -241,7 +312,7 @@ class SettingsPage extends StatelessWidget {
                     store.settings.copyWith(autoCheckUpdate: on),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SettingRow(
                   icon: Icons.link_rounded,
                   iconColor: AppColors.inkSoft,
@@ -253,9 +324,9 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          const _GroupTitle('功能开关（默认关闭）'),
+          _GroupTitle('功能开关（默认关闭）'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
                 _SwitchSettingRow(
@@ -268,7 +339,7 @@ class SettingsPage extends StatelessWidget {
                     store.settings.copyWith(enableMap: on),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
                   icon: Icons.table_chart_outlined,
                   iconColor: AppColors.ink,
@@ -279,7 +350,7 @@ class SettingsPage extends StatelessWidget {
                     store.settings.copyWith(enableExcel: on),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
                   icon: Icons.picture_as_pdf_outlined,
                   iconColor: AppColors.ink,
@@ -290,23 +361,23 @@ class SettingsPage extends StatelessWidget {
                     store.settings.copyWith(enablePdf: on),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
                   icon: Icons.palette_outlined,
                   iconColor: AppColors.ink,
                   title: '主题颜色',
-                  subtitle: '在“统计”页选择主题色，或从图片提取颜色',
+                  subtitle: '开启后可在“外观与显示”里选择主题色，或从图片提取颜色',
                   value: settings.enableTheme,
                   onChanged: (on) => store.updateSettings(
                     store.settings.copyWith(enableTheme: on),
                   ),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
                   icon: Icons.format_size_rounded,
                   iconColor: AppColors.ink,
                   title: '字体设置',
-                  subtitle: '开启后可以在“统计”页调整全局字体大小',
+                  subtitle: '开启后可在“外观与显示”里调整全局字体',
                   value: settings.enableFont,
                   onChanged: (on) => store.updateSettings(
                     store.settings.copyWith(enableFont: on),
@@ -315,9 +386,9 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          const _GroupTitle('数据'),
+          _GroupTitle('数据'),
           SoftCard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
                 _SettingRow(
@@ -328,7 +399,7 @@ class SettingsPage extends StatelessWidget {
                   value: '本地',
                   onTap: () => _showDataInfo(context),
                 ),
-                const Divider(height: 1, indent: 46),
+                Divider(height: 1, indent: 46),
                 _SettingRow(
                   icon: Icons.delete_outline_rounded,
                   iconColor: AppColors.red,
@@ -340,7 +411,7 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          const _GroupTitle('关于'),
+          _GroupTitle('关于'),
           SoftCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -354,13 +425,13 @@ class SettingsPage extends StatelessWidget {
                         color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.savings_outlined,
                         color: AppColors.primary,
                       ),
                     ),
-                    const SizedBox(width: 12),
-                    const Expanded(
+                    SizedBox(width: 12),
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -384,7 +455,7 @@ class SettingsPage extends StatelessWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 9,
                         vertical: 5,
                       ),
@@ -392,7 +463,7 @@ class SettingsPage extends StatelessWidget {
                         color: AppColors.surfaceAlt,
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: const Text(
+                      child: Text(
                         '本地优先',
                         style: TextStyle(
                           fontSize: 11.5,
@@ -402,27 +473,27 @@ class SettingsPage extends StatelessWidget {
                     ),
                   ],
                 ),
-                const SizedBox(height: 14),
+                SizedBox(height: 14),
                 _InfoLine(
                   icon: Icons.info_outline_rounded,
                   text: '版本 ${AppInfo.versionLabel}',
                 ),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _InfoLine(icon: Icons.layers_outlined, text: AppInfo.techStack),
-                const SizedBox(height: 6),
+                SizedBox(height: 6),
                 _InfoLine(
                   icon: Icons.description_outlined,
                   text: '${AppInfo.license} License',
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: () => _showDataInfo(context),
                     style: TextButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(horizontal: 0),
+                      padding: EdgeInsets.symmetric(horizontal: 0),
                     ),
-                    child: const Text('了解数据说明'),
+                    child: Text('了解数据说明'),
                   ),
                 ),
               ],
@@ -435,17 +506,17 @@ class SettingsPage extends StatelessWidget {
 }
 
 class _GroupTitle extends StatelessWidget {
-  const _GroupTitle(this.title);
+  _GroupTitle(this.title);
 
   final String title;
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
+      padding: EdgeInsets.fromLTRB(4, 18, 4, 8),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 13.5,
           fontWeight: FontWeight.w600,
           color: AppColors.inkSoft,
@@ -456,7 +527,7 @@ class _GroupTitle extends StatelessWidget {
 }
 
 class _SettingRow extends StatelessWidget {
-  const _SettingRow({
+  _SettingRow({
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -479,7 +550,7 @@ class _SettingRow extends StatelessWidget {
     return InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: 12),
         child: Row(
           children: [
             Container(
@@ -491,7 +562,7 @@ class _SettingRow extends StatelessWidget {
               ),
               child: Icon(icon, size: 19, color: iconColor),
             ),
-            const SizedBox(width: 12),
+            SizedBox(width: 12),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -504,10 +575,10 @@ class _SettingRow extends StatelessWidget {
                       color: titleColor ?? AppColors.ink,
                     ),
                   ),
-                  const SizedBox(height: 2),
+                  SizedBox(height: 2),
                   Text(
                     subtitle,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 11.5,
                       color: AppColors.hint,
                     ),
@@ -516,18 +587,18 @@ class _SettingRow extends StatelessWidget {
               ),
             ),
             if (value != null) ...[
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 value!,
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 12.5,
                   color: AppColors.inkSoft,
                 ),
               ),
             ],
             if (onTap != null) ...[
-              const SizedBox(width: 2),
-              const Icon(
+              SizedBox(width: 2),
+              Icon(
                 Icons.chevron_right_rounded,
                 size: 20,
                 color: AppColors.hint,
@@ -541,7 +612,7 @@ class _SettingRow extends StatelessWidget {
 }
 
 class _SwitchSettingRow extends StatelessWidget {
-  const _SwitchSettingRow({
+  _SwitchSettingRow({
     required this.icon,
     required this.iconColor,
     required this.title,
@@ -560,7 +631,7 @@ class _SwitchSettingRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 8),
+      padding: EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
           Container(
@@ -572,23 +643,23 @@ class _SwitchSettingRow extends StatelessWidget {
             ),
             child: Icon(icon, size: 19, color: iconColor),
           ),
-          const SizedBox(width: 12),
+          SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w500,
                     color: AppColors.ink,
                   ),
                 ),
-                const SizedBox(height: 2),
+                SizedBox(height: 2),
                 Text(
                   subtitle,
-                  style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.hint),
                 ),
               ],
             ),
@@ -605,7 +676,7 @@ class _SwitchSettingRow extends StatelessWidget {
 }
 
 class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.icon, required this.text});
+  _InfoLine({required this.icon, required this.text});
 
   final IconData icon;
   final String text;
@@ -615,10 +686,10 @@ class _InfoLine extends StatelessWidget {
     return Row(
       children: [
         Icon(icon, size: 15, color: AppColors.hint),
-        const SizedBox(width: 7),
+        SizedBox(width: 7),
         Text(
           text,
-          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+          style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
         ),
       ],
     );
@@ -626,7 +697,7 @@ class _InfoLine extends StatelessWidget {
 }
 
 class _RepositoryDialog extends StatefulWidget {
-  const _RepositoryDialog({required this.initial});
+  _RepositoryDialog({required this.initial});
 
   final String initial;
 
@@ -664,14 +735,14 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('更新仓库'),
+      title: Text('更新仓库'),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        constraints: BoxConstraints(maxWidth: 320),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               '填写 GitHub 仓库地址；默认使用内置仓库，也可以改成你自己的仓库。例如：\nhttps://github.com/你的用户名/lzk-pocket',
               style: TextStyle(
                 fontSize: 13,
@@ -679,7 +750,7 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
                 color: AppColors.inkSoft,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             TextField(
               controller: _controller,
               autofocus: true,
@@ -697,16 +768,16 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: Text('取消'),
         ),
-        TextButton(onPressed: _save, child: const Text('保存')),
+        TextButton(onPressed: _save, child: Text('保存')),
       ],
     );
   }
 }
 
 class _UpdateDialog extends StatefulWidget {
-  const _UpdateDialog();
+  _UpdateDialog();
 
   @override
   State<_UpdateDialog> createState() => _UpdateDialogState();
@@ -794,7 +865,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       if (!mounted) return;
       Navigator.of(context).pop();
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('已打开系统安装器，按提示完成安装')));
+          .showSnackBar(SnackBar(content: Text('已打开系统安装器，按提示完成安装')));
     } on UpdateException catch (error) {
       _set(() {
         _phase = 'error';
@@ -819,7 +890,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     final info = _info;
     Widget content;
     if (_phase == 'checking') {
-      content = const Row(
+      content = Row(
         children: [
           SizedBox(
             width: 22,
@@ -831,7 +902,7 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         ],
       );
     } else if (_phase == 'latest') {
-      content = const Row(
+      content = Row(
         children: [
           Icon(
             Icons.check_circle_outline_rounded,
@@ -849,14 +920,14 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         children: [
           Text(
             '新版本 ${info.version}${info.sizeLabel.isEmpty ? '' : ' · ${info.sizeLabel}'}',
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 15,
               fontWeight: FontWeight.w600,
               color: AppColors.ink,
             ),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          SizedBox(height: 8),
+          Text(
             '修复已知问题',
             style: TextStyle(
               fontSize: 13,
@@ -864,8 +935,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
               height: 1.5,
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
+          SizedBox(height: 12),
+          Text(
             '下载完成后会打开系统安装器。',
             style: TextStyle(fontSize: 12, color: AppColors.hint),
           ),
@@ -879,18 +950,18 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         children: [
           Text(
             _status,
-            style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+            style: TextStyle(fontSize: 13, color: AppColors.inkSoft),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           LinearProgressIndicator(
             value: _progress <= 0 ? null : _progress,
             minHeight: 7,
             backgroundColor: AppColors.surfaceAlt,
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             percentText,
-            style: const TextStyle(fontSize: 12.5, color: AppColors.hint),
+            style: TextStyle(fontSize: 12.5, color: AppColors.hint),
           ),
         ],
       );
@@ -898,16 +969,16 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       content = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(
+          Icon(
             Icons.error_outline_rounded,
             color: AppColors.red,
             size: 24,
           ),
-          const SizedBox(width: 10),
+          SizedBox(width: 10),
           Expanded(
             child: Text(
               _message,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 14,
                 color: AppColors.inkSoft,
                 height: 1.5,
@@ -919,25 +990,25 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     }
 
     return AlertDialog(
-      title: const Text('检查更新'),
+      title: Text('检查更新'),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        constraints: BoxConstraints(maxWidth: 320),
         child: content,
       ),
       actions: switch (_phase) {
         'checking' => [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('关闭'),
+            child: Text('关闭'),
           ),
         ],
         'available' => [
-          TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+          TextButton(onPressed: _openBrowser, child: Text('浏览器打开')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('暂不更新'),
+            child: Text('暂不更新'),
           ),
-          TextButton(onPressed: _download, child: const Text('下载并安装')),
+          TextButton(onPressed: _download, child: Text('下载并安装')),
         ],
         'downloading' => [
           TextButton(
@@ -948,21 +1019,21 @@ class _UpdateDialogState extends State<_UpdateDialog> {
                 _message = '已取消下载';
               });
             },
-            child: const Text('取消下载'),
+            child: Text('取消下载'),
           ),
         ],
         'error' => [
-          TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
-          TextButton(onPressed: _check, child: const Text('重试')),
+          TextButton(onPressed: _openBrowser, child: Text('浏览器打开')),
+          TextButton(onPressed: _check, child: Text('重试')),
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('关闭'),
+            child: Text('关闭'),
           ),
         ],
         _ => [
           TextButton(
             onPressed: () => Navigator.of(context).pop(),
-            child: const Text('关闭'),
+            child: Text('关闭'),
           ),
         ],
       },

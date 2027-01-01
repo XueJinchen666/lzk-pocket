@@ -2,7 +2,12 @@
 /// 不依赖 intl，避免为一个格式化功能多引一个包。
 library;
 
-const List<String> _weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+/// 隐私模式：打开后所有面向界面的金额显示都会变成圆点。
+abstract final class PrivacyMode {
+  static bool active = false;
+}
+
+List<String> _weekdays = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
 
 String twoDigits(int n) => n.toString().padLeft(2, '0');
 
@@ -28,6 +33,12 @@ String amount(double value, {bool sign = false}) {
 /// 带人民币符号的展示，例如 "¥ 12.50"。
 /// 负数统一显示成 "-¥ 12.50"，避免出现 "¥ -12.50" 这种别扭写法。
 String yuan(double value, {bool sign = false}) {
+  if (PrivacyMode.active) return '¥ ••••';
+  return yuanRaw(value, sign: sign);
+}
+
+/// 不经过隐私遮罩的金额格式，用于分享卡片、导出和输入框。
+String yuanRaw(double value, {bool sign = false}) {
   if (value < 0) return '-¥ ${amount(value.abs())}';
   if (sign) return '+¥ ${amount(value)}';
   return '¥ ${amount(value)}';

@@ -9,7 +9,7 @@ import 'widgets/user_avatar.dart';
 
 /// 个人资料编辑：名字和头像只保存在本机。
 class ProfileEditPage extends StatefulWidget {
-  const ProfileEditPage({super.key});
+  ProfileEditPage({super.key});
 
   @override
   State<ProfileEditPage> createState() => _ProfileEditPageState();
@@ -90,7 +90,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.bg,
-      appBar: AppBar(title: const Text('个人资料')),
+      appBar: AppBar(title: Text('个人资料')),
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           20,
@@ -117,10 +117,10 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
                         shape: BoxShape.circle,
                         border: Border.all(color: AppColors.bg, width: 2),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.camera_alt_outlined,
                         size: 16,
-                        color: Colors.white,
+                        color: AppColors.bg,
                       ),
                     ),
                   ),
@@ -128,23 +128,23 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
               ),
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Center(
             child: TextButton.icon(
               onPressed: _picking ? null : _pickAvatar,
-              icon: const Icon(Icons.photo_library_outlined, size: 18),
-              label: const Text('从相册选择头像'),
+              icon: Icon(Icons.photo_library_outlined, size: 18),
+              label: Text('从相册选择头像'),
             ),
           ),
           if (_avatar.isNotEmpty)
             Center(
               child: TextButton(
                 onPressed: () => setState(() => _avatar = ''),
-                child: const Text('移除头像'),
+                child: Text('移除头像'),
               ),
             ),
-          const SizedBox(height: 18),
-          const Text(
+          SizedBox(height: 18),
+          Text(
             '名字',
             style: TextStyle(
               fontSize: 14,
@@ -152,23 +152,23 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
               color: AppColors.ink,
             ),
           ),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           TextField(
             controller: _name,
             maxLength: 20,
             textInputAction: TextInputAction.done,
-            decoration: const InputDecoration(
+            decoration: InputDecoration(
               hintText: '输入你的名字',
               prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
+          SizedBox(height: 12),
+          Text(
             '名字和头像只保存在这台手机上，不会上传到任何地方。',
             style: TextStyle(fontSize: 12, color: AppColors.hint, height: 1.5),
           ),
-          const SizedBox(height: 28),
-          FilledButton(onPressed: _save, child: const Text('保存')),
+          SizedBox(height: 28),
+          FilledButton(onPressed: _save, child: Text('保存')),
         ],
       ),
     );

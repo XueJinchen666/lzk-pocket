@@ -4,11 +4,11 @@ import '../../core/theme.dart';
 
 /// 通用卡片：白底、细边、圆角，轻量不抢内容。
 class SoftCard extends StatelessWidget {
-  const SoftCard({
+  SoftCard({
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.color = AppColors.surface,
+    this.color,
     this.radius = 18,
     this.onTap,
     this.borderColor,
@@ -16,7 +16,7 @@ class SoftCard extends StatelessWidget {
 
   final Widget child;
   final EdgeInsetsGeometry padding;
-  final Color color;
+  final Color? color;
   final double radius;
   final VoidCallback? onTap;
   final Color? borderColor;
@@ -24,7 +24,7 @@ class SoftCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final card = Material(
-      color: color,
+      color: color ?? AppColors.surface,
       borderRadius: BorderRadius.circular(radius),
       clipBehavior: Clip.antiAlias,
       child: InkWell(

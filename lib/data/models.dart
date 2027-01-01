@@ -19,6 +19,7 @@ class MoneyRecord {
     this.photoBase64 = '',
     this.photoName = '',
     this.location = '',
+    this.bookId = 'default',
   });
 
   final String id;
@@ -30,6 +31,7 @@ class MoneyRecord {
   final String photoBase64;
   final String photoName;
   final String location;
+  final String bookId;
 
   bool get isIncome => type == RecordType.income;
 
@@ -43,6 +45,7 @@ class MoneyRecord {
     'photoBase64': photoBase64,
     'photoName': photoName,
     'location': location,
+    'bookId': bookId,
   };
 
   factory MoneyRecord.fromMap(Map<dynamic, dynamic> map) => MoneyRecord(
@@ -58,6 +61,9 @@ class MoneyRecord {
     photoBase64: map['photoBase64']?.toString() ?? '',
     photoName: map['photoName']?.toString() ?? '',
     location: map['location']?.toString() ?? '',
+    bookId: (map['bookId']?.toString().trim().isNotEmpty ?? false)
+        ? map['bookId'].toString()
+        : 'default',
   );
 }
 
@@ -72,6 +78,7 @@ class SavingGoal {
     this.completedAt,
     this.photoBase64 = '',
     this.photoName = '',
+    this.bookId = 'default',
   });
 
   final String id;
@@ -82,6 +89,7 @@ class SavingGoal {
   final DateTime? completedAt;
   final String photoBase64;
   final String photoName;
+  final String bookId;
 
   bool get isCompleted => completedAt != null || savedAmount >= targetAmount;
   double get progress =>
@@ -96,6 +104,7 @@ class SavingGoal {
     DateTime? completedAt,
     String? photoBase64,
     String? photoName,
+    String? bookId,
   }) => SavingGoal(
     id: id,
     name: name ?? this.name,
@@ -105,6 +114,7 @@ class SavingGoal {
     completedAt: completedAt ?? this.completedAt,
     photoBase64: photoBase64 ?? this.photoBase64,
     photoName: photoName ?? this.photoName,
+    bookId: bookId ?? this.bookId,
   );
 
   Map<String, dynamic> toMap() => {
@@ -116,6 +126,7 @@ class SavingGoal {
     'completedAt': completedAt?.toIso8601String(),
     'photoBase64': photoBase64,
     'photoName': photoName,
+    'bookId': bookId,
   };
 
   factory SavingGoal.fromMap(Map<dynamic, dynamic> map) => SavingGoal(
@@ -128,6 +139,9 @@ class SavingGoal {
     completedAt: DateTime.tryParse(map['completedAt']?.toString() ?? ''),
     photoBase64: map['photoBase64']?.toString() ?? '',
     photoName: map['photoName']?.toString() ?? '',
+    bookId: (map['bookId']?.toString().trim().isNotEmpty ?? false)
+        ? map['bookId'].toString()
+        : 'default',
   );
 }
 
@@ -152,6 +166,9 @@ class AppSettings {
     this.themeSeed = 0,
     this.fontScale = 1.0,
     this.fontFamily = 'system',
+    this.themeMode = 'light',
+    this.privacyMode = false,
+    this.currentBookId = 'default',
   });
 
   final double weeklyBudget;
@@ -172,6 +189,10 @@ class AppSettings {
   final int themeSeed;
   final double fontScale;
   final String fontFamily;
+  /// light / dark / system
+  final String themeMode;
+  final bool privacyMode;
+  final String currentBookId;
 
   AppSettings copyWith({
     double? weeklyBudget,
@@ -192,6 +213,9 @@ class AppSettings {
     int? themeSeed,
     double? fontScale,
     String? fontFamily,
+    String? themeMode,
+    bool? privacyMode,
+    String? currentBookId,
   }) => AppSettings(
     weeklyBudget: weeklyBudget ?? this.weeklyBudget,
     budgetCategory: budgetCategory ?? this.budgetCategory,
@@ -211,6 +235,9 @@ class AppSettings {
     themeSeed: themeSeed ?? this.themeSeed,
     fontScale: fontScale ?? this.fontScale,
     fontFamily: fontFamily ?? this.fontFamily,
+    themeMode: themeMode ?? this.themeMode,
+    privacyMode: privacyMode ?? this.privacyMode,
+    currentBookId: currentBookId ?? this.currentBookId,
   );
 
   Map<String, dynamic> toMap() => {
@@ -232,6 +259,9 @@ class AppSettings {
     'themeSeed': themeSeed,
     'fontScale': fontScale,
     'fontFamily': fontFamily,
+    'themeMode': themeMode,
+    'privacyMode': privacyMode,
+    'currentBookId': currentBookId,
   };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
@@ -263,6 +293,14 @@ class AppSettings {
         .clamp(0.85, 1.35)
         .toDouble(),
     fontFamily: map['fontFamily']?.toString() ?? 'system',
+    themeMode: const ['light', 'dark', 'system'].contains(map['themeMode'])
+        ? map['themeMode'].toString()
+        : 'light',
+    privacyMode: map['privacyMode'] as bool? ?? false,
+    currentBookId:
+        (map['currentBookId']?.toString().trim().isNotEmpty ?? false)
+        ? map['currentBookId'].toString()
+        : 'default',
   );
 }
 
@@ -293,5 +331,142 @@ class PhotoItem {
     base64: map['base64']?.toString() ?? '',
     createdAt:
         DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+  );
+}
+
+/// 一个独立账本：记录、目标、周期规则都按 bookId 隔离。
+class LedgerBook {
+  const LedgerBook({
+    required this.id,
+    required this.name,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String name;
+  final DateTime createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory LedgerBook.fromMap(Map<dynamic, dynamic> map) => LedgerBook(
+    id: map['id']?.toString() ?? 'default',
+    name: (map['name']?.toString().trim().isNotEmpty ?? false)
+        ? map['name'].toString().trim()
+        : '默认账本',
+    createdAt:
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+  );
+}
+
+/// 用户自定义的收支分类。
+class CustomCategory {
+  const CustomCategory({
+    required this.id,
+    required this.name,
+    required this.type,
+    required this.createdAt,
+  });
+
+  final String id;
+  final String name;
+  final RecordType type;
+  final DateTime createdAt;
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'name': name,
+    'type': type.name,
+    'createdAt': createdAt.toIso8601String(),
+  };
+
+  factory CustomCategory.fromMap(Map<dynamic, dynamic> map) => CustomCategory(
+    id: map['id']?.toString() ?? '',
+    name: map['name']?.toString() ?? '自定义',
+    type: map['type']?.toString() == RecordType.income.name
+        ? RecordType.income
+        : RecordType.expense,
+    createdAt:
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
+  );
+}
+
+/// 周期记账规则：到 nextRunAt 时自动生成一笔记录，然后推进到下个周期。
+class RecurringRule {
+  const RecurringRule({
+    required this.id,
+    required this.type,
+    required this.amount,
+    required this.category,
+    required this.note,
+    required this.frequency,
+    required this.nextRunAt,
+    this.enabled = true,
+    this.bookId = 'default',
+  });
+
+  final String id;
+  final RecordType type;
+  final double amount;
+  final String category;
+  final String note;
+  /// weekly 或 monthly
+  final String frequency;
+  final DateTime nextRunAt;
+  final bool enabled;
+  final String bookId;
+
+  String get frequencyLabel => frequency == 'weekly' ? '每周' : '每月';
+
+  RecurringRule copyWith({
+    double? amount,
+    String? category,
+    String? note,
+    String? frequency,
+    DateTime? nextRunAt,
+    bool? enabled,
+    String? bookId,
+  }) => RecurringRule(
+    id: id,
+    type: type,
+    amount: amount ?? this.amount,
+    category: category ?? this.category,
+    note: note ?? this.note,
+    frequency: frequency ?? this.frequency,
+    nextRunAt: nextRunAt ?? this.nextRunAt,
+    enabled: enabled ?? this.enabled,
+    bookId: bookId ?? this.bookId,
+  );
+
+  Map<String, dynamic> toMap() => {
+    'id': id,
+    'type': type.name,
+    'amount': amount,
+    'category': category,
+    'note': note,
+    'frequency': frequency,
+    'nextRunAt': nextRunAt.toIso8601String(),
+    'enabled': enabled,
+    'bookId': bookId,
+  };
+
+  factory RecurringRule.fromMap(Map<dynamic, dynamic> map) => RecurringRule(
+    id: map['id']?.toString() ?? '',
+    type: map['type']?.toString() == RecordType.income.name
+        ? RecordType.income
+        : RecordType.expense,
+    amount: (map['amount'] as num?)?.toDouble() ?? 0,
+    category: map['category']?.toString() ?? '其他',
+    note: map['note']?.toString() ?? '',
+    frequency: map['frequency']?.toString() == 'weekly' ? 'weekly' : 'monthly',
+    nextRunAt:
+        DateTime.tryParse(map['nextRunAt']?.toString() ?? '') ?? DateTime.now(),
+    enabled: map['enabled'] as bool? ?? true,
+    bookId: (map['bookId']?.toString().trim().isNotEmpty ?? false)
+        ? map['bookId'].toString()
+        : 'default',
   );
 }

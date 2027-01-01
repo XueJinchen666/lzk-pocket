@@ -6,7 +6,7 @@ import '../services/security.dart';
 
 /// 启动门禁：只有设置过密码时才在启动时拦一道。
 class AppLockGate extends StatefulWidget {
-  const AppLockGate({super.key, required this.child});
+  AppLockGate({super.key, required this.child});
 
   final Widget child;
 
@@ -39,7 +39,7 @@ class _AppLockGateState extends State<AppLockGate> {
 }
 
 class _LockView extends StatefulWidget {
-  const _LockView({required this.expectedHash, required this.onUnlocked});
+  _LockView({required this.expectedHash, required this.onUnlocked});
 
   final String expectedHash;
   final VoidCallback onUnlocked;
@@ -86,7 +86,7 @@ class _LockViewState extends State<_LockView> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 30),
+            padding: EdgeInsets.symmetric(horizontal: 30),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,18 +95,18 @@ class _LockViewState extends State<_LockView> {
                   width: 64,
                   height: 64,
                   alignment: Alignment.center,
-                  decoration: const BoxDecoration(
+                  decoration: BoxDecoration(
                     color: AppColors.primary,
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.lock_outline_rounded,
-                    color: Colors.white,
+                    color: Theme.of(context).colorScheme.onPrimary,
                     size: 30,
                   ),
                 ),
-                const SizedBox(height: 22),
-                const Text(
+                SizedBox(height: 22),
+                Text(
                   '小金库',
                   textAlign: TextAlign.center,
                   style: TextStyle(
@@ -115,18 +115,18 @@ class _LockViewState extends State<_LockView> {
                     color: AppColors.ink,
                   ),
                 ),
-                const SizedBox(height: 6),
-                const Text(
+                SizedBox(height: 6),
+                Text(
                   '输入密码后才能查看账本',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 13.5, color: AppColors.inkSoft),
                 ),
-                const SizedBox(height: 26),
+                SizedBox(height: 26),
                 TextField(
                   controller: _controller,
                   focusNode: _focus,
                   obscureText: _obscure,
-                  autofillHints: const [AutofillHints.password],
+                  autofillHints: [AutofillHints.password],
                   onSubmitted: (_) => _unlock(),
                   onChanged: (_) {
                     if (_error != null) setState(() => _error = null);
@@ -134,7 +134,7 @@ class _LockViewState extends State<_LockView> {
                   decoration: InputDecoration(
                     hintText: '登录密码',
                     errorText: _error,
-                    prefixIcon: const Icon(Icons.key_outlined),
+                    prefixIcon: Icon(Icons.key_outlined),
                     suffixIcon: IconButton(
                       tooltip: _obscure ? '显示密码' : '隐藏密码',
                       onPressed: () => setState(() => _obscure = !_obscure),
@@ -146,10 +146,10 @@ class _LockViewState extends State<_LockView> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
-                FilledButton(onPressed: _unlock, child: const Text('解锁')),
-                const SizedBox(height: 16),
-                const Text(
+                SizedBox(height: 14),
+                FilledButton(onPressed: _unlock, child: Text('解锁')),
+                SizedBox(height: 16),
+                Text(
                   '密码只保存在这台手机上',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.hint),

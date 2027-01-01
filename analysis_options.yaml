@@ -35,6 +35,8 @@ linter:
     # 这两条是风格建议；为了保持 0 issue 的 analyze 结果，这里关闭。
     prefer_initializing_formals: false
     use_null_aware_elements: false
+    # AppColors 现在会根据浅色/深色模式动态变化，部分组件不能再用 const 构造。
+    prefer_const_constructors_in_immutables: false
 
 # Additional information about this file can be found at
 # https://dart.dev/guides/language/analysis-options

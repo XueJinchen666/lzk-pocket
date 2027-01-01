@@ -18,7 +18,7 @@ import 'nav/dock_core.dart';
 
 /// App 骨架：五个标签 + 右下角“记一笔”，右上角固定设置按钮。
 class AppShell extends StatefulWidget {
-  const AppShell({super.key});
+  AppShell({super.key});
 
   @override
   State<AppShell> createState() => _AppShellState();
@@ -48,7 +48,7 @@ class _AppShellState extends State<AppShell> {
     }
     // 每次打开 App 在后台安静地查一次更新，不阻塞任何操作。
     if (!kIsWeb) {
-      Future<void>.delayed(const Duration(seconds: 2), _autoCheckUpdate);
+      Future<void>.delayed(Duration(seconds: 2), _autoCheckUpdate);
     }
   }
 
@@ -68,7 +68,7 @@ class _AppShellState extends State<AppShell> {
       messenger.showSnackBar(
         SnackBar(
           content: Text('发现新版本 ${info.version}'),
-          duration: const Duration(seconds: 8),
+          duration: Duration(seconds: 8),
           action: SnackBarAction(
             label: '查看',
             textColor: Colors.white,
@@ -89,7 +89,7 @@ class _AppShellState extends State<AppShell> {
 
   Future<void> _openSettings() async {
     await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
+        .push(MaterialPageRoute<void>(builder: (_) => SettingsPage()));
   }
 
   void _goTab(int index) {
@@ -112,10 +112,10 @@ class _AppShellState extends State<AppShell> {
                 index: _index,
                 children: [
                   HomePage(onGoTab: _goTab, onAddRecord: _addRecord),
-                  const RecordsPage(),
-                  const GoalsPage(),
-                  const StatsPage(),
-                  const MePage(),
+                  RecordsPage(),
+                  GoalsPage(),
+                  StatsPage(),
+                  MePage(),
                 ],
               ),
             ),
@@ -131,12 +131,12 @@ class _AppShellState extends State<AppShell> {
                   width: 44,
                   height: 44,
                   excludeFromSemantics: true,
-                  shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+                  shape: LiquidRoundedSuperellipse(borderRadius: 22),
                   style: GlassButtonStyle.filled,
                   surfaceStyle: GlassSurfaceStyle.glass,
                   interactionScale: 0.94,
                   stretch: 0.45,
-                  child: const Icon(
+                  child: Icon(
                     Icons.settings_outlined,
                     size: 21,
                     color: AppColors.ink,
@@ -154,7 +154,7 @@ class _AppShellState extends State<AppShell> {
         nav: GlassTabBar.bottom(
           selectedIndex: _index,
           onTabSelected: _goTab,
-          tabs: const [
+          tabs: [
             GlassTab(
               icon: Icon(Icons.home_outlined),
               activeIcon: Icon(Icons.home_rounded),

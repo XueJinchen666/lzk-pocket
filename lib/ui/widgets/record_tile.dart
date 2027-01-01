@@ -8,7 +8,7 @@ import 'common.dart';
 
 /// 一条流水的展示。首页、流水页共用。
 class RecordTile extends StatelessWidget {
-  const RecordTile({
+  RecordTile({
     super.key,
     required this.record,
     this.subtitle,
@@ -32,11 +32,14 @@ class RecordTile extends StatelessWidget {
         (note.isEmpty
             ? timeLabel(record.createdAt)
             : '$note · ${timeLabel(record.createdAt)}');
-    final money = '${record.isIncome ? '+' : '-'}¥ ${amount(record.amount)}';
+    final money = PrivacyMode.active
+        ? '••••'
+        : '${record.isIncome ? '+' : '-'}¥ ${amount(record.amount)}';
 
     return Semantics(
       label:
-          '${record.type.label}，${record.category}，${amount(record.amount)}元，$detail',
+          '${record.type.label}，${record.category}，'
+          '${PrivacyMode.active ? '金额已隐藏' : '${amount(record.amount)}元'}，$detail',
       child: InkWell(
         onTap: onTap,
         onLongPress: onLongPress,
@@ -46,7 +49,7 @@ class RecordTile extends StatelessWidget {
           child: Row(
             children: [
               CategoryAvatar(category: category, size: 42),
-              const SizedBox(width: 12),
+              SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -55,18 +58,18 @@ class RecordTile extends StatelessWidget {
                       record.category,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14.5,
                         fontWeight: FontWeight.w700,
                         color: AppColors.ink,
                       ),
                     ),
-                    const SizedBox(height: 3),
+                    SizedBox(height: 3),
                     Text(
                       detail,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 11.5,
                         fontWeight: FontWeight.w500,
                         color: AppColors.hint,
@@ -75,7 +78,7 @@ class RecordTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: 8),
               Text(
                 money,
                 style: TextStyle(

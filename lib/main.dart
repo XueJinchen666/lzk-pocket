@@ -5,6 +5,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
 import 'app_scope.dart';
+import 'core/format.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
 import 'ui/app_shell.dart';
@@ -19,19 +20,9 @@ Future<void> main() async {
   if (const bool.fromEnvironment('DEMO_SEED')) {
     await store.seedDemoIfEmpty();
   }
+  // 到期的一次性周期记账在这里落地。
+  await store.processRecurring();
 
-  SystemChrome.setSystemUIOverlayStyle(
-    const SystemUiOverlayStyle(
-      statusBarColor: Colors.transparent,
-      statusBarIconBrightness: Brightness.dark,
-      statusBarBrightness: Brightness.light,
-      systemNavigationBarColor: AppColors.bg,
-      systemNavigationBarDividerColor: Colors.transparent,
-      systemNavigationBarIconBrightness: Brightness.dark,
-      systemNavigationBarContrastEnforced: false,
-    ),
-  );
-  // 隐藏底部手势导航条，只保留状态栏；底部上划返回手势仍然可用。
   await SystemChrome.setEnabledSystemUIMode(
     SystemUiMode.manual,
     overlays: [SystemUiOverlay.top],
@@ -40,29 +31,76 @@ Future<void> main() async {
   runApp(PocketApp(store: store));
 }
 
-class PocketApp extends StatelessWidget {
+class PocketApp extends StatefulWidget {
   const PocketApp({super.key, required this.store});
 
   final AppStore store;
 
   @override
+  State<PocketApp> createState() => _PocketAppState();
+}
+
+class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void didChangePlatformBrightness() {
+    if (mounted) setState(() {});
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
     return AppScope(
-      store: store,
+      store: widget.store,
       child: ListenableBuilder(
-        listenable: store,
+        listenable: widget.store,
         builder: (context, _) {
-          final settings = store.settings;
+          final settings = widget.store.settings;
+          final platformDark =
+              WidgetsBinding.instance.platformDispatcher.platformBrightness ==
+              Brightness.dark;
+          final dark =
+              settings.themeMode == 'dark' ||
+              (settings.themeMode == 'system' && platformDark);
           final font = settings.enableFont
               ? settings.fontScale.clamp(0.85, 1.35).toDouble()
               : null;
+          final seed = settings.enableTheme ? settings.themeSeed : 0;
+          final theme = buildAppTheme(
+            themeSeed: seed,
+            fontFamily: settings.enableFont ? settings.fontFamily : 'system',
+            dark: dark,
+          );
+          PrivacyMode.active = settings.privacyMode;
+          SystemChrome.setSystemUIOverlayStyle(
+            SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              statusBarBrightness: dark ? Brightness.dark : Brightness.light,
+              systemNavigationBarColor: AppColors.bg,
+              systemNavigationBarDividerColor: Colors.transparent,
+              systemNavigationBarIconBrightness: dark
+                  ? Brightness.light
+                  : Brightness.dark,
+              systemNavigationBarContrastEnforced: false,
+            ),
+          );
           return MaterialApp(
             title: '小金库',
             debugShowCheckedModeBanner: false,
-            theme: buildAppTheme(
-              themeSeed: settings.enableTheme ? settings.themeSeed : 0,
-              fontFamily: settings.enableFont ? settings.fontFamily : 'system',
-            ),
+            theme: theme,
             themeMode: ThemeMode.light,
             locale: const Locale('zh', 'CN'),
             supportedLocales: const [Locale('zh', 'CN')],
@@ -89,7 +127,7 @@ class PocketApp extends StatelessWidget {
                 ),
               ),
             ),
-            home: const AppLockGate(child: AppShell()),
+            home: AppLockGate(child: AppShell()),
           );
         },
       ),

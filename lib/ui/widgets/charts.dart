@@ -7,17 +7,17 @@ import '../../core/theme.dart';
 
 /// 统一的细进度条。
 class SoftProgressBar extends StatelessWidget {
-  const SoftProgressBar({
+  SoftProgressBar({
     super.key,
     required this.value,
-    this.color = AppColors.primary,
-    this.background = AppColors.surfaceAlt,
+    this.color,
+    this.background,
     this.height = 9,
   });
 
   final double value;
-  final Color color;
-  final Color background;
+  final Color? color;
+  final Color? background;
   final double height;
 
   @override
@@ -27,8 +27,8 @@ class SoftProgressBar extends StatelessWidget {
       child: LinearProgressIndicator(
         value: value.clamp(0.0, 1.0),
         minHeight: height,
-        backgroundColor: background,
-        color: color,
+        backgroundColor: background ?? AppColors.surfaceAlt,
+        color: color ?? AppColors.primary,
       ),
     );
   }
@@ -36,7 +36,7 @@ class SoftProgressBar extends StatelessWidget {
 
 /// 饼图的一瓣。
 class SpendingSlice {
-  const SpendingSlice({
+  SpendingSlice({
     required this.label,
     required this.value,
     required this.color,
@@ -50,7 +50,7 @@ class SpendingSlice {
 /// 手写环形图，不引入 fl_chart。
 /// 只用画弧 + 圆角进度，数据量很小，性能足够。
 class SpendingDonut extends StatelessWidget {
-  const SpendingDonut({
+  SpendingDonut({
     super.key,
     required this.slices,
     required this.total,
@@ -86,15 +86,15 @@ class SpendingDonut extends StatelessWidget {
                     color: AppColors.hint,
                   ),
                 ),
-                const SizedBox(height: 4),
+                SizedBox(height: 4),
                 Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 26),
+                  padding: EdgeInsets.symmetric(horizontal: 26),
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     child: Text(
                       yuan(total),
                       maxLines: 1,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
                         color: AppColors.ink,
@@ -121,7 +121,7 @@ class _DonutPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = size.shortestSide / 2 - 14;
-    const stroke = 24.0;
+    final stroke = 24.0;
 
     final base = Paint()
       ..style = PaintingStyle.stroke

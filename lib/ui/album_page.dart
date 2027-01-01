@@ -14,7 +14,7 @@ import 'widgets/soft_card.dart';
 
 /// App 自己的相册：只展示存进本 App Hive 的图片，不读取系统相册。
 class AlbumPage extends StatelessWidget {
-  const AlbumPage({super.key});
+  AlbumPage({super.key});
 
   Future<void> _addPhoto(BuildContext context) async {
     final source = await showModalBottomSheet<ImageSource>(
@@ -25,16 +25,16 @@ class AlbumPage extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             ListTile(
-              leading: const Icon(Icons.photo_camera_outlined),
-              title: const Text('拍照'),
+              leading: Icon(Icons.photo_camera_outlined),
+              title: Text('拍照'),
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.camera),
             ),
             ListTile(
-              leading: const Icon(Icons.photo_library_outlined),
-              title: const Text('从相册选择'),
+              leading: Icon(Icons.photo_library_outlined),
+              title: Text('从相册选择'),
               onTap: () => Navigator.of(sheetContext).pop(ImageSource.gallery),
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: 8),
           ],
         ),
       ),
@@ -49,22 +49,22 @@ class AlbumPage extends StatelessWidget {
     final name = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('给图片起个名字'),
+        title: Text('给图片起个名字'),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 24,
-          decoration: const InputDecoration(hintText: '比如：购物小票'),
+          decoration: InputDecoration(hintText: '比如：购物小票'),
           onSubmitted: (value) => Navigator.of(dialogContext).pop(value),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('取消'),
+            child: Text('取消'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('保存到 App 相册'),
+            child: Text('保存到 App 相册'),
           ),
         ],
       ),
@@ -80,34 +80,34 @@ class AlbumPage extends StatelessWidget {
     final photos = store.photos;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('App 相册'),
+        title: Text('App 相册'),
         actions: [
           IconButton(
             tooltip: '添加图片',
             onPressed: () => _addPhoto(context),
-            icon: const Icon(Icons.add_photo_alternate_outlined),
+            icon: Icon(Icons.add_photo_alternate_outlined),
           ),
         ],
       ),
       body: photos.isEmpty
           ? Center(
               child: Padding(
-                padding: const EdgeInsets.all(30),
+                padding: EdgeInsets.all(30),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.photo_library_outlined,
                       size: 44,
                       color: AppColors.hint,
                     ),
-                    const SizedBox(height: 12),
-                    const Text(
+                    SizedBox(height: 12),
+                    Text(
                       '还没有保存图片',
                       style: TextStyle(fontSize: 16, color: AppColors.ink),
                     ),
-                    const SizedBox(height: 6),
-                    const Text(
+                    SizedBox(height: 6),
+                    Text(
                       '这里只会显示你主动存进小金库的图片，不会读取手机里其他照片。',
                       textAlign: TextAlign.center,
                       style: TextStyle(
@@ -116,19 +116,19 @@ class AlbumPage extends StatelessWidget {
                         height: 1.5,
                       ),
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     FilledButton.icon(
                       onPressed: () => _addPhoto(context),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('添加第一张图片'),
+                      icon: Icon(Icons.add_rounded),
+                      label: Text('添加第一张图片'),
                     ),
                   ],
                 ),
               ),
             )
           : GridView.builder(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+              padding: EdgeInsets.fromLTRB(16, 12, 16, 28),
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                 crossAxisCount: 2,
                 mainAxisSpacing: 12,
                 crossAxisSpacing: 12,
@@ -142,7 +142,7 @@ class AlbumPage extends StatelessWidget {
 }
 
 class _PhotoCard extends StatelessWidget {
-  const _PhotoCard({required this.photo});
+  _PhotoCard({required this.photo});
 
   final PhotoItem photo;
 
@@ -159,7 +159,7 @@ class _PhotoCard extends StatelessWidget {
         children: [
           Expanded(
             child: ClipRRect(
-              borderRadius: const BorderRadius.vertical(
+              borderRadius: BorderRadius.vertical(
                 top: Radius.circular(16),
               ),
               child: Image.memory(
@@ -170,12 +170,12 @@ class _PhotoCard extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10, 8, 10, 9),
+            padding: EdgeInsets.fromLTRB(10, 8, 10, 9),
             child: Text(
               photo.name,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
             ),
           ),
         ],
@@ -185,7 +185,7 @@ class _PhotoCard extends StatelessWidget {
 }
 
 class PhotoViewPage extends StatelessWidget {
-  const PhotoViewPage({super.key, required this.photo});
+  PhotoViewPage({super.key, required this.photo});
 
   final PhotoItem photo;
 
@@ -194,22 +194,22 @@ class PhotoViewPage extends StatelessWidget {
     final next = await showDialog<String>(
       context: context,
       builder: (dialogContext) => AlertDialog(
-        title: const Text('重命名'),
+        title: Text('重命名'),
         content: TextField(
           controller: controller,
           autofocus: true,
           maxLength: 24,
-          decoration: const InputDecoration(hintText: '图片名称'),
+          decoration: InputDecoration(hintText: '图片名称'),
           onSubmitted: (v) => Navigator.of(dialogContext).pop(v),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('取消'),
+            child: Text('取消'),
           ),
           FilledButton(
             onPressed: () => Navigator.of(dialogContext).pop(controller.text),
-            child: const Text('保存'),
+            child: Text('保存'),
           ),
         ],
       ),
@@ -242,46 +242,46 @@ class PhotoViewPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: Text(photo.name)),
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
+        padding: EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(18),
             child: Image.memory(bytes, fit: BoxFit.contain),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           Text(
             '${photo.name} · ${dateTimeLabel(photo.createdAt)}',
-            style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+            style: TextStyle(fontSize: 13, color: AppColors.inkSoft),
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: 16),
           Row(
             children: [
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => sharePhotoBase64(photo.base64, photo.name),
-                  icon: const Icon(Icons.ios_share_rounded),
-                  label: const Text('分享'),
+                  icon: Icon(Icons.ios_share_rounded),
+                  label: Text('分享'),
                 ),
               ),
-              const SizedBox(width: 10),
+              SizedBox(width: 10),
               Expanded(
                 child: OutlinedButton.icon(
                   onPressed: () => _rename(context),
-                  icon: const Icon(Icons.edit_outlined),
-                  label: const Text('重命名'),
+                  icon: Icon(Icons.edit_outlined),
+                  label: Text('重命名'),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           TextButton.icon(
             onPressed: () => _delete(context),
             style: TextButton.styleFrom(foregroundColor: AppColors.red),
-            icon: const Icon(Icons.delete_outline_rounded),
-            label: const Text('从 App 相册删除'),
+            icon: Icon(Icons.delete_outline_rounded),
+            label: Text('从 App 相册删除'),
           ),
-          const SizedBox(height: 8),
-          const Text(
+          SizedBox(height: 8),
+          Text(
             '图片只保存在这台手机上，分享时才会交给系统分享面板。',
             style: TextStyle(fontSize: 12, color: AppColors.hint),
           ),

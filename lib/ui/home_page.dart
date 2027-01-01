@@ -15,7 +15,7 @@ import '../data/catalog.dart';
 
 /// 首页：余额总览、本周餐饮预算、最近记录和存钱目标。
 class HomePage extends StatelessWidget {
-  const HomePage({super.key, required this.onGoTab, required this.onAddRecord});
+  HomePage({super.key, required this.onGoTab, required this.onAddRecord});
 
   /// 0 首页，1 流水，2 存钱，3 统计。
   final ValueChanged<int> onGoTab;
@@ -67,7 +67,7 @@ class HomePage extends StatelessWidget {
         : AppColors.primary;
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
+      padding: EdgeInsets.only(bottom: 120),
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -82,16 +82,16 @@ class HomePage extends StatelessWidget {
               subtitle: dateHeading(now),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: _SummaryCard(
                 available: store.availableBalance,
                 monthBalance: monthBalance,
                 reserved: store.reservedInGoals,
               ),
             ),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: Row(
                 children: [
                   Expanded(
@@ -102,7 +102,7 @@ class HomePage extends StatelessWidget {
                       color: AppColors.green,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: MiniStat(
                       label: '本月支出',
@@ -111,7 +111,7 @@ class HomePage extends StatelessWidget {
                       color: AppColors.orange,
                     ),
                   ),
-                  const SizedBox(width: 10),
+                  SizedBox(width: 10),
                   Expanded(
                     child: MiniStat(
                       label: '连续记账',
@@ -127,10 +127,10 @@ class HomePage extends StatelessWidget {
               title: '本周$budgetCategory预算',
               actionLabel: '调整',
               onAction: () => _editBudget(context),
-              padding: const EdgeInsets.fromLTRB(20, 24, 20, 10),
+              padding: EdgeInsets.fromLTRB(20, 24, 20, 10),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -144,7 +144,7 @@ class HomePage extends StatelessWidget {
                               children: [
                                 TextSpan(
                                   text: yuan(store.weekBudgetSpent),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 24,
                                     fontWeight: FontWeight.w700,
                                     color: AppColors.ink,
@@ -153,7 +153,7 @@ class HomePage extends StatelessWidget {
                                 TextSpan(
                                   text:
                                       ' / ${yuan(store.settings.weeklyBudget)}',
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     fontSize: 13,
                                     color: AppColors.hint,
                                   ),
@@ -163,7 +163,7 @@ class HomePage extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 10,
                             vertical: 5,
                           ),
@@ -186,16 +186,16 @@ class HomePage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     SoftProgressBar(
                       value: budgetRatio,
                       color: budgetColor,
                       height: 8,
                     ),
-                    const SizedBox(height: 11),
+                    SizedBox(height: 11),
                     Text(
                       store.weeklyBudgetHint,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12.5,
                         color: AppColors.inkSoft,
                         height: 1.45,
@@ -211,9 +211,9 @@ class HomePage extends StatelessWidget {
               onAction: records.isEmpty ? null : () => onGoTab(1),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 12,
                   vertical: 6,
                 ),
@@ -224,7 +224,7 @@ class HomePage extends StatelessWidget {
                         message: '记下第一笔收支，从今天开始。',
                         actionLabel: '记一笔',
                         onAction: onAddRecord,
-                        padding: const EdgeInsets.symmetric(vertical: 18),
+                        padding: EdgeInsets.symmetric(vertical: 18),
                       )
                     : Column(
                         children: [
@@ -235,7 +235,7 @@ class HomePage extends StatelessWidget {
                                   showRecordDetailSheet(context, recent[i]),
                             ),
                             if (i != recent.length - 1)
-                              const Divider(height: 1),
+                              Divider(height: 1),
                           ],
                         ],
                       ),
@@ -247,23 +247,23 @@ class HomePage extends StatelessWidget {
               onAction: goals.isEmpty ? null : () => onGoTab(2),
             ),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: goals.isEmpty
                   ? SoftCard(
                       onTap: () => onGoTab(2),
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 16,
                       ),
                       child: Row(
                         children: [
-                          const Icon(
+                          Icon(
                             Icons.savings_outlined,
                             color: AppColors.primary,
                             size: 24,
                           ),
-                          const SizedBox(width: 12),
-                          const Expanded(
+                          SizedBox(width: 12),
+                          Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
@@ -286,7 +286,7 @@ class HomePage extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const Icon(
+                          Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
@@ -303,7 +303,7 @@ class HomePage extends StatelessWidget {
 }
 
 class _SummaryCard extends StatelessWidget {
-  const _SummaryCard({
+  _SummaryCard({
     required this.available,
     required this.monthBalance,
     required this.reserved,
@@ -316,15 +316,17 @@ class _SummaryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final accent = Theme.of(context).colorScheme.primary;
+    // 深色模式下主色会变成白色，这里固定用深色底，保证白字可读。
+    final cardBase = AppColors.isDark ? const Color(0xFF254C42) : accent;
     return Container(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+      padding: EdgeInsets.fromLTRB(20, 20, 20, 18),
       decoration: BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
           colors: [
-            Color.lerp(accent, Colors.white, 0.10)!,
-            Color.lerp(accent, Colors.black, 0.35)!,
+            Color.lerp(cardBase, Colors.white, 0.10)!,
+            Color.lerp(cardBase, Colors.black, 0.35)!,
           ],
         ),
         borderRadius: BorderRadius.circular(20),
@@ -334,25 +336,25 @@ class _SummaryCard extends StatelessWidget {
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.account_balance_wallet_outlined,
                 size: 18,
                 color: Colors.white70,
               ),
-              const SizedBox(width: 8),
-              const Text(
+              SizedBox(width: 8),
+              Text(
                 '现在能用的钱',
                 style: TextStyle(fontSize: 13.5, color: Colors.white70),
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
               yuan(available),
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 38,
                 fontWeight: FontWeight.w700,
                 color: Colors.white,
@@ -360,14 +362,14 @@ class _SummaryCard extends StatelessWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
+          SizedBox(height: 18),
           Row(
             children: [
               Expanded(
                 child: _SummaryItem(label: '本月结余', value: yuan(monthBalance)),
               ),
-              Container(width: 1, height: 32, color: const Color(0x33FFFFFF)),
-              const SizedBox(width: 16),
+              Container(width: 1, height: 32, color: Color(0x33FFFFFF)),
+              SizedBox(width: 16),
               Expanded(
                 child: _SummaryItem(label: '目标里留着', value: yuan(reserved)),
               ),
@@ -380,7 +382,7 @@ class _SummaryCard extends StatelessWidget {
 }
 
 class _SummaryItem extends StatelessWidget {
-  const _SummaryItem({required this.label, required this.value});
+  _SummaryItem({required this.label, required this.value});
 
   final String label;
   final String value;
@@ -392,14 +394,14 @@ class _SummaryItem extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11.5, color: Colors.white70),
+          style: TextStyle(fontSize: 11.5, color: Colors.white70),
         ),
-        const SizedBox(height: 4),
+        SizedBox(height: 4),
         Text(
           value,
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 15,
             fontWeight: FontWeight.w600,
             color: Colors.white,
@@ -411,7 +413,7 @@ class _SummaryItem extends StatelessWidget {
 }
 
 class _GoalPreview extends StatelessWidget {
-  const _GoalPreview({required this.goal, required this.onTap});
+  _GoalPreview({required this.goal, required this.onTap});
 
   final SavingGoal goal;
   final VoidCallback onTap;
@@ -420,24 +422,24 @@ class _GoalPreview extends StatelessWidget {
   Widget build(BuildContext context) {
     return SoftCard(
       onTap: onTap,
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      padding: EdgeInsets.fromLTRB(16, 14, 16, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(
+              Icon(
                 Icons.savings_outlined,
                 color: AppColors.primary,
                 size: 22,
               ),
-              const SizedBox(width: 9),
+              SizedBox(width: 9),
               Expanded(
                 child: Text(
                   goal.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 14.5,
                     fontWeight: FontWeight.w600,
                     color: AppColors.ink,
@@ -446,7 +448,7 @@ class _GoalPreview extends StatelessWidget {
               ),
               Text(
                 percent(goal.progress),
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppColors.primary,
@@ -454,12 +456,12 @@ class _GoalPreview extends StatelessWidget {
               ),
             ],
           ),
-          const SizedBox(height: 10),
+          SizedBox(height: 10),
           SoftProgressBar(value: goal.progress, height: 7),
-          const SizedBox(height: 8),
+          SizedBox(height: 8),
           Text(
             '已存 ${yuan(goal.savedAmount)} / 目标 ${yuan(goal.targetAmount)}',
-            style: const TextStyle(fontSize: 12, color: AppColors.inkSoft),
+            style: TextStyle(fontSize: 12, color: AppColors.inkSoft),
           ),
         ],
       ),

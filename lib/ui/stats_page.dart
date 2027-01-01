@@ -10,13 +10,15 @@ import '../core/theme.dart';
 import '../data/catalog.dart';
 import '../services/export_service.dart';
 import '../services/photo_picker.dart';
+import 'compound_page.dart';
+import 'monthly_share.dart';
 import 'widgets/charts.dart';
 import 'widgets/common.dart';
 import 'widgets/soft_card.dart';
 
 /// 统计：只做本月收支汇总和分类饼图，不堆复杂报表。
 class StatsPage extends StatelessWidget {
-  const StatsPage({super.key});
+  StatsPage({super.key});
 
   Future<void> _export(BuildContext context, {required bool excel}) async {
     final store = AppScope.of(context);
@@ -33,38 +35,38 @@ class StatsPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text('${dateLabel(range.start)} 至 ${dateLabel(range.end)}'),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               OutlinedButton.icon(
                 onPressed: () async {
                   final picked = await showDateRangePicker(
                     context: context,
                     firstDate: DateTime(2020),
-                    lastDate: now.add(const Duration(days: 1)),
+                    lastDate: now.add(Duration(days: 1)),
                     initialDateRange: range,
                   );
                   if (picked != null) setLocal(() => range = picked);
                 },
-                icon: const Icon(Icons.date_range_outlined, size: 18),
-                label: const Text('选择日期范围'),
+                icon: Icon(Icons.date_range_outlined, size: 18),
+                label: Text('选择日期范围'),
               ),
-              const SizedBox(height: 4),
+              SizedBox(height: 4),
               CheckboxListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
                 value: includePhotos,
                 onChanged: (v) => setLocal(() => includePhotos = v ?? true),
-                title: const Text('包含照片'),
+                title: Text('包含照片'),
               ),
             ],
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('导出'),
+              child: Text('导出'),
             ),
           ],
         ),
@@ -76,11 +78,11 @@ class StatsPage extends StatelessWidget {
       range.end.year,
       range.end.month,
       range.end.day,
-    ).add(const Duration(days: 1));
+    ).add(Duration(days: 1));
     final records = store.rangeRecords(from, to);
     if (records.isEmpty) {
       ScaffoldMessenger.of(context)
-          .showSnackBar(const SnackBar(content: Text('这个日期范围内没有记录')));
+          .showSnackBar(SnackBar(content: Text('这个日期范围内没有记录')));
       return;
     }
     try {
@@ -92,7 +94,7 @@ class StatsPage extends StatelessWidget {
     } catch (_) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)
-            .showSnackBar(const SnackBar(content: Text('导出没有成功，请稍后再试')));
+            .showSnackBar(SnackBar(content: Text('导出没有成功，请稍后再试')));
       }
     }
   }
@@ -100,32 +102,32 @@ class StatsPage extends StatelessWidget {
   Future<void> _chooseTheme(BuildContext context) async {
     final store = AppScope.of(context);
     final presets = <Color>[
-      const Color(0xFF111111),
-      const Color(0xFF3C7561),
-      const Color(0xFF3F6FA8),
-      const Color(0xFF8A5A9E),
-      const Color(0xFFB4553D),
-      const Color(0xFF8C6D3F),
+      Color(0xFF111111),
+      Color(0xFF3C7561),
+      Color(0xFF3F6FA8),
+      Color(0xFF8A5A9E),
+      Color(0xFFB4553D),
+      Color(0xFF8C6D3F),
     ];
     final picked = await showModalBottomSheet<Color>(
       context: context,
       builder: (sheetContext) => SafeArea(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(22, 14, 22, 22),
+          padding: EdgeInsets.fromLTRB(22, 14, 22, 22),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 '主题颜色',
                 style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
               ),
-              const SizedBox(height: 6),
-              const Text(
+              SizedBox(height: 6),
+              Text(
                 '选一个颜色，按钮、选中状态和首页卡片会一起变化。',
                 style: TextStyle(fontSize: 12.5, color: AppColors.hint),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
               Wrap(
                 spacing: 14,
                 runSpacing: 14,
@@ -150,7 +152,7 @@ class StatsPage extends StatelessWidget {
                     ),
                 ],
               ),
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
               OutlinedButton.icon(
                 onPressed: () async {
                   final photo = await pickPhoto(ImageSource.gallery);
@@ -160,8 +162,8 @@ class StatsPage extends StatelessWidget {
                     Navigator.of(sheetContext).pop(color);
                   }
                 },
-                icon: const Icon(Icons.image_outlined, size: 18),
-                label: const Text('从图片提取颜色'),
+                icon: Icon(Icons.image_outlined, size: 18),
+                label: Text('从图片提取颜色'),
               ),
             ],
           ),
@@ -179,7 +181,7 @@ class StatsPage extends StatelessWidget {
       final bytes = base64Decode(base64Data);
       final image = await decodeImageFromList(bytes);
       final data = await image.toByteData(format: ui.ImageByteFormat.rawRgba);
-      if (data == null) return const Color(0xFF3C7561);
+      if (data == null) return Color(0xFF3C7561);
       final pixels = data.buffer.asUint8List();
       var r = 0;
       var g = 0;
@@ -200,7 +202,7 @@ class StatsPage extends StatelessWidget {
           count++;
         }
       }
-      if (count == 0) return const Color(0xFF3C7561);
+      if (count == 0) return Color(0xFF3C7561);
       final hsl = HSLColor.fromColor(
         Color.fromARGB(255, r ~/ count, g ~/ count, b ~/ count),
       );
@@ -209,7 +211,7 @@ class StatsPage extends StatelessWidget {
           .withSaturation(hsl.saturation.clamp(0.25, 0.62))
           .toColor();
     } catch (_) {
-      return const Color(0xFF3C7561);
+      return Color(0xFF3C7561);
     }
   }
 
@@ -221,14 +223,14 @@ class StatsPage extends StatelessWidget {
       context: context,
       builder: (dialogContext) => StatefulBuilder(
         builder: (context, setLocal) => AlertDialog(
-          title: const Text('字体设置'),
+          title: Text('字体设置'),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
                 '字体大小：${(scale * 100).round()}%',
-                style: const TextStyle(fontWeight: FontWeight.w600),
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
               Slider(
                 value: scale.clamp(0.85, 1.35),
@@ -238,13 +240,13 @@ class StatsPage extends StatelessWidget {
                 label: '${(scale * 100).round()}%',
                 onChanged: (v) => setLocal(() => scale = v),
               ),
-              const SizedBox(height: 8),
-              const Text('字体样式', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
+              Text('字体样式', style: TextStyle(fontWeight: FontWeight.w600)),
+              SizedBox(height: 8),
               Wrap(
                 spacing: 8,
                 children: [
-                  for (final item in const [
+                  for (final item in [
                     ('system', '默认'),
                     ('serif', '衬线'),
                     ('monospace', '等宽'),
@@ -261,11 +263,11 @@ class StatsPage extends StatelessWidget {
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('取消'),
+              child: Text('取消'),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              child: const Text('保存'),
+              child: Text('保存'),
             ),
           ],
         ),
@@ -300,9 +302,29 @@ class StatsPage extends StatelessWidget {
           color: chartPalette[i % chartPalette.length],
         ),
     ];
+    // 对比上月：直接从流水里按自然月汇总，不额外存报表。
+    final prevStart = DateTime(now.year, now.month - 1, 1);
+    final thisStart = DateTime(now.year, now.month, 1);
+    var prevIncome = 0.0;
+    var prevExpense = 0.0;
+    for (final record in store.records) {
+      if (record.createdAt.isBefore(prevStart) ||
+          !record.createdAt.isBefore(thisStart)) {
+        continue;
+      }
+      if (record.isIncome) {
+        prevIncome += record.amount;
+      } else {
+        prevExpense += record.amount;
+      }
+    }
+    final prevBalance = prevIncome - prevExpense;
+    final prevHasRecords = store.records.any(
+      (r) => !r.createdAt.isBefore(prevStart) && r.createdAt.isBefore(thisStart),
+    );
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.only(bottom: 120),
+      padding: EdgeInsets.only(bottom: 120),
       child: SafeArea(
         bottom: false,
         child: Column(
@@ -310,15 +332,15 @@ class StatsPage extends StatelessWidget {
           children: [
             PageHeader(title: '统计', subtitle: monthLabel(now)),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
-                padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
+                padding: EdgeInsets.fromLTRB(16, 16, 16, 14),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
-                        const Expanded(
+                        Expanded(
                           child: Text(
                             '本月收支',
                             style: TextStyle(
@@ -329,7 +351,7 @@ class StatsPage extends StatelessWidget {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 9,
                             vertical: 5,
                           ),
@@ -339,7 +361,7 @@ class StatsPage extends StatelessWidget {
                           ),
                           child: Text(
                             monthLabel(now),
-                            style: const TextStyle(
+                            style: TextStyle(
                               fontSize: 11.5,
                               color: AppColors.inkSoft,
                             ),
@@ -347,7 +369,7 @@ class StatsPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
+                    SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
@@ -359,7 +381,7 @@ class StatsPage extends StatelessWidget {
                           ),
                         ),
                         Container(width: 1, height: 42, color: AppColors.line),
-                        const SizedBox(width: 18),
+                        SizedBox(width: 18),
                         Expanded(
                           child: _MoneyColumn(
                             label: '支出',
@@ -370,25 +392,25 @@ class StatsPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 16),
-                    const Divider(height: 1),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 16),
+                    Divider(height: 1),
+                    SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(
+                        Icon(
                           Icons.savings_outlined,
                           size: 18,
                           color: AppColors.primary,
                         ),
-                        const SizedBox(width: 7),
-                        const Text(
+                        SizedBox(width: 7),
+                        Text(
                           '这个月结余',
                           style: TextStyle(
                             fontSize: 13.5,
                             color: AppColors.inkSoft,
                           ),
                         ),
-                        const Spacer(),
+                        Spacer(),
                         Text(
                           yuan(balance),
                           style: TextStyle(
@@ -399,12 +421,97 @@ class StatsPage extends StatelessWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 5),
+                    SizedBox(height: 5),
                     Text(
                       '存钱率 ${percent(rate.clamp(0.0, 1.0))}，存下来的每一块都算数。',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 12,
                         color: AppColors.hint,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            SectionHeader(title: '和上个月比'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: SoftCard(
+                padding: EdgeInsets.fromLTRB(16, 14, 16, 12),
+                child: !prevHasRecords
+                    ? Row(
+                        children: [
+                          Icon(
+                            Icons.compare_arrows_rounded,
+                            size: 18,
+                            color: AppColors.hint,
+                          ),
+                          SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              '上个月还没有记录，下个月这时候就能对比了。',
+                              style: TextStyle(
+                                fontSize: 12.5,
+                                color: AppColors.hint,
+                              ),
+                            ),
+                          ),
+                        ],
+                      )
+                    : Column(
+                        children: [
+                          _CompareRow(
+                            label: '收入',
+                            now: monthIncome,
+                            before: prevIncome,
+                            upIsGood: true,
+                          ),
+                          Divider(height: 18),
+                          _CompareRow(
+                            label: '支出',
+                            now: monthExpense,
+                            before: prevExpense,
+                            upIsGood: false,
+                          ),
+                          Divider(height: 18),
+                          _CompareRow(
+                            label: '结余',
+                            now: balance,
+                            before: prevBalance,
+                            upIsGood: true,
+                          ),
+                        ],
+                      ),
+              ),
+            ),
+            SectionHeader(title: '小工具'),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 20),
+              child: SoftCard(
+                padding: EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                child: Column(
+                  children: [
+                    ListTile(
+                      leading: Icon(Icons.ios_share_rounded),
+                      title: Text('分享本月账单'),
+                      subtitle: Text('生成一张干净的月度账单图片，自己留存或分享'),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.hint,
+                      ),
+                      onTap: () => showMonthlyShareDialog(context, store),
+                    ),
+                    Divider(height: 1, indent: 16),
+                    ListTile(
+                      leading: Icon(Icons.calculate_outlined),
+                      title: Text('复利计算器'),
+                      subtitle: Text('估算长期积累的效果，只是数学演示'),
+                      trailing: Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.hint,
+                      ),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(builder: (_) => CompoundPage()),
                       ),
                     ),
                   ],
@@ -416,11 +523,11 @@ class StatsPage extends StatelessWidget {
                 settings.enablePdf ||
                 settings.enableTheme ||
                 settings.enableFont) ...[
-              const SectionHeader(title: '实用工具'),
+              SectionHeader(title: '实用工具'),
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: 20),
                 child: SoftCard(
-                  padding: const EdgeInsets.symmetric(
+                  padding: EdgeInsets.symmetric(
                     horizontal: 4,
                     vertical: 2,
                   ),
@@ -428,24 +535,24 @@ class StatsPage extends StatelessWidget {
                     children: [
                       if (settings.enableMap)
                         ListTile(
-                          leading: const Icon(Icons.map_outlined),
-                          title: const Text('地图导航'),
-                          subtitle: const Text('已在“记一笔”中启用地点，流水详情里可打开地图'),
-                          trailing: const Icon(
+                          leading: Icon(Icons.map_outlined),
+                          title: Text('地图导航'),
+                          subtitle: Text('已在“记一笔”中启用地点，流水详情里可打开地图'),
+                          trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
                           onTap: () => showDialog<void>(
                             context: context,
                             builder: (_) => AlertDialog(
-                              title: const Text('地图导航'),
-                              content: const Text(
+                              title: Text('地图导航'),
+                              content: Text(
                                 '记一笔时可以填写地点；在流水里打开任意一条带地点的记录，点击“在地图中查看”即可跳转到高德地图搜索该地点。',
                               ),
                               actions: [
                                 FilledButton(
                                   onPressed: () => Navigator.of(context).pop(),
-                                  child: const Text('知道了'),
+                                  child: Text('知道了'),
                                 ),
                               ],
                             ),
@@ -453,10 +560,10 @@ class StatsPage extends StatelessWidget {
                         ),
                       if (settings.enableExcel)
                         ListTile(
-                          leading: const Icon(Icons.table_chart_outlined),
-                          title: const Text('导出 Excel'),
-                          subtitle: const Text('按日期范围导出收入、支出、分类、备注和照片'),
-                          trailing: const Icon(
+                          leading: Icon(Icons.table_chart_outlined),
+                          title: Text('导出 Excel'),
+                          subtitle: Text('按日期范围导出收入、支出、分类、备注和照片'),
+                          trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
@@ -464,10 +571,10 @@ class StatsPage extends StatelessWidget {
                         ),
                       if (settings.enablePdf)
                         ListTile(
-                          leading: const Icon(Icons.picture_as_pdf_outlined),
-                          title: const Text('导出 PDF 账单'),
-                          subtitle: const Text('按日期范围生成带照片的 PDF 账单'),
-                          trailing: const Icon(
+                          leading: Icon(Icons.picture_as_pdf_outlined),
+                          title: Text('导出 PDF 账单'),
+                          subtitle: Text('按日期范围生成带照片的 PDF 账单'),
+                          trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
@@ -475,10 +582,10 @@ class StatsPage extends StatelessWidget {
                         ),
                       if (settings.enableTheme)
                         ListTile(
-                          leading: const Icon(Icons.palette_outlined),
-                          title: const Text('主题颜色'),
-                          subtitle: const Text('选择主题色，或从一张图片里提取颜色'),
-                          trailing: const Icon(
+                          leading: Icon(Icons.palette_outlined),
+                          title: Text('主题颜色'),
+                          subtitle: Text('选择主题色，或从一张图片里提取颜色'),
+                          trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
@@ -486,10 +593,10 @@ class StatsPage extends StatelessWidget {
                         ),
                       if (settings.enableFont)
                         ListTile(
-                          leading: const Icon(Icons.format_size_rounded),
-                          title: const Text('字体设置'),
-                          subtitle: const Text('调整全局字体大小和样式'),
-                          trailing: const Icon(
+                          leading: Icon(Icons.format_size_rounded),
+                          title: Text('字体设置'),
+                          subtitle: Text('调整全局字体大小和样式'),
+                          trailing: Icon(
                             Icons.chevron_right_rounded,
                             color: AppColors.hint,
                           ),
@@ -500,13 +607,13 @@ class StatsPage extends StatelessWidget {
                 ),
               ),
             ],
-            const SectionHeader(title: '钱花在哪里'),
+            SectionHeader(title: '钱花在哪里'),
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
+              padding: EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
-                padding: const EdgeInsets.fromLTRB(16, 18, 16, 12),
+                padding: EdgeInsets.fromLTRB(16, 18, 16, 12),
                 child: monthExpense <= 0 || slices.isEmpty
-                    ? const EmptyState(
+                    ? EmptyState(
                         icon: Icons.pie_chart_outline_rounded,
                         title: '这个月还没有支出',
                         message: '记下第一笔支出后，这里会显示各个分类的比例。',
@@ -515,11 +622,11 @@ class StatsPage extends StatelessWidget {
                     : Column(
                         children: [
                           SpendingDonut(slices: slices, total: monthExpense),
-                          const SizedBox(height: 18),
-                          const Divider(height: 1),
+                          SizedBox(height: 18),
+                          Divider(height: 1),
                           for (final entry in sorted)
                             Padding(
-                              padding: const EdgeInsets.symmetric(vertical: 9),
+                              padding: EdgeInsets.symmetric(vertical: 9),
                               child: _LegendRow(
                                 category: entry.key,
                                 amount: entry.value,
@@ -543,7 +650,7 @@ class StatsPage extends StatelessWidget {
 }
 
 class _MoneyColumn extends StatelessWidget {
-  const _MoneyColumn({
+  _MoneyColumn({
     required this.label,
     required this.value,
     required this.icon,
@@ -563,20 +670,20 @@ class _MoneyColumn extends StatelessWidget {
         Row(
           children: [
             Icon(icon, size: 15, color: color),
-            const SizedBox(width: 5),
+            SizedBox(width: 5),
             Text(
               label,
-              style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+              style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
             ),
           ],
         ),
-        const SizedBox(height: 5),
+        SizedBox(height: 5),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
           child: Text(
             value,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 22,
               fontWeight: FontWeight.w700,
               color: AppColors.ink,
@@ -588,8 +695,87 @@ class _MoneyColumn extends StatelessWidget {
   }
 }
 
+class _CompareRow extends StatelessWidget {
+  const _CompareRow({
+    required this.label,
+    required this.now,
+    required this.before,
+    required this.upIsGood,
+  });
+
+  final String label;
+  final double now;
+  final double before;
+  final bool upIsGood;
+
+  @override
+  Widget build(BuildContext context) {
+    final diff = now - before;
+    final good = diff >= 0 ? upIsGood : !upIsGood;
+    final color = diff == 0
+        ? AppColors.hint
+        : (good ? AppColors.green : AppColors.red);
+    String change;
+    if (PrivacyMode.active) {
+      change = '金额已隐藏';
+    } else if (diff.abs() < 0.005) {
+      change = '和上月一样';
+    } else {
+      final word = diff > 0 ? '多了' : '少了';
+      change = '$word ${yuan(diff.abs())}';
+      if (before != 0 && before.abs() > 0.005) {
+        final rate = (diff.abs() / before.abs() * 100).round();
+        change = '$change（$rate%）';
+      }
+    }
+    return Row(
+      children: [
+        SizedBox(
+          width: 38,
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: 12.5,
+              color: AppColors.inkSoft,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ),
+        Expanded(
+          child: Text(
+            yuan(now),
+            style: TextStyle(
+              fontSize: 14.5,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
+        ),
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            Text(
+              change,
+              style: TextStyle(
+                fontSize: 11.5,
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            SizedBox(height: 2),
+            Text(
+              '上月 ${yuan(before)}',
+              style: TextStyle(fontSize: 10.5, color: AppColors.hint),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
 class _LegendRow extends StatelessWidget {
-  const _LegendRow({
+  _LegendRow({
     required this.category,
     required this.amount,
     required this.percentValue,
@@ -607,13 +793,13 @@ class _LegendRow extends StatelessWidget {
     return Row(
       children: [
         CategoryAvatar(category: info, size: 34),
-        const SizedBox(width: 10),
+        SizedBox(width: 10),
         Expanded(
           child: Text(
             category,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               color: AppColors.ink,
               fontWeight: FontWeight.w500,
@@ -625,16 +811,16 @@ class _LegendRow extends StatelessWidget {
           child: Text(
             percent(percentValue),
             textAlign: TextAlign.right,
-            style: const TextStyle(fontSize: 12, color: AppColors.hint),
+            style: TextStyle(fontSize: 12, color: AppColors.hint),
           ),
         ),
-        const SizedBox(width: 12),
+        SizedBox(width: 12),
         SizedBox(
           width: 76,
           child: Text(
             yuan(amount),
             textAlign: TextAlign.right,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 13.5,
               fontWeight: FontWeight.w600,
               color: AppColors.ink,

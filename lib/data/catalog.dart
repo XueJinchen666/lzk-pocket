@@ -5,7 +5,7 @@ import 'models.dart';
 
 /// 收支分类：只保留日常记账够用的选项。
 class SpendCategory {
-  const SpendCategory(this.label, this.icon, this.color, this.soft);
+  SpendCategory(this.label, this.icon, this.color, this.soft);
 
   final String label;
   final IconData icon;
@@ -13,7 +13,7 @@ class SpendCategory {
   final Color soft;
 }
 
-const List<SpendCategory> incomeCategories = [
+List<SpendCategory> incomeCategories = [
   SpendCategory('工资', Icons.work_rounded, AppColors.green, AppColors.greenSoft),
   SpendCategory(
     '奖金',
@@ -41,7 +41,7 @@ const List<SpendCategory> incomeCategories = [
   ),
 ];
 
-const List<SpendCategory> expenseCategories = [
+List<SpendCategory> expenseCategories = [
   SpendCategory(
     '餐饮',
     Icons.restaurant_rounded,
@@ -113,7 +113,7 @@ SpendCategory categoryFor(String label, bool isIncome) {
 }
 
 /// 给饼图用的低饱和调色板。
-const List<Color> chartPalette = [
+List<Color> chartPalette = [
   Color(0xFF222222),
   Color(0xFF707070),
   Color(0xFFA6A6A6),

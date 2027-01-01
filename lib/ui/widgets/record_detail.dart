@@ -21,7 +21,7 @@ Future<void> showRecordDetailSheet(BuildContext context, MoneyRecord record) {
 }
 
 class _RecordDetailSheet extends StatelessWidget {
-  const _RecordDetailSheet({required this.record});
+  _RecordDetailSheet({required this.record});
 
   final MoneyRecord record;
 
@@ -39,7 +39,7 @@ class _RecordDetailSheet extends StatelessWidget {
     if (!context.mounted) return;
     Navigator.of(context).pop();
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('已删除这条记录')));
+        .showSnackBar(SnackBar(content: Text('已删除这条记录')));
   }
 
   @override
@@ -49,31 +49,31 @@ class _RecordDetailSheet extends StatelessWidget {
     return SafeArea(
       top: false,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(22, 0, 22, 20),
+        padding: EdgeInsets.fromLTRB(22, 0, 22, 20),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const SheetHandle(),
+            SheetHandle(),
             Row(
               children: [
                 CategoryAvatar(category: category, size: 46),
-                const SizedBox(width: 12),
+                SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
                         record.category,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 17,
                           fontWeight: FontWeight.w700,
                           color: AppColors.ink,
                         ),
                       ),
-                      const SizedBox(height: 3),
+                      SizedBox(height: 3),
                       Text(
                         '${record.type.label} · ${dateTimeLabel(record.createdAt)}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12.5,
                           color: AppColors.inkSoft,
                         ),
@@ -84,14 +84,14 @@ class _RecordDetailSheet extends StatelessWidget {
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(
+                  icon: Icon(
                     Icons.close_rounded,
                     color: AppColors.inkSoft,
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             Text(
               '${record.isIncome ? '+' : '-'}${yuan(record.amount)}',
               style: TextStyle(
@@ -100,9 +100,9 @@ class _RecordDetailSheet extends StatelessWidget {
                 color: record.isIncome ? AppColors.green : AppColors.ink,
               ),
             ),
-            const SizedBox(height: 22),
+            SizedBox(height: 22),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
               decoration: BoxDecoration(
                 color: AppColors.surfaceAlt,
                 borderRadius: BorderRadius.circular(14),
@@ -110,7 +110,7 @@ class _RecordDetailSheet extends StatelessWidget {
               child: Column(
                 children: [
                   _row('备注', note.isEmpty ? '没有备注' : note),
-                  const Divider(height: 1),
+                  Divider(height: 1),
                   _row('记录时间', dateTimeLabel(record.createdAt)),
                   if (record.location.trim().isNotEmpty)
                     _row('地点', record.location.trim()),
@@ -118,7 +118,7 @@ class _RecordDetailSheet extends StatelessWidget {
               ),
             ),
             if (record.photoBase64.isNotEmpty) ...[
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
               ClipRRect(
                 borderRadius: BorderRadius.circular(14),
                 child: Image.memory(
@@ -131,7 +131,7 @@ class _RecordDetailSheet extends StatelessWidget {
             ],
             if (AppScope.of(context).settings.enableMap &&
                 record.location.trim().isNotEmpty) ...[
-              const SizedBox(height: 10),
+              SizedBox(height: 10),
               OutlinedButton.icon(
                 onPressed: () => launchUrl(
                   Uri.parse(
@@ -139,22 +139,22 @@ class _RecordDetailSheet extends StatelessWidget {
                   ),
                   mode: LaunchMode.externalApplication,
                 ),
-                icon: const Icon(Icons.map_outlined, size: 18),
-                label: const Text('在地图中查看'),
+                icon: Icon(Icons.map_outlined, size: 18),
+                label: Text('在地图中查看'),
               ),
             ],
-            const SizedBox(height: 20),
+            SizedBox(height: 20),
             OutlinedButton.icon(
               onPressed: () => _delete(context),
               style: OutlinedButton.styleFrom(
                 foregroundColor: AppColors.red,
-                side: const BorderSide(color: AppColors.redSoft),
+                side: BorderSide(color: AppColors.redSoft),
               ),
-              icon: const Icon(Icons.delete_outline_rounded, size: 19),
-              label: const Text('删除这条'),
+              icon: Icon(Icons.delete_outline_rounded, size: 19),
+              label: Text('删除这条'),
             ),
-            const SizedBox(height: 8),
-            const Text(
+            SizedBox(height: 8),
+            Text(
               '删除后无法恢复',
               style: TextStyle(fontSize: 12, color: AppColors.hint),
             ),
@@ -166,7 +166,7 @@ class _RecordDetailSheet extends StatelessWidget {
 
   Widget _row(String label, String value) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 14),
+      padding: EdgeInsets.symmetric(vertical: 14),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -174,14 +174,14 @@ class _RecordDetailSheet extends StatelessWidget {
             width: 76,
             child: Text(
               label,
-              style: const TextStyle(fontSize: 13, color: AppColors.hint),
+              style: TextStyle(fontSize: 13, color: AppColors.hint),
             ),
           ),
           Expanded(
             child: Text(
               value,
               textAlign: TextAlign.right,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13.5,
                 color: AppColors.ink,
                 height: 1.45,

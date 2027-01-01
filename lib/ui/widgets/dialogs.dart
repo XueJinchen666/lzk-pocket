@@ -19,7 +19,7 @@ Future<bool> showConfirmDialog(
       return AlertDialog(
         title: Text(title),
         content: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 320),
+          constraints: BoxConstraints(maxWidth: 320),
           child: Text(message),
         ),
         actions: [
@@ -98,8 +98,8 @@ Future<({String category, double amount})?> showBudgetEditor(
                   ),
                 ),
               ),
-              const SizedBox(height: 18),
-              const Text(
+              SizedBox(height: 18),
+              Text(
                 '每周预算统计哪一类',
                 style: TextStyle(
                   fontSize: 18,
@@ -107,10 +107,10 @@ Future<({String category, double amount})?> showBudgetEditor(
                   color: AppColors.ink,
                 ),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: 8),
               for (final item in categories)
                 ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  contentPadding: EdgeInsets.symmetric(horizontal: 4),
                   dense: true,
                   title: Text(
                     item,
@@ -123,7 +123,7 @@ Future<({String category, double amount})?> showBudgetEditor(
                     ),
                   ),
                   trailing: item == selected
-                      ? const Icon(Icons.check_rounded, color: AppColors.ink)
+                      ? Icon(Icons.check_rounded, color: AppColors.ink)
                       : null,
                   onTap: () => Navigator.of(sheetContext).pop(item),
                 ),
@@ -147,7 +147,7 @@ Future<({String category, double amount})?> showBudgetEditor(
 }
 
 class _AmountSettingDialog extends StatefulWidget {
-  const _AmountSettingDialog({
+  _AmountSettingDialog({
     required this.title,
     required this.helper,
     required this.initial,
@@ -201,24 +201,24 @@ class _AmountSettingDialogState extends State<_AmountSettingDialog> {
     return AlertDialog(
       title: Text(widget.title),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 320),
+        constraints: BoxConstraints(maxWidth: 320),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
               widget.helper,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12.5,
                 height: 1.5,
                 color: AppColors.inkSoft,
               ),
             ),
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
             TextField(
               controller: _controller,
               autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
+              keyboardType: TextInputType.numberWithOptions(
                 decimal: true,
               ),
               inputFormatters: [
@@ -237,9 +237,9 @@ class _AmountSettingDialogState extends State<_AmountSettingDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('取消'),
+          child: Text('取消'),
         ),
-        TextButton(onPressed: _submit, child: const Text('保存')),
+        TextButton(onPressed: _submit, child: Text('保存')),
       ],
     );
   }
