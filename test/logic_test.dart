@@ -132,9 +132,7 @@ void main() {
       });
       expect(settings.weeklyBudget, 1);
       expect(settings.largeExpenseThreshold, 100000);
-      final capped = AppSettings.fromMap({
-        'weeklyBudget': 999999,
-      });
+      final capped = AppSettings.fromMap({'weeklyBudget': 999999});
       expect(capped.weeklyBudget, 10000);
     });
 
@@ -149,6 +147,17 @@ void main() {
       expect(copy.weeklyBudget, 120);
       expect(copy.budgetCategory, '交通');
       expect(AppSettings.fromMap(const {}).budgetCategory, '餐饮');
+      expect(AppSettings.fromMap(const {}).autoCheckUpdate, isTrue);
+      expect(AppSettings.fromMap(const {}).displayName, isEmpty);
+      final profile = settings.copyWith(
+        displayName: '小周',
+        avatarBase64: 'aGVsbG8=',
+        autoCheckUpdate: false,
+      );
+      final restored = AppSettings.fromMap(profile.toMap());
+      expect(restored.displayName, '小周');
+      expect(restored.avatarBase64, 'aGVsbG8=');
+      expect(restored.autoCheckUpdate, isFalse);
     });
 
     test('旧版本遗留的底栏字段不会影响读取', () {

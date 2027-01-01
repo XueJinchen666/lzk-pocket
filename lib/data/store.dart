@@ -36,18 +36,24 @@ class AppStore extends ChangeNotifier {
   // ---------------------------------------------------------------------------
 
   List<MoneyRecord> get records {
-    final list = _records.values
-        .map((e) => MoneyRecord.fromMap(Map<dynamic, dynamic>.from(e as Map)))
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final list =
+        _records.values
+            .map(
+              (e) => MoneyRecord.fromMap(Map<dynamic, dynamic>.from(e as Map)),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
   }
 
   List<SavingGoal> get goals {
-    final list = _goals.values
-        .map((e) => SavingGoal.fromMap(Map<dynamic, dynamic>.from(e as Map)))
-        .toList()
-      ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    final list =
+        _goals.values
+            .map(
+              (e) => SavingGoal.fromMap(Map<dynamic, dynamic>.from(e as Map)),
+            )
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
     return list;
   }
 
@@ -58,7 +64,9 @@ class AppStore extends ChangeNotifier {
       goals.where((g) => g.isCompleted).toList();
 
   AppSettings get settings => _settings.get('default') is Map
-      ? AppSettings.fromMap(Map<dynamic, dynamic>.from(_settings.get('default') as Map))
+      ? AppSettings.fromMap(
+          Map<dynamic, dynamic>.from(_settings.get('default') as Map),
+        )
       : const AppSettings();
 
   // ---------------------------------------------------------------------------
@@ -86,23 +94,19 @@ class AppStore extends ChangeNotifier {
   List<MoneyRecord> get monthRecords =>
       rangeRecords(monthStart(DateTime.now()), nextMonthStart(DateTime.now()));
 
-  double get monthIncome => monthRecords
-      .where((r) => r.isIncome)
-      .fold(0.0, (s, r) => s + r.amount);
+  double get monthIncome =>
+      monthRecords.where((r) => r.isIncome).fold(0.0, (s, r) => s + r.amount);
 
-  double get monthExpense => monthRecords
-      .where((r) => !r.isIncome)
-      .fold(0.0, (s, r) => s + r.amount);
+  double get monthExpense =>
+      monthRecords.where((r) => !r.isIncome).fold(0.0, (s, r) => s + r.amount);
 
   double get monthSavingsRate => savingsRate(monthIncome, monthExpense);
 
-  List<MoneyRecord> get todayRecords => records
-      .where((r) => sameDay(r.createdAt, DateTime.now()))
-      .toList();
+  List<MoneyRecord> get todayRecords =>
+      records.where((r) => sameDay(r.createdAt, DateTime.now())).toList();
 
-  double get todayExpense => todayRecords
-      .where((r) => !r.isIncome)
-      .fold(0.0, (s, r) => s + r.amount);
+  double get todayExpense =>
+      todayRecords.where((r) => !r.isIncome).fold(0.0, (s, r) => s + r.amount);
 
   /// 本周所选预算分类的支出。
   double get weekBudgetSpent => records
@@ -110,7 +114,11 @@ class AppStore extends ChangeNotifier {
         (r) =>
             !r.isIncome &&
             r.category == settings.budgetCategory &&
-            inRange(r.createdAt, weekStart(DateTime.now()), weekEnd(DateTime.now())),
+            inRange(
+              r.createdAt,
+              weekStart(DateTime.now()),
+              weekEnd(DateTime.now()),
+            ),
       )
       .fold(0.0, (s, r) => s + r.amount);
 
@@ -121,7 +129,8 @@ class AppStore extends ChangeNotifier {
       ? 0
       : (weekBudgetSpent / settings.weeklyBudget).clamp(0.0, 1.0);
 
-  String get weeklyBudgetHint => budgetHint(weekBudgetSpent, settings.weeklyBudget);
+  String get weeklyBudgetHint =>
+      budgetHint(weekBudgetSpent, settings.weeklyBudget);
 
   int get currentStreak => streakDays(records);
 
@@ -162,7 +171,10 @@ class AppStore extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> addGoal({required String name, required double targetAmount}) async {
+  Future<void> addGoal({
+    required String name,
+    required double targetAmount,
+  }) async {
     final now = DateTime.now();
     final goal = SavingGoal(
       id: '${now.microsecondsSinceEpoch}-${Random().nextInt(9999)}',
@@ -212,7 +224,10 @@ class AppStore extends ChangeNotifier {
     await _records.clear();
     await _goals.clear();
     await _settings.clear();
-    await _settings.put('default', const AppSettings(hasSeenWelcome: true).toMap());
+    await _settings.put(
+      'default',
+      const AppSettings(hasSeenWelcome: true).toMap(),
+    );
     notifyListeners();
   }
 
@@ -221,16 +236,76 @@ class AppStore extends ChangeNotifier {
     if (_records.isNotEmpty || _goals.isNotEmpty) return;
     final now = DateTime.now();
     final seed = [
-      (RecordType.income, 6500.0, '工资', '本月工资', now.subtract(const Duration(days: 9, hours: 2))),
-      (RecordType.income, 1200.0, '奖金', '季度奖金', now.subtract(const Duration(days: 8, hours: 4))),
-      (RecordType.expense, 32.0, '餐饮', '工作午餐', now.subtract(const Duration(hours: 5))),
-      (RecordType.expense, 46.0, '购物', '日用品', now.subtract(const Duration(hours: 7))),
-      (RecordType.expense, 18.0, '交通', '地铁', now.subtract(const Duration(days: 1, hours: 2))),
-      (RecordType.expense, 128.0, '购物', '超市采购', now.subtract(const Duration(days: 2, hours: 3))),
-      (RecordType.expense, 68.0, '娱乐', '电影票', now.subtract(const Duration(days: 3, hours: 4))),
-      (RecordType.expense, 45.0, '通讯', '话费充值', now.subtract(const Duration(days: 4, hours: 5))),
-      (RecordType.expense, 58.0, '餐饮', '朋友聚餐', now.subtract(const Duration(days: 5, hours: 1))),
-      (RecordType.expense, 26.0, '医疗健康', '药店', now.subtract(const Duration(days: 6, hours: 2))),
+      (
+        RecordType.income,
+        6500.0,
+        '工资',
+        '本月工资',
+        now.subtract(const Duration(days: 9, hours: 2)),
+      ),
+      (
+        RecordType.income,
+        1200.0,
+        '奖金',
+        '季度奖金',
+        now.subtract(const Duration(days: 8, hours: 4)),
+      ),
+      (
+        RecordType.expense,
+        32.0,
+        '餐饮',
+        '工作午餐',
+        now.subtract(const Duration(hours: 5)),
+      ),
+      (
+        RecordType.expense,
+        46.0,
+        '购物',
+        '日用品',
+        now.subtract(const Duration(hours: 7)),
+      ),
+      (
+        RecordType.expense,
+        18.0,
+        '交通',
+        '地铁',
+        now.subtract(const Duration(days: 1, hours: 2)),
+      ),
+      (
+        RecordType.expense,
+        128.0,
+        '购物',
+        '超市采购',
+        now.subtract(const Duration(days: 2, hours: 3)),
+      ),
+      (
+        RecordType.expense,
+        68.0,
+        '娱乐',
+        '电影票',
+        now.subtract(const Duration(days: 3, hours: 4)),
+      ),
+      (
+        RecordType.expense,
+        45.0,
+        '通讯',
+        '话费充值',
+        now.subtract(const Duration(days: 4, hours: 5)),
+      ),
+      (
+        RecordType.expense,
+        58.0,
+        '餐饮',
+        '朋友聚餐',
+        now.subtract(const Duration(days: 5, hours: 1)),
+      ),
+      (
+        RecordType.expense,
+        26.0,
+        '医疗健康',
+        '药店',
+        now.subtract(const Duration(days: 6, hours: 2)),
+      ),
     ];
     for (final item in seed) {
       final id = '${item.$5.microsecondsSinceEpoch}-${item.$3.hashCode}';

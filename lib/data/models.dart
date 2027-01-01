@@ -45,8 +45,7 @@ class MoneyRecord {
     category: map['category']?.toString() ?? '其他',
     note: map['note']?.toString() ?? '',
     createdAt:
-        DateTime.tryParse(map['createdAt']?.toString() ?? '') ??
-        DateTime.now(),
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
   );
 }
 
@@ -103,8 +102,7 @@ class SavingGoal {
     targetAmount: (map['targetAmount'] as num?)?.toDouble() ?? 0,
     savedAmount: (map['savedAmount'] as num?)?.toDouble() ?? 0,
     createdAt:
-        DateTime.tryParse(map['createdAt']?.toString() ?? '') ??
-        DateTime.now(),
+        DateTime.tryParse(map['createdAt']?.toString() ?? '') ?? DateTime.now(),
     completedAt: DateTime.tryParse(map['completedAt']?.toString() ?? ''),
   );
 }
@@ -117,6 +115,9 @@ class AppSettings {
     this.largeExpenseThreshold = 200,
     this.hasSeenWelcome = false,
     this.updateUrl = '',
+    this.displayName = '',
+    this.avatarBase64 = '',
+    this.autoCheckUpdate = true,
   });
 
   final double weeklyBudget;
@@ -124,6 +125,9 @@ class AppSettings {
   final double largeExpenseThreshold;
   final bool hasSeenWelcome;
   final String updateUrl;
+  final String displayName;
+  final String avatarBase64;
+  final bool autoCheckUpdate;
 
   AppSettings copyWith({
     double? weeklyBudget,
@@ -131,12 +135,18 @@ class AppSettings {
     double? largeExpenseThreshold,
     bool? hasSeenWelcome,
     String? updateUrl,
+    String? displayName,
+    String? avatarBase64,
+    bool? autoCheckUpdate,
   }) => AppSettings(
     weeklyBudget: weeklyBudget ?? this.weeklyBudget,
     budgetCategory: budgetCategory ?? this.budgetCategory,
     largeExpenseThreshold: largeExpenseThreshold ?? this.largeExpenseThreshold,
     hasSeenWelcome: hasSeenWelcome ?? this.hasSeenWelcome,
     updateUrl: updateUrl ?? this.updateUrl,
+    displayName: displayName ?? this.displayName,
+    avatarBase64: avatarBase64 ?? this.avatarBase64,
+    autoCheckUpdate: autoCheckUpdate ?? this.autoCheckUpdate,
   );
 
   Map<String, dynamic> toMap() => {
@@ -145,13 +155,17 @@ class AppSettings {
     'largeExpenseThreshold': largeExpenseThreshold,
     'hasSeenWelcome': hasSeenWelcome,
     'updateUrl': updateUrl,
+    'displayName': displayName,
+    'avatarBase64': avatarBase64,
+    'autoCheckUpdate': autoCheckUpdate,
   };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
     weeklyBudget: ((map['weeklyBudget'] as num?)?.toDouble() ?? 300)
         .clamp(1, 10000)
         .toDouble(),
-    budgetCategory: (map['budgetCategory'] as String?)?.trim().isNotEmpty == true
+    budgetCategory:
+        (map['budgetCategory'] as String?)?.trim().isNotEmpty == true
         ? (map['budgetCategory'] as String).trim()
         : '餐饮',
     largeExpenseThreshold:
@@ -160,5 +174,8 @@ class AppSettings {
             .toDouble(),
     hasSeenWelcome: map['hasSeenWelcome'] as bool? ?? false,
     updateUrl: (map['updateUrl']?.toString() ?? '').trim(),
+    displayName: (map['displayName']?.toString() ?? '').trim(),
+    avatarBase64: map['avatarBase64']?.toString() ?? '',
+    autoCheckUpdate: map['autoCheckUpdate'] as bool? ?? true,
   );
 }

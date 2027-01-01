@@ -21,7 +21,8 @@ class StatsPage extends StatelessWidget {
     final balance = monthIncome - monthExpense;
     final rate = store.monthSavingsRate;
     final byCategory = store.monthExpenseByCategory;
-    final sorted = byCategory.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    final sorted = byCategory.entries.toList()
+      ..sort((a, b) => b.value.compareTo(a.value));
     final slices = <SpendingSlice>[
       for (var i = 0; i < sorted.length; i++)
         SpendingSlice(
@@ -38,10 +39,7 @@ class StatsPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            PageHeader(
-              title: '统计',
-              subtitle: monthLabel(now),
-            ),
+            PageHeader(title: '统计', subtitle: monthLabel(now)),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: SoftCard(
@@ -52,17 +50,31 @@ class StatsPage extends StatelessWidget {
                     Row(
                       children: [
                         const Expanded(
-                          child: Text('本月收支',
-                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                          child: Text(
+                            '本月收支',
+                            style: TextStyle(
+                              fontSize: 14.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppColors.ink,
+                            ),
+                          ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: AppColors.surfaceAlt,
                             borderRadius: BorderRadius.circular(99),
                           ),
-                          child: Text(monthLabel(now),
-                              style: const TextStyle(fontSize: 11.5, color: AppColors.inkSoft)),
+                          child: Text(
+                            monthLabel(now),
+                            style: const TextStyle(
+                              fontSize: 11.5,
+                              color: AppColors.inkSoft,
+                            ),
+                          ),
                         ),
                       ],
                     ),
@@ -94,23 +106,37 @@ class StatsPage extends StatelessWidget {
                     const SizedBox(height: 12),
                     Row(
                       children: [
-                        const Icon(Icons.savings_outlined, size: 18, color: AppColors.primary),
+                        const Icon(
+                          Icons.savings_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
                         const SizedBox(width: 7),
-                        const Text('这个月结余',
-                            style: TextStyle(fontSize: 13.5, color: AppColors.inkSoft)),
+                        const Text(
+                          '这个月结余',
+                          style: TextStyle(
+                            fontSize: 13.5,
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
                         const Spacer(),
-                        Text(yuan(balance),
-                            style: TextStyle(
-                              fontSize: 16,
-                              fontWeight: FontWeight.w700,
-                              color: balance < 0 ? AppColors.red : AppColors.ink,
-                            )),
+                        Text(
+                          yuan(balance),
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w700,
+                            color: balance < 0 ? AppColors.red : AppColors.ink,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 5),
                     Text(
                       '存钱率 ${percent(rate.clamp(0.0, 1.0))}，存下来的每一块都算数。',
-                      style: const TextStyle(fontSize: 12, color: AppColors.hint),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppColors.hint,
+                      ),
                     ),
                   ],
                 ),
@@ -139,8 +165,12 @@ class StatsPage extends StatelessWidget {
                               child: _LegendRow(
                                 category: entry.key,
                                 amount: entry.value,
-                                percentValue: monthExpense <= 0 ? 0 : entry.value / monthExpense,
-                                color: chartPalette[sorted.indexOf(entry) % chartPalette.length],
+                                percentValue: monthExpense <= 0
+                                    ? 0
+                                    : entry.value / monthExpense,
+                                color:
+                                    chartPalette[sorted.indexOf(entry) %
+                                        chartPalette.length],
                               ),
                             ),
                         ],
@@ -176,15 +206,24 @@ class _MoneyColumn extends StatelessWidget {
           children: [
             Icon(icon, size: 15, color: color),
             const SizedBox(width: 5),
-            Text(label, style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+            ),
           ],
         ),
         const SizedBox(height: 5),
         FittedBox(
           fit: BoxFit.scaleDown,
           alignment: Alignment.centerLeft,
-          child: Text(value,
-              style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: AppColors.ink)),
+          child: Text(
+            value,
+            style: const TextStyle(
+              fontSize: 22,
+              fontWeight: FontWeight.w700,
+              color: AppColors.ink,
+            ),
+          ),
         ),
       ],
     );
@@ -212,23 +251,37 @@ class _LegendRow extends StatelessWidget {
         CategoryAvatar(category: info, size: 34),
         const SizedBox(width: 10),
         Expanded(
-          child: Text(category,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(fontSize: 13.5, color: AppColors.ink, fontWeight: FontWeight.w500)),
+          child: Text(
+            category,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 13.5,
+              color: AppColors.ink,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
         ),
         SizedBox(
           width: 42,
-          child: Text(percent(percentValue),
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontSize: 12, color: AppColors.hint)),
+          child: Text(
+            percent(percentValue),
+            textAlign: TextAlign.right,
+            style: const TextStyle(fontSize: 12, color: AppColors.hint),
+          ),
         ),
         const SizedBox(width: 12),
         SizedBox(
           width: 76,
-          child: Text(yuan(amount),
-              textAlign: TextAlign.right,
-              style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.ink)),
+          child: Text(
+            yuan(amount),
+            textAlign: TextAlign.right,
+            style: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink,
+            ),
+          ),
         ),
       ],
     );

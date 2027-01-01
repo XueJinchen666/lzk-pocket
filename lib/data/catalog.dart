@@ -15,23 +15,93 @@ class SpendCategory {
 
 const List<SpendCategory> incomeCategories = [
   SpendCategory('工资', Icons.work_rounded, AppColors.green, AppColors.greenSoft),
-  SpendCategory('奖金', Icons.emoji_events_rounded, AppColors.amber, AppColors.amberSoft),
-  SpendCategory('兼职', Icons.access_time_rounded, AppColors.blue, AppColors.blueSoft),
-  SpendCategory('红包礼金', Icons.card_giftcard_rounded, AppColors.red, AppColors.redSoft),
-  SpendCategory('其他', Icons.more_horiz_rounded, AppColors.grey, AppColors.greySoft),
+  SpendCategory(
+    '奖金',
+    Icons.emoji_events_rounded,
+    AppColors.amber,
+    AppColors.amberSoft,
+  ),
+  SpendCategory(
+    '兼职',
+    Icons.access_time_rounded,
+    AppColors.blue,
+    AppColors.blueSoft,
+  ),
+  SpendCategory(
+    '红包礼金',
+    Icons.card_giftcard_rounded,
+    AppColors.red,
+    AppColors.redSoft,
+  ),
+  SpendCategory(
+    '其他',
+    Icons.more_horiz_rounded,
+    AppColors.grey,
+    AppColors.greySoft,
+  ),
 ];
 
 const List<SpendCategory> expenseCategories = [
-  SpendCategory('餐饮', Icons.restaurant_rounded, AppColors.orange, AppColors.orangeSoft),
-  SpendCategory('交通', Icons.directions_bus_rounded, AppColors.teal, AppColors.tealSoft),
-  SpendCategory('购物', Icons.shopping_bag_rounded, AppColors.pink, AppColors.pinkSoft),
-  SpendCategory('居住', Icons.home_rounded, AppColors.indigo, AppColors.indigoSoft),
-  SpendCategory('通讯', Icons.smartphone_rounded, AppColors.blue, AppColors.blueSoft),
-  SpendCategory('娱乐', Icons.movie_rounded, AppColors.purple, AppColors.purpleSoft),
-  SpendCategory('医疗健康', Icons.local_hospital_rounded, AppColors.red, AppColors.redSoft),
-  SpendCategory('学习', Icons.menu_book_rounded, AppColors.amber, AppColors.amberSoft),
-  SpendCategory('人情往来', Icons.redeem_rounded, AppColors.green, AppColors.greenSoft),
-  SpendCategory('其他', Icons.more_horiz_rounded, AppColors.grey, AppColors.greySoft),
+  SpendCategory(
+    '餐饮',
+    Icons.restaurant_rounded,
+    AppColors.orange,
+    AppColors.orangeSoft,
+  ),
+  SpendCategory(
+    '交通',
+    Icons.directions_bus_rounded,
+    AppColors.teal,
+    AppColors.tealSoft,
+  ),
+  SpendCategory(
+    '购物',
+    Icons.shopping_bag_rounded,
+    AppColors.pink,
+    AppColors.pinkSoft,
+  ),
+  SpendCategory(
+    '居住',
+    Icons.home_rounded,
+    AppColors.indigo,
+    AppColors.indigoSoft,
+  ),
+  SpendCategory(
+    '通讯',
+    Icons.smartphone_rounded,
+    AppColors.blue,
+    AppColors.blueSoft,
+  ),
+  SpendCategory(
+    '娱乐',
+    Icons.movie_rounded,
+    AppColors.purple,
+    AppColors.purpleSoft,
+  ),
+  SpendCategory(
+    '医疗健康',
+    Icons.local_hospital_rounded,
+    AppColors.red,
+    AppColors.redSoft,
+  ),
+  SpendCategory(
+    '学习',
+    Icons.menu_book_rounded,
+    AppColors.amber,
+    AppColors.amberSoft,
+  ),
+  SpendCategory(
+    '人情往来',
+    Icons.redeem_rounded,
+    AppColors.green,
+    AppColors.greenSoft,
+  ),
+  SpendCategory(
+    '其他',
+    Icons.more_horiz_rounded,
+    AppColors.grey,
+    AppColors.greySoft,
+  ),
 ];
 
 List<SpendCategory> categoriesFor(RecordType type) =>

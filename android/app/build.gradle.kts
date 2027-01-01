@@ -26,6 +26,7 @@ android {
     }
 
     defaultConfig {
+        // 沿用旧版的 applicationId，保证已安装用户可以直接覆盖升级。
         applicationId = "com.lizhengkun.pocket"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion

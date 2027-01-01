@@ -128,44 +128,83 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text('记一笔',
-                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      const Text(
+                        '记一笔',
+                        style: TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
                       const SizedBox(height: 3),
-                      Text('记下来，才知道钱去了哪里',
-                          style: TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+                      Text(
+                        '记下来，才知道钱去了哪里',
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => Navigator.of(context).pop(false),
-                  icon: const Icon(Icons.close_rounded, color: AppColors.inkSoft),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
             const SizedBox(height: 14),
             _TypeToggle(value: _type, onChanged: _switchType),
             const SizedBox(height: 22),
-            const Text('金额',
-                style: TextStyle(fontSize: 13, color: AppColors.inkSoft, fontWeight: FontWeight.w500)),
+            const Text(
+              '金额',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             const SizedBox(height: 6),
             TextField(
               controller: _amountController,
               autofocus: false,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
               inputFormatters: [_MoneyInputFormatter()],
-              style: const TextStyle(fontSize: 30, fontWeight: FontWeight.w600, color: AppColors.ink),
+              style: const TextStyle(
+                fontSize: 30,
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+              ),
               decoration: InputDecoration(
                 prefixText: '¥ ',
-                prefixStyle: const TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: AppColors.ink),
+                prefixStyle: const TextStyle(
+                  fontSize: 26,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
                 hintText: '0.00',
                 errorText: _error,
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
               ),
             ),
             const SizedBox(height: 22),
-            Text(_type == RecordType.expense ? '花在哪里' : '收入来源',
-                style: const TextStyle(fontSize: 13, color: AppColors.inkSoft, fontWeight: FontWeight.w500)),
+            Text(
+              _type == RecordType.expense ? '花在哪里' : '收入来源',
+              style: const TextStyle(
+                fontSize: 13,
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             const SizedBox(height: 10),
             Wrap(
               spacing: 8,
@@ -193,10 +232,16 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
             const SizedBox(height: 10),
             Row(
               children: [
-                const Icon(Icons.schedule_rounded, size: 16, color: AppColors.hint),
+                const Icon(
+                  Icons.schedule_rounded,
+                  size: 16,
+                  color: AppColors.hint,
+                ),
                 const SizedBox(width: 6),
-                Text('时间会自动记为现在 · ${dateTimeLabel(DateTime.now())}',
-                    style: const TextStyle(fontSize: 12, color: AppColors.hint)),
+                Text(
+                  '时间会自动记为现在 · ${dateTimeLabel(DateTime.now())}',
+                  style: const TextStyle(fontSize: 12, color: AppColors.hint),
+                ),
               ],
             ),
             const SizedBox(height: 20),
@@ -252,14 +297,24 @@ class _TypeToggle extends StatelessWidget {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 16, color: selected ? (type == RecordType.expense ? AppColors.red : AppColors.primary) : AppColors.hint),
+              Icon(
+                icon,
+                size: 16,
+                color: selected
+                    ? (type == RecordType.expense
+                          ? AppColors.red
+                          : AppColors.primary)
+                    : AppColors.hint,
+              ),
               const SizedBox(width: 5),
-              Text(label,
-                  style: TextStyle(
-                    fontSize: 14,
-                    fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                    color: selected ? AppColors.ink : AppColors.inkSoft,
-                  )),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                  color: selected ? AppColors.ink : AppColors.inkSoft,
+                ),
+              ),
             ],
           ),
         ),
@@ -269,7 +324,11 @@ class _TypeToggle extends StatelessWidget {
 }
 
 class _CategoryChip extends StatelessWidget {
-  const _CategoryChip({required this.category, required this.selected, required this.onTap});
+  const _CategoryChip({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
 
   final SpendCategory category;
   final bool selected;
@@ -286,21 +345,29 @@ class _CategoryChip extends StatelessWidget {
           color: selected ? category.soft : AppColors.surface,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: selected ? category.color.withValues(alpha: 0.7) : AppColors.line,
+            color: selected
+                ? category.color.withValues(alpha: 0.7)
+                : AppColors.line,
             width: selected ? 1.2 : 1,
           ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(category.icon, size: 17, color: selected ? category.color : AppColors.inkSoft),
+            Icon(
+              category.icon,
+              size: 17,
+              color: selected ? category.color : AppColors.inkSoft,
+            ),
             const SizedBox(width: 6),
-            Text(category.label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
-                  color: selected ? AppColors.ink : AppColors.inkSoft,
-                )),
+            Text(
+              category.label,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: selected ? FontWeight.w600 : FontWeight.w400,
+                color: selected ? AppColors.ink : AppColors.inkSoft,
+              ),
+            ),
           ],
         ),
       ),

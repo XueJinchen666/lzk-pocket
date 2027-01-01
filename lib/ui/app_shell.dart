@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 
+import '../app_info.dart';
 import '../app_scope.dart';
 import '../core/theme.dart';
+import '../services/update_service.dart';
 import 'goals_page.dart';
 import 'home_page.dart';
+import 'me_page.dart';
 import 'records_page.dart';
 import 'settings_page.dart';
 import 'stats_page.dart';
@@ -12,7 +16,7 @@ import 'widgets/add_record_sheet.dart';
 import 'widgets/welcome_sheet.dart';
 import 'nav/dock_core.dart';
 
-/// App 骨架：四个标签 + 右下角“记一笔”。
+/// App 骨架：五个标签 + 右下角“记一笔”，右上角固定设置按钮。
 class AppShell extends StatefulWidget {
   const AppShell({super.key});
 
@@ -42,6 +46,41 @@ class _AppShellState extends State<AppShell> {
       if (!mounted) return;
       await store.markWelcomeSeen();
     }
+    // 每次打开 App 在后台安静地查一次更新，不阻塞任何操作。
+    if (!kIsWeb) {
+      Future<void>.delayed(const Duration(seconds: 2), _autoCheckUpdate);
+    }
+  }
+
+  Future<void> _autoCheckUpdate() async {
+    if (!mounted) return;
+    final store = AppScope.of(context);
+    if (!store.settings.autoCheckUpdate) return;
+    try {
+      final custom = store.settings.updateUrl.trim();
+      final repo = custom.isEmpty ? AppInfo.defaultUpdateUrl : custom;
+      final info = await UpdateService.check(repo);
+      if (!mounted || info == null || !info.isNewerThanCurrent) return;
+      // 检查期间用户可能刚把开关关掉。
+      if (!AppScope.of(context).settings.autoCheckUpdate) return;
+      final messenger = ScaffoldMessenger.of(context);
+      messenger.hideCurrentSnackBar();
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text('发现新版本 ${info.version}'),
+          duration: const Duration(seconds: 8),
+          action: SnackBarAction(
+            label: '查看',
+            textColor: Colors.white,
+            onPressed: () {
+              if (mounted) showUpdateDialog(context);
+            },
+          ),
+        ),
+      );
+    } catch (_) {
+      // 后台检查失败不打扰用户，设置页里仍然可以手动检查。
+    }
   }
 
   Future<void> _addRecord() async {
@@ -49,9 +88,8 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _openSettings() async {
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(builder: (_) => const SettingsPage()),
-    );
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => const SettingsPage()));
   }
 
   void _goTab(int index) {
@@ -77,6 +115,7 @@ class _AppShellState extends State<AppShell> {
                   const RecordsPage(),
                   const GoalsPage(),
                   const StatsPage(),
+                  const MePage(),
                 ],
               ),
             ),
@@ -84,15 +123,25 @@ class _AppShellState extends State<AppShell> {
             Positioned(
               top: 8,
               right: 16,
-              child: IconButton(
-                tooltip: '设置',
-                onPressed: _openSettings,
-                style: IconButton.styleFrom(
-                  backgroundColor: AppColors.surface,
-                  side: const BorderSide(color: AppColors.line),
-                  minimumSize: const Size(42, 42),
+              child: Semantics(
+                button: true,
+                label: '设置',
+                child: GlassButton.custom(
+                  onTap: _openSettings,
+                  width: 44,
+                  height: 44,
+                  excludeFromSemantics: true,
+                  shape: const LiquidRoundedSuperellipse(borderRadius: 22),
+                  style: GlassButtonStyle.filled,
+                  surfaceStyle: GlassSurfaceStyle.glass,
+                  interactionScale: 0.94,
+                  stretch: 0.45,
+                  child: const Icon(
+                    Icons.settings_outlined,
+                    size: 21,
+                    color: AppColors.ink,
+                  ),
                 ),
-                icon: const Icon(Icons.settings_outlined, size: 21),
               ),
             ),
           ],
@@ -126,13 +175,18 @@ class _AppShellState extends State<AppShell> {
               activeIcon: Icon(Icons.pie_chart_rounded),
               label: '统计',
             ),
+            GlassTab(
+              icon: Icon(Icons.person_outline_rounded),
+              activeIcon: Icon(Icons.person_rounded),
+              label: '我的',
+            ),
           ],
           barHeight: 62,
-          horizontalPadding: 8,
+          horizontalPadding: 6,
           verticalPadding: 6,
-          labelFontSize: 11,
-          iconSize: 23,
-          spacing: 8,
+          labelFontSize: 10.5,
+          iconSize: 22,
+          spacing: 4,
           brightnessOverride: _light,
           selectedIconColor: AppColors.ink,
           unselectedIconColor: AppColors.inkSoft,

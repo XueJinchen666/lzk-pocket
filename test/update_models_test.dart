@@ -50,6 +50,28 @@ void main() {
       );
       expect(newer.isNewerThanCurrent, isTrue);
       expect(same.isNewerThanCurrent, isFalse);
+
+      // 已经是最新版本时不能再提示更新（包括 release 正文没有构建号标记的情况）。
+      final current = UpdateInfo(
+        version: AppInfo.version,
+        tag: 'v${AppInfo.version}',
+        notes: '修复已知问题',
+        apkUrl: 'https://example.com/app.apk',
+        apkSize: 1024 * 1024,
+        htmlUrl: 'https://example.com',
+        buildNumber: 0,
+      );
+      final sameBuild = UpdateInfo(
+        version: AppInfo.version,
+        tag: 'v${AppInfo.version}',
+        notes: '修复已知问题',
+        apkUrl: 'https://example.com/app.apk',
+        apkSize: 1024 * 1024,
+        htmlUrl: 'https://example.com',
+        buildNumber: int.parse(AppInfo.buildNumber),
+      );
+      expect(current.isNewerThanCurrent, isFalse);
+      expect(sameBuild.isNewerThanCurrent, isFalse);
     });
   });
 

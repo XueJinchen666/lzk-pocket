@@ -116,8 +116,9 @@ Future<({String category, double amount})?> showBudgetEditor(
                     item,
                     style: TextStyle(
                       fontSize: 15,
-                      fontWeight:
-                          item == selected ? FontWeight.w600 : FontWeight.w400,
+                      fontWeight: item == selected
+                          ? FontWeight.w600
+                          : FontWeight.w400,
                       color: AppColors.ink,
                     ),
                   ),

@@ -11,7 +11,10 @@ import '../../data/store.dart';
 import 'common.dart';
 
 /// 往存钱目标里存钱。返回存入结果，由页面决定是否弹完成提示。
-Future<GoalDepositOutcome?> showDepositSheet(BuildContext context, SavingGoal goal) {
+Future<GoalDepositOutcome?> showDepositSheet(
+  BuildContext context,
+  SavingGoal goal,
+) {
   return showModalBottomSheet<GoalDepositOutcome>(
     context: context,
     isScrollControlled: true,
@@ -41,7 +44,9 @@ class _DepositSheetState extends State<_DepositSheet> {
 
   void _setAmount(double value) {
     _controller.text = amount(value);
-    _controller.selection = TextSelection.collapsed(offset: _controller.text.length);
+    _controller.selection = TextSelection.collapsed(
+      offset: _controller.text.length,
+    );
     setState(() => _error = null);
   }
 
@@ -92,7 +97,10 @@ class _DepositSheetState extends State<_DepositSheet> {
           style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(42),
             padding: const EdgeInsets.symmetric(horizontal: 4),
-            textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+            textStyle: const TextStyle(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w500,
+            ),
           ),
           child: Text('¥${amount(value).replaceAll('.00', '')}'),
         ),
@@ -111,15 +119,24 @@ class _DepositSheetState extends State<_DepositSheet> {
             Row(
               children: [
                 Expanded(
-                  child: Text('存进「${widget.goal.name}」',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                  child: Text(
+                    '存进「${widget.goal.name}」',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
+                  ),
                 ),
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: AppColors.inkSoft),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
@@ -135,11 +152,22 @@ class _DepositSheetState extends State<_DepositSheet> {
                   Row(
                     children: [
                       Expanded(
-                        child: Text('已存 ${yuan(widget.goal.savedAmount)} / ${yuan(widget.goal.targetAmount)}',
-                            style: const TextStyle(fontSize: 13.5, color: AppColors.inkSoft)),
+                        child: Text(
+                          '已存 ${yuan(widget.goal.savedAmount)} / ${yuan(widget.goal.targetAmount)}',
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            color: AppColors.inkSoft,
+                          ),
+                        ),
                       ),
-                      Text(percent(widget.goal.progress),
-                          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.primary)),
+                      Text(
+                        percent(widget.goal.progress),
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w600,
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                   const SizedBox(height: 9),
@@ -155,28 +183,56 @@ class _DepositSheetState extends State<_DepositSheet> {
                   const SizedBox(height: 9),
                   Row(
                     children: [
-                      Text('还差 ${yuan(widget.goal.remaining)}',
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+                      Text(
+                        '还差 ${yuan(widget.goal.remaining)}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                       const Spacer(),
-                      Text('可自由支配 ${yuan(available)}',
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+                      Text(
+                        '可自由支配 ${yuan(available)}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                     ],
                   ),
                 ],
               ),
             ),
             const SizedBox(height: 20),
-            const Text('这次存多少',
-                style: TextStyle(fontSize: 13, color: AppColors.inkSoft, fontWeight: FontWeight.w500)),
+            const Text(
+              '这次存多少',
+              style: TextStyle(
+                fontSize: 13,
+                color: AppColors.inkSoft,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
             const SizedBox(height: 6),
             TextField(
               controller: _controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
-              style: const TextStyle(fontSize: 28, fontWeight: FontWeight.w600, color: AppColors.ink),
+              keyboardType: const TextInputType.numberWithOptions(
+                decimal: true,
+              ),
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+              ],
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
+                color: AppColors.ink,
+              ),
               decoration: InputDecoration(
                 prefixText: '¥ ',
-                prefixStyle: const TextStyle(fontSize: 24, fontWeight: FontWeight.w600, color: AppColors.ink),
+                prefixStyle: const TextStyle(
+                  fontSize: 24,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.ink,
+                ),
                 hintText: '0.00',
                 errorText: _error,
               ),
@@ -192,11 +248,16 @@ class _DepositSheetState extends State<_DepositSheet> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: OutlinedButton(
-                    onPressed: maxDeposit > 0 ? () => _setAmount(maxDeposit) : null,
+                    onPressed: maxDeposit > 0
+                        ? () => _setAmount(maxDeposit)
+                        : null,
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(42),
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      textStyle: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w500),
+                      textStyle: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
                     child: const Text('全部'),
                   ),
@@ -206,7 +267,11 @@ class _DepositSheetState extends State<_DepositSheet> {
             const SizedBox(height: 12),
             Text(
               '存入目标后，这笔钱会先预留出来，不再计入可自由支配的余额。',
-              style: const TextStyle(fontSize: 12, color: AppColors.hint, height: 1.5),
+              style: const TextStyle(
+                fontSize: 12,
+                color: AppColors.hint,
+                height: 1.5,
+              ),
             ),
             const SizedBox(height: 18),
             FilledButton(

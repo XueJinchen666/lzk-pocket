@@ -38,32 +38,86 @@ abstract final class AppColors {
 }
 
 ThemeData buildAppTheme() {
-  final scheme = ColorScheme.fromSeed(
-    seedColor: AppColors.primary,
-    brightness: Brightness.light,
-  ).copyWith(
-    primary: AppColors.primary,
-    onPrimary: Colors.white,
-    secondary: AppColors.primary,
-    surface: AppColors.surface,
-    onSurface: AppColors.ink,
-    error: AppColors.red,
-    outline: AppColors.line,
-    outlineVariant: AppColors.line,
-  );
+  final scheme =
+      ColorScheme.fromSeed(
+        seedColor: AppColors.primary,
+        brightness: Brightness.light,
+      ).copyWith(
+        primary: AppColors.primary,
+        onPrimary: Colors.white,
+        secondary: AppColors.primary,
+        surface: AppColors.surface,
+        onSurface: AppColors.ink,
+        error: AppColors.red,
+        outline: AppColors.line,
+        outlineVariant: AppColors.line,
+      );
 
   const textTheme = TextTheme(
-    displaySmall: TextStyle(fontSize: 32, fontWeight: FontWeight.w700, color: AppColors.ink, height: 1.15),
-    headlineMedium: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: AppColors.ink, height: 1.25),
-    headlineSmall: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: AppColors.ink, height: 1.3),
-    titleLarge: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, color: AppColors.ink, height: 1.3),
-    titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.35),
-    titleSmall: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: AppColors.ink, height: 1.35),
-    bodyLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w400, color: AppColors.ink, height: 1.55),
-    bodyMedium: TextStyle(fontSize: 14, fontWeight: FontWeight.w400, color: AppColors.inkSoft, height: 1.5),
-    bodySmall: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w400, color: AppColors.inkSoft, height: 1.45),
-    labelLarge: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink),
-    labelMedium: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w500, color: AppColors.inkSoft),
+    displaySmall: TextStyle(
+      fontSize: 32,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.15,
+    ),
+    headlineMedium: TextStyle(
+      fontSize: 24,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.25,
+    ),
+    headlineSmall: TextStyle(
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.3,
+    ),
+    titleLarge: TextStyle(
+      fontSize: 18,
+      fontWeight: FontWeight.w700,
+      color: AppColors.ink,
+      height: 1.3,
+    ),
+    titleMedium: TextStyle(
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: AppColors.ink,
+      height: 1.35,
+    ),
+    titleSmall: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w600,
+      color: AppColors.ink,
+      height: 1.35,
+    ),
+    bodyLarge: TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w400,
+      color: AppColors.ink,
+      height: 1.55,
+    ),
+    bodyMedium: TextStyle(
+      fontSize: 14,
+      fontWeight: FontWeight.w400,
+      color: AppColors.inkSoft,
+      height: 1.5,
+    ),
+    bodySmall: TextStyle(
+      fontSize: 12.5,
+      fontWeight: FontWeight.w400,
+      color: AppColors.inkSoft,
+      height: 1.45,
+    ),
+    labelLarge: TextStyle(
+      fontSize: 15,
+      fontWeight: FontWeight.w600,
+      color: AppColors.ink,
+    ),
+    labelMedium: TextStyle(
+      fontSize: 12.5,
+      fontWeight: FontWeight.w500,
+      color: AppColors.inkSoft,
+    ),
   );
 
   return ThemeData(
@@ -79,7 +133,11 @@ ThemeData buildAppTheme() {
       scrolledUnderElevation: 0,
       centerTitle: true,
       iconTheme: IconThemeData(color: AppColors.ink, size: 24),
-      titleTextStyle: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.ink),
+      titleTextStyle: TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppColors.ink,
+      ),
     ),
     cardTheme: CardThemeData(
       color: AppColors.surface,
@@ -146,8 +204,16 @@ ThemeData buildAppTheme() {
       surfaceTintColor: Colors.transparent,
       elevation: 4,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      titleTextStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: AppColors.ink),
-      contentTextStyle: const TextStyle(fontSize: 14.5, color: AppColors.inkSoft, height: 1.6),
+      titleTextStyle: const TextStyle(
+        fontSize: 18,
+        fontWeight: FontWeight.w600,
+        color: AppColors.ink,
+      ),
+      contentTextStyle: const TextStyle(
+        fontSize: 14.5,
+        color: AppColors.inkSoft,
+        height: 1.6,
+      ),
     ),
     bottomSheetTheme: const BottomSheetThemeData(
       backgroundColor: AppColors.surface,
@@ -156,23 +222,46 @@ ThemeData buildAppTheme() {
       elevation: 0,
       modalElevation: 0,
       showDragHandle: false,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
     ),
     snackBarTheme: SnackBarThemeData(
       backgroundColor: AppColors.ink,
-      contentTextStyle: const TextStyle(color: Colors.white, fontSize: 13.5, height: 1.4),
+      contentTextStyle: const TextStyle(
+        color: Colors.white,
+        fontSize: 13.5,
+        height: 1.4,
+      ),
       behavior: SnackBarBehavior.floating,
       insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
       elevation: 0,
     ),
-    dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1, space: 1),
+    dividerTheme: const DividerThemeData(
+      color: AppColors.line,
+      thickness: 1,
+      space: 1,
+    ),
     iconTheme: const IconThemeData(color: AppColors.ink),
-    listTileTheme: const ListTileThemeData(iconColor: AppColors.inkSoft, textColor: AppColors.ink, contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2)),
-    progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
+    listTileTheme: const ListTileThemeData(
+      iconColor: AppColors.inkSoft,
+      textColor: AppColors.ink,
+      contentPadding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+    ),
+    progressIndicatorTheme: const ProgressIndicatorThemeData(
+      color: AppColors.primary,
+    ),
     switchTheme: SwitchThemeData(
-      thumbColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? Colors.white : Colors.white),
-      trackColor: WidgetStateProperty.resolveWith((states) => states.contains(WidgetState.selected) ? AppColors.primary : const Color(0xFFD9DED8)),
+      thumbColor: WidgetStateProperty.resolveWith(
+        (states) =>
+            states.contains(WidgetState.selected) ? Colors.white : Colors.white,
+      ),
+      trackColor: WidgetStateProperty.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? AppColors.primary
+            : const Color(0xFFD9DED8),
+      ),
       trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
     ),
   );

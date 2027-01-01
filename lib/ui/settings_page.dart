@@ -11,6 +11,15 @@ import '../services/update_service.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
 
+/// 手动/自动检查更新共用的弹窗入口。
+Future<void> showUpdateDialog(BuildContext context) {
+  return showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (_) => const _UpdateDialog(),
+  );
+}
+
 /// 设置：预算、提醒、更新和数据管理。
 class SettingsPage extends StatelessWidget {
   const SettingsPage({super.key});
@@ -43,7 +52,9 @@ class SettingsPage extends StatelessWidget {
       max: 100000,
     );
     if (value == null || !context.mounted) return;
-    await store.updateSettings(store.settings.copyWith(largeExpenseThreshold: value));
+    await store.updateSettings(
+      store.settings.copyWith(largeExpenseThreshold: value),
+    );
   }
 
   Future<void> _editRepository(BuildContext context) async {
@@ -65,11 +76,7 @@ class SettingsPage extends StatelessWidget {
   }
 
   Future<void> _checkUpdate(BuildContext context) async {
-    await showDialog<void>(
-      context: context,
-      barrierDismissible: false,
-      builder: (_) => const _UpdateDialog(),
-    );
+    await showUpdateDialog(context);
   }
 
   Future<void> _clearAll(BuildContext context) async {
@@ -85,9 +92,8 @@ class SettingsPage extends StatelessWidget {
     if (!ok || !context.mounted) return;
     await store.clearAllData();
     if (!context.mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('数据已清空')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('数据已清空')));
   }
 
   void _showDataInfo(BuildContext context) {
@@ -117,7 +123,12 @@ class SettingsPage extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(title: const Text('设置')),
       body: ListView(
-        padding: EdgeInsets.fromLTRB(20, 8, 20, 28 + MediaQuery.paddingOf(context).bottom),
+        padding: EdgeInsets.fromLTRB(
+          20,
+          8,
+          20,
+          28 + MediaQuery.paddingOf(context).bottom,
+        ),
         children: [
           const _GroupTitle('预算与提醒'),
           SoftCard(
@@ -155,6 +166,17 @@ class SettingsPage extends StatelessWidget {
                   title: '检查更新',
                   subtitle: '查找并安装新版 APK',
                   onTap: () => _checkUpdate(context),
+                ),
+                const Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.sync_rounded,
+                  iconColor: AppColors.primary,
+                  title: '自动检查更新',
+                  subtitle: '每次打开时在后台检查，可随时关闭',
+                  value: settings.autoCheckUpdate,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(autoCheckUpdate: on),
+                  ),
                 ),
                 const Divider(height: 1, indent: 46),
                 _SettingRow(
@@ -207,44 +229,74 @@ class SettingsPage extends StatelessWidget {
                         color: AppColors.primarySoft,
                         borderRadius: BorderRadius.circular(13),
                       ),
-                      child: const Icon(Icons.savings_outlined, color: AppColors.primary),
+                      child: const Icon(
+                        Icons.savings_outlined,
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(width: 12),
                     const Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('小金库',
-                              style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                          Text(
+                            '小金库',
+                            style: TextStyle(
+                              fontSize: 17,
+                              fontWeight: FontWeight.w700,
+                              color: AppColors.ink,
+                            ),
+                          ),
                           SizedBox(height: 2),
-                          Text('简单、安静的本地记账本',
-                              style: TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+                          Text(
+                            '简单、安静的本地记账本',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: AppColors.inkSoft,
+                            ),
+                          ),
                         ],
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 9,
+                        vertical: 5,
+                      ),
                       decoration: BoxDecoration(
                         color: AppColors.surfaceAlt,
                         borderRadius: BorderRadius.circular(99),
                       ),
-                      child: const Text('本地优先',
-                          style: TextStyle(fontSize: 11.5, color: AppColors.inkSoft)),
+                      child: const Text(
+                        '本地优先',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                _InfoLine(icon: Icons.info_outline_rounded, text: '版本 ${AppInfo.versionLabel}'),
+                _InfoLine(
+                  icon: Icons.info_outline_rounded,
+                  text: '版本 ${AppInfo.versionLabel}',
+                ),
                 const SizedBox(height: 6),
                 _InfoLine(icon: Icons.layers_outlined, text: AppInfo.techStack),
                 const SizedBox(height: 6),
-                _InfoLine(icon: Icons.description_outlined, text: '${AppInfo.license} License'),
+                _InfoLine(
+                  icon: Icons.description_outlined,
+                  text: '${AppInfo.license} License',
+                ),
                 const SizedBox(height: 4),
                 Align(
                   alignment: Alignment.centerLeft,
                   child: TextButton(
                     onPressed: () => _showDataInfo(context),
-                    style: TextButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 0)),
+                    style: TextButton.styleFrom(
+                      padding: const EdgeInsets.symmetric(horizontal: 0),
+                    ),
                     child: const Text('了解数据说明'),
                   ),
                 ),
@@ -266,8 +318,14 @@ class _GroupTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 18, 4, 8),
-      child: Text(title,
-          style: const TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: AppColors.inkSoft)),
+      child: Text(
+        title,
+        style: const TextStyle(
+          fontSize: 13.5,
+          fontWeight: FontWeight.w600,
+          color: AppColors.inkSoft,
+        ),
+      ),
     );
   }
 }
@@ -313,23 +371,109 @@ class _SettingRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(title,
-                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: titleColor ?? AppColors.ink)),
+                  Text(
+                    title,
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w500,
+                      color: titleColor ?? AppColors.ink,
+                    ),
+                  ),
                   const SizedBox(height: 2),
-                  Text(subtitle, style: const TextStyle(fontSize: 11.5, color: AppColors.hint)),
+                  Text(
+                    subtitle,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppColors.hint,
+                    ),
+                  ),
                 ],
               ),
             ),
             if (value != null) ...[
               const SizedBox(width: 8),
-              Text(value!, style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+              Text(
+                value!,
+                style: const TextStyle(
+                  fontSize: 12.5,
+                  color: AppColors.inkSoft,
+                ),
+              ),
             ],
             if (onTap != null) ...[
               const SizedBox(width: 2),
-              const Icon(Icons.chevron_right_rounded, size: 20, color: AppColors.hint),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 20,
+                color: AppColors.hint,
+              ),
             ],
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _SwitchSettingRow extends StatelessWidget {
+  const _SwitchSettingRow({
+    required this.icon,
+    required this.iconColor,
+    required this.title,
+    required this.subtitle,
+    required this.value,
+    required this.onChanged,
+  });
+
+  final IconData icon;
+  final Color iconColor;
+  final String title;
+  final String subtitle;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Row(
+        children: [
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: iconColor.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 19, color: iconColor),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.w500,
+                    color: AppColors.ink,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  subtitle,
+                  style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
+                ),
+              ],
+            ),
+          ),
+          Switch.adaptive(
+            value: value,
+            onChanged: onChanged,
+            activeTrackColor: AppColors.primary,
+          ),
+        ],
       ),
     );
   }
@@ -347,7 +491,10 @@ class _InfoLine extends StatelessWidget {
       children: [
         Icon(icon, size: 15, color: AppColors.hint),
         const SizedBox(width: 7),
-        Text(text, style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+        Text(
+          text,
+          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft),
+        ),
       ],
     );
   }
@@ -379,7 +526,8 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
   }
 
   void _save() {
-    final parsed = parseGithubRepo(_controller.text) ??
+    final parsed =
+        parseGithubRepo(_controller.text) ??
         parseGithubRepo('https://github.com/${_controller.text.trim()}');
     if (parsed == null) {
       setState(() => _error = '请输入 GitHub 仓库地址，例如 owner/repo');
@@ -400,7 +548,11 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
           children: [
             const Text(
               '填写 GitHub 仓库地址；默认使用内置仓库，也可以改成你自己的仓库。例如：\nhttps://github.com/你的用户名/lzk-pocket',
-              style: TextStyle(fontSize: 13, height: 1.55, color: AppColors.inkSoft),
+              style: TextStyle(
+                fontSize: 13,
+                height: 1.55,
+                color: AppColors.inkSoft,
+              ),
             ),
             const SizedBox(height: 14),
             TextField(
@@ -418,7 +570,10 @@ class _RepositoryDialogState extends State<_RepositoryDialog> {
         ),
       ),
       actions: [
-        TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('取消')),
+        TextButton(
+          onPressed: () => Navigator.of(context).pop(),
+          child: const Text('取消'),
+        ),
         TextButton(onPressed: _save, child: const Text('保存')),
       ],
     );
@@ -475,8 +630,9 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       if (!mounted) return;
       _set(() {
         _info = info;
-        _phase = info == null ? 'latest' : 'available';
-        _message = info == null ? '已经是最新版本' : '发现新版本 ${info.version}';
+        final hasNew = info != null && info.isNewerThanCurrent;
+        _phase = hasNew ? 'available' : 'latest';
+        _message = hasNew ? '发现新版本 ${info.version}' : '已经是最新版本';
       });
     } on UpdateException catch (error) {
       _set(() {
@@ -503,7 +659,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     try {
       final result = await UpdateService.download(
         info,
-        onProgress: (progress) => _set(() => _progress = progress.clamp(0.0, 1.0)),
+        onProgress: (progress) =>
+            _set(() => _progress = progress.clamp(0.0, 1.0)),
         onStatus: (status) => _set(() => _status = status),
         isCancelled: () => _cancelled,
       );
@@ -511,9 +668,8 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       await UpdateService.install(result.path);
       if (!mounted) return;
       Navigator.of(context).pop();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('已打开系统安装器，按提示完成安装')),
-      );
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('已打开系统安装器，按提示完成安装')));
     } on UpdateException catch (error) {
       _set(() {
         _phase = 'error';
@@ -540,7 +696,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     if (_phase == 'checking') {
       content = const Row(
         children: [
-          SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4)),
+          SizedBox(
+            width: 22,
+            height: 22,
+            child: CircularProgressIndicator(strokeWidth: 2.4),
+          ),
           SizedBox(width: 14),
           Expanded(child: Text('正在检查新版本…')),
         ],
@@ -548,7 +708,11 @@ class _UpdateDialogState extends State<_UpdateDialog> {
     } else if (_phase == 'latest') {
       content = const Row(
         children: [
-          Icon(Icons.check_circle_outline_rounded, color: AppColors.primary, size: 26),
+          Icon(
+            Icons.check_circle_outline_rounded,
+            color: AppColors.primary,
+            size: 26,
+          ),
           SizedBox(width: 12),
           Expanded(child: Text('已经是最新版本')),
         ],
@@ -558,20 +722,28 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('新版本 ${info.version}${info.sizeLabel.isEmpty ? '' : ' · ${info.sizeLabel}'}',
-              style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: AppColors.ink)),
-          if (info.notes.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxHeight: 150),
-              child: SingleChildScrollView(
-                child: Text(info.notes.replaceAll(RegExp(r'<!--.*?-->', dotAll: true), '').trim(),
-                    style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft, height: 1.55)),
-              ),
+          Text(
+            '新版本 ${info.version}${info.sizeLabel.isEmpty ? '' : ' · ${info.sizeLabel}'}',
+            style: const TextStyle(
+              fontSize: 15,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink,
             ),
-          ],
+          ),
+          const SizedBox(height: 8),
+          const Text(
+            '修复已知问题',
+            style: TextStyle(
+              fontSize: 13,
+              color: AppColors.inkSoft,
+              height: 1.5,
+            ),
+          ),
           const SizedBox(height: 12),
-          const Text('下载完成后会打开系统安装器。', style: TextStyle(fontSize: 12, color: AppColors.hint)),
+          const Text(
+            '下载完成后会打开系统安装器。',
+            style: TextStyle(fontSize: 12, color: AppColors.hint),
+          ),
         ],
       );
     } else if (_phase == 'downloading') {
@@ -580,20 +752,43 @@ class _UpdateDialogState extends State<_UpdateDialog> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(_status, style: const TextStyle(fontSize: 13, color: AppColors.inkSoft)),
+          Text(
+            _status,
+            style: const TextStyle(fontSize: 13, color: AppColors.inkSoft),
+          ),
           const SizedBox(height: 12),
-          LinearProgressIndicator(value: _progress <= 0 ? null : _progress, minHeight: 7, backgroundColor: AppColors.surfaceAlt),
+          LinearProgressIndicator(
+            value: _progress <= 0 ? null : _progress,
+            minHeight: 7,
+            backgroundColor: AppColors.surfaceAlt,
+          ),
           const SizedBox(height: 8),
-          Text(percentText, style: const TextStyle(fontSize: 12.5, color: AppColors.hint)),
+          Text(
+            percentText,
+            style: const TextStyle(fontSize: 12.5, color: AppColors.hint),
+          ),
         ],
       );
     } else {
       content = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(Icons.error_outline_rounded, color: AppColors.red, size: 24),
+          const Icon(
+            Icons.error_outline_rounded,
+            color: AppColors.red,
+            size: 24,
+          ),
           const SizedBox(width: 10),
-          Expanded(child: Text(_message, style: const TextStyle(fontSize: 14, color: AppColors.inkSoft, height: 1.5))),
+          Expanded(
+            child: Text(
+              _message,
+              style: const TextStyle(
+                fontSize: 14,
+                color: AppColors.inkSoft,
+                height: 1.5,
+              ),
+            ),
+          ),
         ],
       );
     }
@@ -606,33 +801,45 @@ class _UpdateDialogState extends State<_UpdateDialog> {
       ),
       actions: switch (_phase) {
         'checking' => [
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
-          ],
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
         'available' => [
-            TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('暂不更新')),
-            TextButton(onPressed: _download, child: const Text('下载并安装')),
-          ],
+          TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('暂不更新'),
+          ),
+          TextButton(onPressed: _download, child: const Text('下载并安装')),
+        ],
         'downloading' => [
-            TextButton(
-              onPressed: () {
-                _cancelled = true;
-                _set(() {
-                  _phase = 'error';
-                  _message = '已取消下载';
-                });
-              },
-              child: const Text('取消下载'),
-            ),
-          ],
+          TextButton(
+            onPressed: () {
+              _cancelled = true;
+              _set(() {
+                _phase = 'error';
+                _message = '已取消下载';
+              });
+            },
+            child: const Text('取消下载'),
+          ),
+        ],
         'error' => [
-            TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
-            TextButton(onPressed: _check, child: const Text('重试')),
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
-          ],
+          TextButton(onPressed: _openBrowser, child: const Text('浏览器打开')),
+          TextButton(onPressed: _check, child: const Text('重试')),
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
         _ => [
-            TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('关闭')),
-          ],
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('关闭'),
+          ),
+        ],
       },
     );
   }

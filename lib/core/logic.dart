@@ -15,7 +15,8 @@ DateTime weekEnd(DateTime date) => weekStart(date).add(const Duration(days: 7));
 
 DateTime monthStart(DateTime date) => DateTime(date.year, date.month, 1);
 
-DateTime nextMonthStart(DateTime date) => DateTime(date.year, date.month + 1, 1);
+DateTime nextMonthStart(DateTime date) =>
+    DateTime(date.year, date.month + 1, 1);
 
 bool inRange(DateTime time, DateTime start, DateTime endExclusive) =>
     !time.isBefore(start) && time.isBefore(endExclusive);

@@ -34,9 +34,8 @@ class _RecordDetailSheet extends StatelessWidget {
     await store.deleteRecord(record.id);
     if (!context.mounted) return;
     Navigator.of(context).pop();
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('已删除这条记录')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(const SnackBar(content: Text('已删除这条记录')));
   }
 
   @override
@@ -59,18 +58,32 @@ class _RecordDetailSheet extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(record.category,
-                          style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w700, color: AppColors.ink)),
+                      Text(
+                        record.category,
+                        style: const TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppColors.ink,
+                        ),
+                      ),
                       const SizedBox(height: 3),
-                      Text('${record.type.label} · ${dateTimeLabel(record.createdAt)}',
-                          style: const TextStyle(fontSize: 12.5, color: AppColors.inkSoft)),
+                      Text(
+                        '${record.type.label} · ${dateTimeLabel(record.createdAt)}',
+                        style: const TextStyle(
+                          fontSize: 12.5,
+                          color: AppColors.inkSoft,
+                        ),
+                      ),
                     ],
                   ),
                 ),
                 IconButton(
                   tooltip: '关闭',
                   onPressed: () => Navigator.of(context).pop(),
-                  icon: const Icon(Icons.close_rounded, color: AppColors.inkSoft),
+                  icon: const Icon(
+                    Icons.close_rounded,
+                    color: AppColors.inkSoft,
+                  ),
                 ),
               ],
             ),
@@ -109,8 +122,10 @@ class _RecordDetailSheet extends StatelessWidget {
               label: const Text('删除这条'),
             ),
             const SizedBox(height: 8),
-            const Text('删除后无法恢复',
-                style: TextStyle(fontSize: 12, color: AppColors.hint)),
+            const Text(
+              '删除后无法恢复',
+              style: TextStyle(fontSize: 12, color: AppColors.hint),
+            ),
           ],
         ),
       ),
@@ -125,12 +140,21 @@ class _RecordDetailSheet extends StatelessWidget {
         children: [
           SizedBox(
             width: 76,
-            child: Text(label, style: const TextStyle(fontSize: 13, color: AppColors.hint)),
+            child: Text(
+              label,
+              style: const TextStyle(fontSize: 13, color: AppColors.hint),
+            ),
           ),
           Expanded(
-            child: Text(value,
-                textAlign: TextAlign.right,
-                style: const TextStyle(fontSize: 13.5, color: AppColors.ink, height: 1.45)),
+            child: Text(
+              value,
+              textAlign: TextAlign.right,
+              style: const TextStyle(
+                fontSize: 13.5,
+                color: AppColors.ink,
+                height: 1.45,
+              ),
+            ),
           ),
         ],
       ),

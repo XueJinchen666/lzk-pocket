@@ -14,8 +14,7 @@ class UpdateService {
     'com.xiaojinku.ledger/install',
   );
 
-  static const String _userAgent =
-      'XiaoJinKu/${AppInfo.version}';
+  static const String _userAgent = 'XiaoJinKu/${AppInfo.version}';
 
   /// 安卓的临时目录由系统统一管理。优先问原生要 App 自己的 cache 目录，
   /// 拿不到时再退回 Dart 的 systemTemp，避免某些机型写入失败。

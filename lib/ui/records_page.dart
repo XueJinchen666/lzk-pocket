@@ -34,7 +34,9 @@ class _RecordsPageState extends State<RecordsPage> {
       helpText: '选择要查看的日期',
     );
     if (picked == null || !mounted) return;
-    setState(() => _pickedDate = DateTime(picked.year, picked.month, picked.day));
+    setState(
+      () => _pickedDate = DateTime(picked.year, picked.month, picked.day),
+    );
   }
 
   static bool _sameDay(DateTime a, DateTime b) =>
@@ -46,23 +48,34 @@ class _RecordsPageState extends State<RecordsPage> {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final all = store.records;
-    final filtered = all.where((r) {
-      final typeOk = switch (_filter) {
-        _RecordFilter.all => true,
-        _RecordFilter.income => r.isIncome,
-        _RecordFilter.expense => !r.isIncome,
-      };
-      final dateOk = _pickedDate == null || _sameDay(r.createdAt, _pickedDate!);
-      return typeOk && dateOk;
-    }).toList()
-      ..sort((a, b) => _newestFirst
-          ? b.createdAt.compareTo(a.createdAt)
-          : a.createdAt.compareTo(b.createdAt));
-    final totalIncome = filtered.where((r) => r.isIncome).fold<double>(0, (s, r) => s + r.amount);
-    final totalExpense = filtered.where((r) => !r.isIncome).fold<double>(0, (s, r) => s + r.amount);
+    final filtered =
+        all.where((r) {
+          final typeOk = switch (_filter) {
+            _RecordFilter.all => true,
+            _RecordFilter.income => r.isIncome,
+            _RecordFilter.expense => !r.isIncome,
+          };
+          final dateOk =
+              _pickedDate == null || _sameDay(r.createdAt, _pickedDate!);
+          return typeOk && dateOk;
+        }).toList()..sort(
+          (a, b) => _newestFirst
+              ? b.createdAt.compareTo(a.createdAt)
+              : a.createdAt.compareTo(b.createdAt),
+        );
+    final totalIncome = filtered
+        .where((r) => r.isIncome)
+        .fold<double>(0, (s, r) => s + r.amount);
+    final totalExpense = filtered
+        .where((r) => !r.isIncome)
+        .fold<double>(0, (s, r) => s + r.amount);
     final groups = <DateTime, List<MoneyRecord>>{};
     for (final record in filtered) {
-      final key = DateTime(record.createdAt.year, record.createdAt.month, record.createdAt.day);
+      final key = DateTime(
+        record.createdAt.year,
+        record.createdAt.month,
+        record.createdAt.day,
+      );
       groups.putIfAbsent(key, () => []).add(record);
     }
     final days = groups.keys.toList()
@@ -86,8 +99,10 @@ class _RecordsPageState extends State<RecordsPage> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('类型',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.hint)),
+                  const Text(
+                    '类型',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.hint),
+                  ),
                   _FilterChip(
                     label: '全部',
                     selected: _filter == _RecordFilter.all,
@@ -101,7 +116,8 @@ class _RecordsPageState extends State<RecordsPage> {
                   _FilterChip(
                     label: '支出',
                     selected: _filter == _RecordFilter.expense,
-                    onTap: () => setState(() => _filter = _RecordFilter.expense),
+                    onTap: () =>
+                        setState(() => _filter = _RecordFilter.expense),
                   ),
                 ],
               ),
@@ -114,8 +130,10 @@ class _RecordsPageState extends State<RecordsPage> {
                 runSpacing: 8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
-                  const Text('排序',
-                      style: TextStyle(fontSize: 12.5, color: AppColors.hint)),
+                  const Text(
+                    '排序',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.hint),
+                  ),
                   _FilterChip(
                     label: '最新在前',
                     selected: _newestFirst,
@@ -135,7 +153,9 @@ class _RecordsPageState extends State<RecordsPage> {
                     style: OutlinedButton.styleFrom(
                       foregroundColor: AppColors.ink,
                       side: BorderSide(
-                        color: _pickedDate == null ? AppColors.line : AppColors.ink,
+                        color: _pickedDate == null
+                            ? AppColors.line
+                            : AppColors.ink,
                       ),
                       padding: const EdgeInsets.symmetric(horizontal: 12),
                       minimumSize: const Size(0, 36),
@@ -156,7 +176,10 @@ class _RecordsPageState extends State<RecordsPage> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 11,
+                ),
                 decoration: BoxDecoration(
                   color: AppColors.surface,
                   borderRadius: BorderRadius.circular(14),
@@ -164,9 +187,25 @@ class _RecordsPageState extends State<RecordsPage> {
                 ),
                 child: Row(
                   children: [
-                    _Summary(label: '笔数', value: '${filtered.length} 笔', color: AppColors.inkSoft),
-                    Expanded(child: _Summary(label: '收入', value: yuan(totalIncome), color: AppColors.green)),
-                    Expanded(child: _Summary(label: '支出', value: yuan(totalExpense), color: AppColors.orange)),
+                    _Summary(
+                      label: '笔数',
+                      value: '${filtered.length} 笔',
+                      color: AppColors.inkSoft,
+                    ),
+                    Expanded(
+                      child: _Summary(
+                        label: '收入',
+                        value: yuan(totalIncome),
+                        color: AppColors.green,
+                      ),
+                    ),
+                    Expanded(
+                      child: _Summary(
+                        label: '支出',
+                        value: yuan(totalExpense),
+                        color: AppColors.orange,
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -179,10 +218,14 @@ class _RecordsPageState extends State<RecordsPage> {
                 message: _pickedDate != null
                     ? '这天没有符合条件的记录，可以换个日期或类型。'
                     : '换个筛选看看，或者点右下角记一笔。',
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 56),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 24,
+                  vertical: 56,
+                ),
               )
             else
-              for (final day in days) _DayGroup(day: day, records: groups[day]!),
+              for (final day in days)
+                _DayGroup(day: day, records: groups[day]!),
           ],
         ),
       ),
@@ -191,7 +234,11 @@ class _RecordsPageState extends State<RecordsPage> {
 }
 
 class _Summary extends StatelessWidget {
-  const _Summary({required this.label, required this.value, required this.color});
+  const _Summary({
+    required this.label,
+    required this.value,
+    required this.color,
+  });
 
   final String label;
   final String value;
@@ -202,12 +249,21 @@ class _Summary extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(label, style: const TextStyle(fontSize: 11.5, color: AppColors.hint)),
+        Text(
+          label,
+          style: const TextStyle(fontSize: 11.5, color: AppColors.hint),
+        ),
         const SizedBox(height: 3),
-        Text(value,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: color)),
+        Text(
+          value,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(
+            fontSize: 13.5,
+            fontWeight: FontWeight.w600,
+            color: color,
+          ),
+        ),
       ],
     );
   }
@@ -221,8 +277,12 @@ class _DayGroup extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final expense = records.where((r) => !r.isIncome).fold<double>(0, (s, r) => s + r.amount);
-    final income = records.where((r) => r.isIncome).fold<double>(0, (s, r) => s + r.amount);
+    final expense = records
+        .where((r) => !r.isIncome)
+        .fold<double>(0, (s, r) => s + r.amount);
+    final income = records
+        .where((r) => r.isIncome)
+        .fold<double>(0, (s, r) => s + r.amount);
     final parts = <String>[
       if (income > 0) '收入 ${yuan(income)}',
       if (expense > 0) '支出 ${yuan(expense)}',
@@ -237,11 +297,19 @@ class _DayGroup extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(
-                  child: Text(dateHeading(day),
-                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.ink)),
+                  child: Text(
+                    dateHeading(day),
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
                 ),
-                Text(parts.join(' · '),
-                    style: const TextStyle(fontSize: 12, color: AppColors.hint)),
+                Text(
+                  parts.join(' · '),
+                  style: const TextStyle(fontSize: 12, color: AppColors.hint),
+                ),
               ],
             ),
           ),
@@ -266,7 +334,11 @@ class _DayGroup extends StatelessWidget {
 }
 
 class _FilterChip extends StatelessWidget {
-  const _FilterChip({required this.label, required this.selected, required this.onTap});
+  const _FilterChip({
+    required this.label,
+    required this.selected,
+    required this.onTap,
+  });
 
   final String label;
   final bool selected;
@@ -282,7 +354,9 @@ class _FilterChip extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? AppColors.primary : AppColors.surface,
           borderRadius: BorderRadius.circular(99),
-          border: Border.all(color: selected ? AppColors.primary : AppColors.line),
+          border: Border.all(
+            color: selected ? AppColors.primary : AppColors.line,
+          ),
         ),
         child: Text(
           label,
