@@ -94,7 +94,10 @@ void main() {
       const url =
           'https://github.com/XueJinchen666/lzk-pocket/releases/download/v1.9.0/xiaojinku-v1.9.0.apk';
       expect(buildDownloadSources(url).length, 1);
-      expect(buildDownloadSources(url, sha256: 'a' * 64).length, 5);
+      expect(
+        buildDownloadSources(url, sha256: 'a' * 64).length,
+        githubMirrorPrefixes.length + 1,
+      );
       expect(
         buildDownloadSources(
           'http://127.0.0.1/app.apk',

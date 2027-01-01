@@ -140,9 +140,9 @@ class UpdateService {
 
   /// 下载到临时目录；Android 原生安装时会再复制进 cache。
   ///
-  /// 会同时探测 GitHub 直连和几条加速线路，谁先响应就用谁。
-  /// 支持的线路会分段并行下载、断点续传；下完一定会用 GitHub API
-  /// 给出的 SHA-256 校验，所以加速线路也换不掉官方 APK。
+  /// 会同时给 GitHub 直连和所有加速线路测速，选实测最快的一条。
+  /// 支持的线路会用最多 16 路分段并行下载、断点续传；下完一定会用
+  /// GitHub API 给出的 SHA-256 校验，所以加速线路也换不掉官方 APK。
   static Future<DownloadedUpdate> download(
     UpdateInfo info, {
     void Function(double progress)? onProgress,
@@ -229,9 +229,12 @@ const Duration _connectTimeout = Duration(seconds: 5);
 const Duration _headerTimeout = Duration(seconds: 8);
 const Duration _idleTimeout = Duration(seconds: 8);
 const int _probeBytes = 128 * 1024;
-const Duration _probeDeadline = Duration(seconds: 6);
+const int _minProbeBytes = 16 * 1024;
+const Duration _probeDeadline = Duration(milliseconds: 1800);
+const Duration _probeGrace = Duration(milliseconds: 2200);
+const Duration _probeHardLimit = Duration(seconds: 8);
 const int _minApkBytes = 1024 * 1024;
-const int _maxSegments = 4;
+const int _maxSegments = 16;
 const Set<int> _redirectCodes = {301, 302, 303, 307, 308};
 
 class _DownloadCancelled implements Exception {
@@ -242,15 +245,15 @@ class _RangeAborted implements Exception {
   const _RangeAborted();
 }
 
-/// 一条线路如果连续 8 秒的平均速度还不到 128 KB/s，就把它当成“卡住”，
+/// 一条线路如果连续 6 秒的平均速度还不到 48 KB/s，就把它当成“卡住”，
 /// 主动断开去试下一条；否则慢速镜像会拖很久也不报错。
 class _SourceTooSlow implements Exception {
   const _SourceTooSlow();
 }
 
 class _TransferWatch {
-  static const int _minBytesPerSecond = 128 * 1024;
-  static const Duration _grace = Duration(seconds: 8);
+  static const int _minBytesPerSecond = 48 * 1024;
+  static const Duration _grace = Duration(seconds: 6);
 
   final Stopwatch _clock = Stopwatch()..start();
   int _bytes = 0;
@@ -271,11 +274,13 @@ class _Probe {
     required this.source,
     required this.total,
     required this.supportsRange,
+    required this.bytesPerSecond,
   });
 
   final DownloadSource source;
   final int total;
   final bool supportsRange;
+  final double bytesPerSecond;
 }
 
 HttpClient _newClient() {
@@ -324,6 +329,7 @@ Future<_Probe?> _probeSource(
   bool Function() cancelled,
 ) async {
   final client = _newClient();
+  final clock = Stopwatch()..start();
   try {
     final response = await _openResponse(
       client,
@@ -362,8 +368,15 @@ Future<_Probe?> _probeSource(
       got += chunk.length;
       if (got >= _probeBytes || deadline.elapsed > _probeDeadline) break;
     }
-    if (got < _probeBytes || cancelled()) return null;
-    return _Probe(source: source, total: total, supportsRange: supportsRange);
+    if (got < _minProbeBytes || cancelled()) return null;
+    final seconds = clock.elapsedMicroseconds / 1000000.0;
+    if (seconds <= 0) return null;
+    return _Probe(
+      source: source,
+      total: total,
+      supportsRange: supportsRange,
+      bytesPerSecond: got / seconds,
+    );
   } catch (_) {
     return null;
   } finally {
@@ -371,8 +384,23 @@ Future<_Probe?> _probeSource(
   }
 }
 
-/// 同时探测所有候选线路。GitHub 直连最可靠，所以只要直连探测通过就优先
-/// 用它；直连不通或太慢时，才用最先通过的加速线路。
+/// 按“实测速度”给线路排序。支持分段的线路能用多路并发把带宽吃满，
+/// 所以单线程线路的分数会打个折；直连不再被特殊照顾，慢就换快的。
+double _probeScore(_Probe probe) {
+  return probe.bytesPerSecond * (probe.supportsRange ? 1.0 : 0.5);
+}
+
+_Probe? _bestProbe(List<_Probe> probes) {
+  if (probes.isEmpty) return null;
+  final sorted = List<_Probe>.of(probes)
+    ..sort((a, b) => _probeScore(b).compareTo(_probeScore(a)));
+  return sorted.first;
+}
+
+/// 同时探测所有候选线路，给每条线路一小段测速时间。
+///
+/// 最快的线路通常几百毫秒就能测完；有线路成功后最多再等 2.2 秒，
+/// 避免被连不上的镜像拖慢。若 2.2 秒内一个都没通过，则最多等到 8 秒。
 Future<_Probe?> _pickBestProbe(
   List<DownloadSource> sources,
   int expectedSize,
@@ -380,46 +408,44 @@ Future<_Probe?> _pickBestProbe(
 ) {
   if (sources.isEmpty) return Future<_Probe?>.value();
   final completer = Completer<_Probe?>();
-  final directIndex = sources.indexWhere((s) => s.label == 'GitHub 直连');
-  _Probe? backup;
-  var directDone = false;
+  final found = <_Probe>[];
   var outstanding = sources.length;
-  var found = false;
-  for (var index = 0; index < sources.length; index++) {
-    final source = sources[index];
-    _probeSource(source, expectedSize, () => cancelled() || found)
-        .then((probe) {
-          if (probe == null || found) return;
-          if (directIndex < 0 || index == directIndex) {
-            found = true;
-            if (!completer.isCompleted) completer.complete(probe);
-          } else {
-            backup ??= probe;
-            if (directDone && !completer.isCompleted) {
-              found = true;
-              completer.complete(backup);
-            }
-          }
-        })
-        .whenComplete(() {
-          outstanding--;
-          if (index == directIndex) {
-            directDone = true;
-            if (!found && backup != null && !completer.isCompleted) {
-              found = true;
-              completer.complete(backup);
-            }
-          }
-          if (outstanding == 0 && !found && !completer.isCompleted) {
-            found = true;
-            completer.complete(backup);
-          }
-        });
+  late final Timer graceTimer;
+  late final Timer hardTimer;
+
+  void finish() {
+    if (completer.isCompleted) return;
+    completer.complete(_bestProbe(found));
   }
-  return completer.future.timeout(
-    const Duration(seconds: 10),
-    onTimeout: () => backup,
-  );
+
+  graceTimer = Timer(_probeGrace, () {
+    if (found.isNotEmpty) finish();
+  });
+  hardTimer = Timer(_probeHardLimit, finish);
+
+  for (final source in sources) {
+    _probeSource(source, expectedSize, cancelled).then((probe) {
+      if (probe != null && !cancelled()) found.add(probe);
+    }).catchError((_) {
+      // 单条线路探测失败不影响其他线路。
+    }).whenComplete(() {
+      outstanding--;
+      if (outstanding == 0) finish();
+    });
+  }
+
+  return completer.future.whenComplete(() {
+    graceTimer.cancel();
+    hardTimer.cancel();
+  });
+}
+
+int _segmentsFor(int total) {
+  if (total >= 48 * 1024 * 1024) return _maxSegments;
+  if (total >= 24 * 1024 * 1024) return 12;
+  if (total >= 8 * 1024 * 1024) return 8;
+  if (total >= 2 * 1024 * 1024) return 4;
+  return 2;
 }
 
 Future<void> _downloadWithProbe(
@@ -448,9 +474,7 @@ Future<void> _downloadRanges(
   void Function(double progress)? onProgress,
   bool Function() cancelled,
 ) async {
-  final segments = total >= 24 * 1024 * 1024
-      ? _maxSegments
-      : (total >= 6 * 1024 * 1024 ? 3 : 2);
+  final segments = _segmentsFor(total);
   final parts = List<File>.generate(
     segments,
     (i) => File('${file.path}.part$i'),

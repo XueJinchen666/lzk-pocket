@@ -49,10 +49,16 @@ class DownloadSource {
 /// 社区维护的 GitHub Release 文件加速前缀。只是搬运官方 Release 的
 /// 同一个文件，下载后会再用 GitHub API 给出的 SHA-256 校验，对不上就丢弃。
 const List<String> githubMirrorPrefixes = [
+  'https://gh.monlor.com/',
+  'https://fastgit.cc/',
+  'https://ghproxy.monkeyray.net/',
+  'https://wget.la/',
   'https://ghproxy.net/',
-  'https://ghfast.top/',
   'https://gh-proxy.com/',
+  'https://ghfast.top/',
   'https://github.moeyy.xyz/',
+  'https://gh-proxy.org/',
+  'https://edgeone.gh-proxy.org/',
 ];
 
 List<DownloadSource> buildDownloadSources(String apkUrl, {String sha256 = ''}) {
