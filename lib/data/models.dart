@@ -169,6 +169,16 @@ class AppSettings {
     this.themeMode = 'light',
     this.privacyMode = false,
     this.currentBookId = 'default',
+    this.signature = '',
+    this.lastBackupAt = '',
+    this.dailyNotifyEnabled = false,
+    this.recordNotifyEnabled = false,
+    this.dailyNotifyMinutes = 480,
+    this.showCardOverview = true,
+    this.showCardFootprint = true,
+    this.showCardGoal = true,
+    this.showCardTopCategory = true,
+    this.biometricEnabled = false,
   });
 
   final double weeklyBudget;
@@ -193,6 +203,19 @@ class AppSettings {
   final String themeMode;
   final bool privacyMode;
   final String currentBookId;
+  /// 个人签名，显示在「我的」和分享卡片上。
+  final String signature;
+  /// 上次备份时间（ISO 字符串），空表示还没备份过。
+  final String lastBackupAt;
+  final bool dailyNotifyEnabled;
+  final bool recordNotifyEnabled;
+  /// 每日提醒时间，从 0 点开始的分钟数。
+  final int dailyNotifyMinutes;
+  final bool showCardOverview;
+  final bool showCardFootprint;
+  final bool showCardGoal;
+  final bool showCardTopCategory;
+  final bool biometricEnabled;
 
   AppSettings copyWith({
     double? weeklyBudget,
@@ -216,6 +239,16 @@ class AppSettings {
     String? themeMode,
     bool? privacyMode,
     String? currentBookId,
+    String? signature,
+    String? lastBackupAt,
+    bool? dailyNotifyEnabled,
+    bool? recordNotifyEnabled,
+    int? dailyNotifyMinutes,
+    bool? showCardOverview,
+    bool? showCardFootprint,
+    bool? showCardGoal,
+    bool? showCardTopCategory,
+    bool? biometricEnabled,
   }) => AppSettings(
     weeklyBudget: weeklyBudget ?? this.weeklyBudget,
     budgetCategory: budgetCategory ?? this.budgetCategory,
@@ -238,6 +271,16 @@ class AppSettings {
     themeMode: themeMode ?? this.themeMode,
     privacyMode: privacyMode ?? this.privacyMode,
     currentBookId: currentBookId ?? this.currentBookId,
+    signature: signature ?? this.signature,
+    lastBackupAt: lastBackupAt ?? this.lastBackupAt,
+    dailyNotifyEnabled: dailyNotifyEnabled ?? this.dailyNotifyEnabled,
+    recordNotifyEnabled: recordNotifyEnabled ?? this.recordNotifyEnabled,
+    dailyNotifyMinutes: dailyNotifyMinutes ?? this.dailyNotifyMinutes,
+    showCardOverview: showCardOverview ?? this.showCardOverview,
+    showCardFootprint: showCardFootprint ?? this.showCardFootprint,
+    showCardGoal: showCardGoal ?? this.showCardGoal,
+    showCardTopCategory: showCardTopCategory ?? this.showCardTopCategory,
+    biometricEnabled: biometricEnabled ?? this.biometricEnabled,
   );
 
   Map<String, dynamic> toMap() => {
@@ -262,6 +305,16 @@ class AppSettings {
     'themeMode': themeMode,
     'privacyMode': privacyMode,
     'currentBookId': currentBookId,
+    'signature': signature,
+    'lastBackupAt': lastBackupAt,
+    'dailyNotifyEnabled': dailyNotifyEnabled,
+    'recordNotifyEnabled': recordNotifyEnabled,
+    'dailyNotifyMinutes': dailyNotifyMinutes,
+    'showCardOverview': showCardOverview,
+    'showCardFootprint': showCardFootprint,
+    'showCardGoal': showCardGoal,
+    'showCardTopCategory': showCardTopCategory,
+    'biometricEnabled': biometricEnabled,
   };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
@@ -301,6 +354,46 @@ class AppSettings {
         (map['currentBookId']?.toString().trim().isNotEmpty ?? false)
         ? map['currentBookId'].toString()
         : 'default',
+    signature: (map['signature']?.toString() ?? '').trim(),
+    lastBackupAt: (map['lastBackupAt']?.toString() ?? '').trim(),
+    dailyNotifyEnabled: map['dailyNotifyEnabled'] as bool? ?? false,
+    recordNotifyEnabled: map['recordNotifyEnabled'] as bool? ?? false,
+    dailyNotifyMinutes:
+        ((map['dailyNotifyMinutes'] as num?)?.toInt() ?? 480)
+            .clamp(0, 1439)
+            .toInt(),
+    showCardOverview: map['showCardOverview'] as bool? ?? true,
+    showCardFootprint: map['showCardFootprint'] as bool? ?? true,
+    showCardGoal: map['showCardGoal'] as bool? ?? true,
+    showCardTopCategory: map['showCardTopCategory'] as bool? ?? true,
+    biometricEnabled: map['biometricEnabled'] as bool? ?? false,
+  );
+}
+
+/// 最近删除里的一条流水：保留原记录和删除时间，30 天后自动清理。
+class TrashRecord {
+  const TrashRecord({required this.record, required this.deletedAt});
+
+  final MoneyRecord record;
+  final DateTime deletedAt;
+
+  static const int keepDays = 30;
+
+  DateTime get expiresAt => deletedAt.add(const Duration(days: keepDays));
+  int get daysLeft =>
+      expiresAt.difference(DateTime.now()).inSeconds <= 0
+          ? 0
+          : (expiresAt.difference(DateTime.now()).inHours / 24).ceil();
+
+  Map<String, dynamic> toMap() => {
+    ...record.toMap(),
+    'deletedAt': deletedAt.toIso8601String(),
+  };
+
+  factory TrashRecord.fromMap(Map<dynamic, dynamic> map) => TrashRecord(
+    record: MoneyRecord.fromMap(map),
+    deletedAt:
+        DateTime.tryParse(map['deletedAt']?.toString() ?? '') ?? DateTime.now(),
   );
 }
 

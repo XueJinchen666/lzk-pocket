@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../core/theme.dart';
+import '../services/biometric_service.dart';
 import '../services/security.dart';
 import 'widgets/soft_card.dart';
 
@@ -20,6 +21,48 @@ class _SecurityPageState extends State<SecurityPage> {
   String? _error;
   bool _saving = false;
   bool _showNew = false;
+  bool _bioAvailable = false;
+  bool _bioBusy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _checkBio();
+  }
+
+  Future<void> _checkBio() async {
+    final available = await BiometricService.available();
+    if (mounted) setState(() => _bioAvailable = available);
+  }
+
+  Future<void> _toggleBiometric(bool turnOn) async {
+    final store = AppScope.of(context);
+    if (turnOn && !_bioAvailable) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('这台设备还没有录入指纹或面容')),
+      );
+      return;
+    }
+    setState(() => _bioBusy = true);
+    final verified = await BiometricService.authenticate(
+      reason: turnOn ? '开启指纹 / 面容解锁' : '关闭前再确认一下是你',
+    );
+    if (!mounted) return;
+    setState(() => _bioBusy = false);
+    if (!verified) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('没有通过验证，设置没有改变')),
+      );
+      return;
+    }
+    await store.updateSettings(
+      store.settings.copyWith(biometricEnabled: turnOn),
+    );
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(turnOn ? '已开启指纹 / 面容解锁' : '已关闭指纹 / 面容解锁')),
+    );
+  }
 
   @override
   void dispose() {
@@ -122,7 +165,9 @@ class _SecurityPageState extends State<SecurityPage> {
     );
     controller.dispose();
     if (ok != true) return;
-    await store.updateSettings(store.settings.copyWith(passwordHash: ''));
+    await store.updateSettings(
+      store.settings.copyWith(passwordHash: '', biometricEnabled: false),
+    );
     if (!mounted) return;
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text('已关闭登录密码')));
@@ -173,6 +218,48 @@ class _SecurityPageState extends State<SecurityPage> {
               ],
             ),
           ),
+          if (hasPassword) ...[
+            SizedBox(height: 14),
+            SoftCard(
+              padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              child: Row(
+                children: [
+                  Icon(Icons.fingerprint_rounded, color: AppColors.ink),
+                  SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '指纹 / 面容解锁',
+                          style: TextStyle(
+                            fontSize: 15,
+                            fontWeight: FontWeight.w600,
+                            color: AppColors.ink,
+                          ),
+                        ),
+                        SizedBox(height: 3),
+                        Text(
+                          _bioAvailable
+                              ? '登录密码仍然有效，生物识别只是少输一次密码'
+                              : '这台设备没有可用的指纹或面容',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppColors.hint,
+                            height: 1.4,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Switch(
+                    value: store.settings.biometricEnabled,
+                    onChanged: _bioBusy ? null : _toggleBiometric,
+                  ),
+                ],
+              ),
+            ),
+          ],
           SizedBox(height: 18),
           if (hasPassword) ...[
             TextField(

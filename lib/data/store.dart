@@ -27,6 +27,7 @@ class AppStore extends ChangeNotifier {
     this._books,
     this._categories,
     this._recurring,
+    this._trash,
   );
 
   final Box<dynamic> _records;
@@ -36,6 +37,7 @@ class AppStore extends ChangeNotifier {
   final Box<dynamic> _books;
   final Box<dynamic> _categories;
   final Box<dynamic> _recurring;
+  final Box<dynamic> _trash;
 
   static Future<AppStore> open() async {
     final store = AppStore._(
@@ -46,6 +48,7 @@ class AppStore extends ChangeNotifier {
       await Hive.openBox<dynamic>('books'),
       await Hive.openBox<dynamic>('categories'),
       await Hive.openBox<dynamic>('recurring'),
+      await Hive.openBox<dynamic>('trash'),
     );
     await store._migrate();
     return store;
@@ -77,6 +80,7 @@ class AppStore extends ChangeNotifier {
         await _goals.put(key, map);
       }
     }
+    await _purgeTrash();
   }
 
   String get _currentBookId {
@@ -193,6 +197,40 @@ class AppStore extends ChangeNotifier {
     return list;
   }
 
+  /// 最近删除：只显示当前账本里 30 天内删掉的记录。
+  List<TrashRecord> get trashRecords {
+    final book = _currentBookId;
+    final list =
+        _trash.values
+            .map(
+              (e) => TrashRecord.fromMap(
+                Map<dynamic, dynamic>.from(e as Map),
+              ),
+            )
+            .where((t) => t.record.bookId == book)
+            .toList()
+          ..sort((a, b) => b.deletedAt.compareTo(a.deletedAt));
+    return list;
+  }
+
+  /// 按日期汇总当前账本的收支，供原生每日通知读取（日期格式 yyyy-MM-dd）。
+  Map<String, Map<String, double>> get dailyTotals {
+    final result = <String, Map<String, double>>{};
+    String key(DateTime date) =>
+        '${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
+    for (final r in records) {
+      final day = result.putIfAbsent(
+        key(r.createdAt),
+        () => {'income': 0.0, 'expense': 0.0},
+      );
+      day[r.isIncome ? 'income' : 'expense'] =
+          (day[r.isIncome ? 'income' : 'expense'] ?? 0) + r.amount;
+    }
+    return result;
+  }
+
   // ---------------------------------------------------------------------------
   // 汇总
   // ---------------------------------------------------------------------------
@@ -271,7 +309,7 @@ class AppStore extends ChangeNotifier {
   // 写入
   // ---------------------------------------------------------------------------
 
-  Future<void> addRecord({
+  Future<MoneyRecord> addRecord({
     required RecordType type,
     required double amount,
     required String category,
@@ -297,11 +335,56 @@ class AppStore extends ChangeNotifier {
     );
     await _records.put(record.id, record.toMap());
     notifyListeners();
+    return record;
   }
 
+  /// 删除先放进「最近删除」，30 天内可以恢复。
   Future<void> deleteRecord(String id) async {
+    final raw = _records.get(id);
+    if (raw is Map) {
+      final trash = Map<String, dynamic>.from(
+        Map<dynamic, dynamic>.from(raw),
+      )..['deletedAt'] = DateTime.now().toIso8601String();
+      await _trash.put(id, trash);
+    }
     await _records.delete(id);
     notifyListeners();
+  }
+
+  Future<bool> restoreRecord(String id) async {
+    final raw = _trash.get(id);
+    if (raw is! Map) return false;
+    final trash = TrashRecord.fromMap(Map<dynamic, dynamic>.from(raw));
+    await _records.put(id, trash.record.toMap());
+    await _trash.delete(id);
+    notifyListeners();
+    return true;
+  }
+
+  Future<void> deleteForever(String id) async {
+    await _trash.delete(id);
+    notifyListeners();
+  }
+
+  Future<void> emptyTrash() async {
+    final ids = _trash.keys.toList();
+    await _trash.clear();
+    if (ids.isNotEmpty) notifyListeners();
+  }
+
+  Future<void> _purgeTrash() async {
+    final now = DateTime.now();
+    for (final key in _trash.keys.toList()) {
+      final raw = _trash.get(key);
+      if (raw is! Map) {
+        await _trash.delete(key);
+        continue;
+      }
+      final trash = TrashRecord.fromMap(Map<dynamic, dynamic>.from(raw));
+      if (now.difference(trash.deletedAt).inDays >= TrashRecord.keepDays) {
+        await _trash.delete(key);
+      }
+    }
   }
 
   Future<void> addGoal({
@@ -405,6 +488,13 @@ class AppStore extends ChangeNotifier {
       if (raw is Map &&
           (raw['bookId']?.toString() ?? 'default') == id) {
         await _recurring.delete(key);
+      }
+    }
+    for (final key in _trash.keys.toList()) {
+      final raw = _trash.get(key);
+      if (raw is Map &&
+          (raw['bookId']?.toString() ?? 'default') == id) {
+        await _trash.delete(key);
       }
     }
     await _books.delete(id);
@@ -548,7 +638,7 @@ class AppStore extends ChangeNotifier {
 
   Map<String, dynamic> exportBackup() => {
     'app': 'xiaojinku',
-    'schema': 3,
+    'schema': 4,
     'exportedAt': DateTime.now().toIso8601String(),
     'records': _records.values.toList(),
     'goals': _goals.values.toList(),
@@ -556,6 +646,7 @@ class AppStore extends ChangeNotifier {
     'books': _books.values.toList(),
     'categories': _categories.values.toList(),
     'recurring': _recurring.values.toList(),
+    'trash': _trash.values.toList(),
     'settings': settings.toMap(),
   };
 
@@ -577,6 +668,7 @@ class AppStore extends ChangeNotifier {
     final books = _mapsFrom(data['books']);
     final categories = _mapsFrom(data['categories']);
     final recurring = _mapsFrom(data['recurring']);
+    final trash = _mapsFrom(data['trash']);
     final rawSettings = data['settings'];
     await _records.clear();
     await _goals.clear();
@@ -584,6 +676,7 @@ class AppStore extends ChangeNotifier {
     await _books.clear();
     await _categories.clear();
     await _recurring.clear();
+    await _trash.clear();
     await _settings.clear();
     for (final m in records) {
       final id = m['id']?.toString() ?? '';
@@ -608,6 +701,10 @@ class AppStore extends ChangeNotifier {
     for (final m in recurring) {
       final id = m['id']?.toString() ?? '';
       if (id.isNotEmpty) await _recurring.put(id, m);
+    }
+    for (final m in trash) {
+      final id = m['id']?.toString() ?? '';
+      if (id.isNotEmpty) await _trash.put(id, m);
     }
     if (!_books.containsKey('default')) {
       await _books.put(
@@ -688,6 +785,7 @@ class AppStore extends ChangeNotifier {
     await _books.clear();
     await _categories.clear();
     await _recurring.clear();
+    await _trash.clear();
     await _books.put(
       'default',
       LedgerBook(

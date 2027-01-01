@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 
+import '../app_info.dart';
 import '../core/format.dart';
 import '../data/store.dart';
 import '../services/share_image_service.dart';
@@ -138,6 +139,7 @@ class _MonthlyBillCard extends StatelessWidget {
     final categories = store.monthExpenseByCategory.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
     final top = categories.take(3).toList();
+    final signature = store.settings.signature.trim();
     final records = store.records
         .where((r) =>
             r.createdAt.year == now.year &&
@@ -316,9 +318,18 @@ class _MonthlyBillCard extends StatelessWidget {
                 ),
               ),
               const Spacer(),
-              Text(
-                '慢慢攒，每一笔都算数',
-                style: TextStyle(color: cream.withValues(alpha: 0.42), fontSize: 10.5),
+              Flexible(
+                child: Text(
+                  signature.isEmpty ? '小金库 v${AppInfo.version}' : '— $signature',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.right,
+                  style: TextStyle(
+                    color: cream.withValues(alpha: signature.isEmpty ? 0.42 : 0.72),
+                    fontSize: 10.5,
+                    fontStyle: signature.isEmpty ? FontStyle.normal : FontStyle.italic,
+                  ),
+                ),
               ),
             ],
           ),

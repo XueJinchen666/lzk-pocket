@@ -3,8 +3,8 @@ class AppInfo {
   AppInfo._();
 
   static const String appName = '小金库';
-  static const String version = '3.1.0';
-  static const String buildNumber = '16';
+  static const String version = '3.2.0';
+  static const String buildNumber = '18';
   static const String versionLabel = 'v$version';
   static const String techStack = 'Flutter · Dart · Hive';
   static const String license = 'MIT';

@@ -1,21 +1,29 @@
 package com.xiaojinku.ledger
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.core.app.NotificationCompat
+import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 import java.io.File
 
-/** 只负责两件事：打开网页、调起系统安装器。 */
-class MainActivity : FlutterActivity() {
+/** 打开网页、调起系统安装器，以及发送本地记账通知。 */
+class MainActivity : FlutterFragmentActivity() {
     private val linkChannelName = "com.xiaojinku.ledger/links"
     private val installChannelName = "com.xiaojinku.ledger/install"
+    private val notifyChannelName = "com.xiaojinku.ledger/notify"
+    private var pendingNotificationResult: MethodChannel.Result? = null
+
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        NotificationHelper.ensureChannels(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, linkChannelName)
             .setMethodCallHandler { call, result ->
                 if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
@@ -35,6 +43,81 @@ class MainActivity : FlutterActivity() {
                 if (path.isNullOrEmpty()) { result.error("NO_FILE", "Missing APK path.", null); return@setMethodCallHandler }
                 installApk(path, result)
             }
+
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, notifyChannelName)
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "requestPermission" -> requestNotificationPermission(result)
+                    "openSettings" -> {
+                        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+                        } else {
+                            Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS)
+                                .setData(Uri.parse("package:$packageName"))
+                        }
+                        try {
+                            startActivity(intent)
+                            result.success(true)
+                        } catch (_: Exception) {
+                            result.success(false)
+                        }
+                    }
+                    "sync" -> {
+                        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                        NotificationScheduler.sync(this, args)
+                        result.success(true)
+                    }
+                    "notifyRecord" -> {
+                        val args = call.arguments as? Map<*, *> ?: emptyMap<String, Any>()
+                        val title = args["title"] as? String ?: "记账提醒"
+                        val body = args["body"] as? String ?: ""
+                        val enabled = NotificationHelper.prefs(this)
+                            .getBoolean("recordEnabled", false)
+                        val shown = enabled && NotificationHelper.canNotify(this)
+                        if (shown) {
+                            NotificationHelper.show(
+                                this, title, body,
+                                (System.currentTimeMillis() % 100000).toInt() + 3000,
+                                NotificationHelper.CHANNEL_RECORD,
+                                NotificationCompat.PRIORITY_HIGH
+                            )
+                        }
+                        result.success(shown)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+    }
+
+    private fun requestNotificationPermission(result: MethodChannel.Result) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(
+                this, Manifest.permission.POST_NOTIFICATIONS
+            ) != PackageManager.PERMISSION_GRANTED
+        ) {
+            pendingNotificationResult?.success(false)
+            pendingNotificationResult = result
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS), 4001
+            )
+        } else {
+            result.success(NotificationHelper.canNotify(this))
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 4001) {
+            val granted = grantResults.isNotEmpty() &&
+                grantResults[0] == PackageManager.PERMISSION_GRANTED
+            pendingNotificationResult?.success(granted && NotificationHelper.canNotify(this))
+            pendingNotificationResult = null
+        }
     }
 
     private fun installApk(path: String, result: MethodChannel.Result) {

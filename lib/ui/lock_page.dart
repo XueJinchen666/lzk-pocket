@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
 import '../core/theme.dart';
+import '../services/biometric_service.dart';
 import '../services/security.dart';
 
 /// 启动门禁：只有设置过密码时才在启动时拦一道。
@@ -33,15 +34,21 @@ class _AppLockGateState extends State<AppLockGate> {
     if (hash.isEmpty || _unlocked) return widget.child;
     return _LockView(
       expectedHash: hash,
+      biometricEnabled: AppScope.of(context).settings.biometricEnabled,
       onUnlocked: () => setState(() => _unlocked = true),
     );
   }
 }
 
 class _LockView extends StatefulWidget {
-  _LockView({required this.expectedHash, required this.onUnlocked});
+  _LockView({
+    required this.expectedHash,
+    required this.biometricEnabled,
+    required this.onUnlocked,
+  });
 
   final String expectedHash;
+  final bool biometricEnabled;
   final VoidCallback onUnlocked;
 
   @override
@@ -53,11 +60,40 @@ class _LockViewState extends State<_LockView> {
   final _focus = FocusNode();
   String? _error;
   bool _obscure = true;
+  bool _bioAvailable = false;
+  bool _bioBusy = false;
+  bool _bioTried = false;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _focus.requestFocus());
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _focus.requestFocus();
+      _prepareBiometric();
+    });
+  }
+
+  Future<void> _prepareBiometric() async {
+    final available = await BiometricService.available();
+    if (!mounted) return;
+    setState(() => _bioAvailable = available);
+    if (available && widget.biometricEnabled && !_bioTried) {
+      _bioTried = true;
+      await _unlockWithBiometric();
+    }
+  }
+
+  Future<void> _unlockWithBiometric() async {
+    if (!widget.biometricEnabled || _bioBusy) return;
+    setState(() => _bioBusy = true);
+    final verified = await BiometricService.authenticate(reason: '验证身份以解锁小金库');
+    if (!mounted) return;
+    setState(() => _bioBusy = false);
+    if (verified) {
+      widget.onUnlocked();
+    } else if (_error == null) {
+      setState(() => _error = '没有通过验证，也可以用密码解锁');
+    }
   }
 
   @override
@@ -148,9 +184,19 @@ class _LockViewState extends State<_LockView> {
                 ),
                 SizedBox(height: 14),
                 FilledButton(onPressed: _unlock, child: Text('解锁')),
+                if (_bioAvailable && widget.biometricEnabled) ...[
+                  SizedBox(height: 10),
+                  OutlinedButton.icon(
+                    onPressed: _bioBusy ? null : _unlockWithBiometric,
+                    icon: Icon(Icons.fingerprint_rounded),
+                    label: Text('用指纹 / 面容解锁'),
+                  ),
+                ],
                 SizedBox(height: 16),
                 Text(
-                  '密码只保存在这台手机上',
+                  widget.biometricEnabled && _bioAvailable
+                      ? '密码和生物识别信息只在本机使用'
+                      : '密码只保存在这台手机上',
                   textAlign: TextAlign.center,
                   style: TextStyle(fontSize: 12, color: AppColors.hint),
                 ),

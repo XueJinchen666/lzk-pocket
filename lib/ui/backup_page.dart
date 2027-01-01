@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 
 import '../app_scope.dart';
+import '../core/format.dart';
 import '../core/theme.dart';
 import '../services/backup_service.dart';
 import 'widgets/soft_card.dart';
@@ -18,6 +19,14 @@ class BackupPage extends StatelessWidget {
       final text = JsonEncoder.withIndent('  ')
           .convert(store.exportBackup());
       await shareBackupFile(text);
+      await store.updateSettings(
+        store.settings.copyWith(
+          lastBackupAt: DateTime.now().toIso8601String(),
+        ),
+      );
+      messenger.showSnackBar(
+        const SnackBar(content: Text('备份文件已生成，记得把它保存到安全的地方')),
+      );
     } catch (e) {
       messenger.showSnackBar(
         SnackBar(content: Text('备份没有成功：$e')),
@@ -76,11 +85,26 @@ class BackupPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final settings = AppScope.of(context).settings;
+    final last = DateTime.tryParse(settings.lastBackupAt);
+    final backupLabel = last == null
+        ? '还没有备份过，建议现在导出一次'
+        : '上次备份：${dateTimeLabel(last)}';
     return Scaffold(
       appBar: AppBar(title: const Text('备份与恢复')),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 10, 20, 30),
         children: [
+          Text(
+            backupLabel,
+            style: TextStyle(
+              fontSize: 13,
+              color: last == null ? AppColors.orange : AppColors.hint,
+              height: 1.6,
+              fontWeight: last == null ? FontWeight.w600 : FontWeight.w400,
+            ),
+          ),
+          SizedBox(height: 6),
           Text(
             '小金库不会自动上传数据。换手机或重装前，可以手动备份成一个文件，妥善保存。',
             style: TextStyle(fontSize: 13, color: AppColors.hint, height: 1.6),

@@ -1,20 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 
 import '../app_info.dart';
 import '../app_scope.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
 import '../data/catalog.dart';
+import '../services/app_notifications.dart';
 import '../services/links.dart';
 import '../services/update_models.dart';
 import '../services/update_service.dart';
 import 'album_page.dart';
-import 'appearance_page.dart';
-import 'backup_page.dart';
-import 'categories_page.dart';
-import 'ledger_page.dart';
 import 'profile_page.dart';
-import 'recurring_page.dart';
 import 'security_page.dart';
 import 'widgets/dialogs.dart';
 import 'widgets/soft_card.dart';
@@ -104,6 +101,71 @@ class SettingsPage extends StatelessWidget {
         .showSnackBar(SnackBar(content: Text('数据已清空')));
   }
 
+  Future<void> _setNotify(
+    BuildContext context, {
+    bool? daily,
+    bool? record,
+  }) async {
+    final store = AppScope.of(context);
+    final settings = store.settings;
+    final wantDaily = daily ?? settings.dailyNotifyEnabled;
+    final wantRecord = record ?? settings.recordNotifyEnabled;
+    if (!kIsWeb && (daily == true || record == true)) {
+      final granted = await AppNotifications.requestPermission();
+      if (!granted) {
+        if (!context.mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text('需要通知权限'),
+            content: Text('请允许“小金库”发送通知，才能按时提醒你记账。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text('暂不开启'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  AppNotifications.openSettings();
+                },
+                child: Text('去设置'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
+    await store.updateSettings(
+      store.settings.copyWith(
+        dailyNotifyEnabled: wantDaily,
+        recordNotifyEnabled: wantRecord,
+      ),
+    );
+  }
+
+  Future<void> _editNotifyTime(BuildContext context) async {
+    final store = AppScope.of(context);
+    final current = store.settings.dailyNotifyMinutes;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (picked == null) return;
+    await store.updateSettings(
+      store.settings.copyWith(
+        dailyNotifyMinutes: picked.hour * 60 + picked.minute,
+      ),
+    );
+  }
+
+  String _timeLabel(int minutes) {
+    final h = (minutes ~/ 60).toString().padLeft(2, '0');
+    final m = (minutes % 60).toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
   void _showDataInfo(BuildContext context) {
     showDialog<void>(
       context: context,
@@ -163,67 +225,86 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          _GroupTitle('账本与工具'),
+          _GroupTitle('记账通知'),
           SoftCard(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
-                _SettingRow(
-                  icon: Icons.dark_mode_outlined,
-                  iconColor: AppColors.ink,
-                  title: '外观与显示',
-                  subtitle: '深色模式、主题颜色、字体和金额隐私遮罩',
-                  value: switch (settings.themeMode) {
-                    'dark' => '深色',
-                    'system' => '跟随系统',
-                    _ => '浅色',
-                  },
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => AppearancePage()),
-                  ),
+                _SwitchSettingRow(
+                  icon: Icons.wb_sunny_outlined,
+                  iconColor: AppColors.orange,
+                  title: '每日收支提醒',
+                  subtitle: '每天提醒一次昨天的总收入和总支出',
+                  value: settings.dailyNotifyEnabled,
+                  onChanged: (on) => _setNotify(context, daily: on),
+                ),
+                Divider(height: 1, indent: 46),
+                _SwitchSettingRow(
+                  icon: Icons.edit_note_rounded,
+                  iconColor: AppColors.primary,
+                  title: '每笔记账提醒',
+                  subtitle: '记完一笔后，立刻提醒刚刚的收入或支出',
+                  value: settings.recordNotifyEnabled,
+                  onChanged: (on) => _setNotify(context, record: on),
                 ),
                 Divider(height: 1, indent: 46),
                 _SettingRow(
-                  icon: Icons.menu_book_outlined,
+                  icon: Icons.schedule_rounded,
                   iconColor: AppColors.ink,
-                  title: '账本管理',
-                  subtitle: '分开记不同账本，记录和目标互不影响',
-                  value: store.currentBookName,
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => LedgerPage()),
+                  title: '每日提醒时间',
+                  subtitle: '只在打开“每日收支提醒”后生效',
+                  value: _timeLabel(settings.dailyNotifyMinutes),
+                  onTap: () => _editNotifyTime(context),
+                ),
+              ],
+            ),
+          ),
+          _GroupTitle('我的卡片'),
+          SoftCard(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: Column(
+              children: [
+                _SwitchSettingRow(
+                  icon: Icons.account_balance_wallet_outlined,
+                  iconColor: AppColors.primary,
+                  title: '本月收支卡片',
+                  subtitle: '在“我的”顶部显示本月收入、支出和结余',
+                  value: settings.showCardOverview,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(showCardOverview: on),
                   ),
                 ),
                 Divider(height: 1, indent: 46),
-                _SettingRow(
-                  icon: Icons.category_outlined,
-                  iconColor: AppColors.ink,
-                  title: '分类管理',
-                  subtitle: '添加或删除自己的收支分类',
-                  value: '${store.customCategories.length} 个',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => CategoriesPage()),
+                _SwitchSettingRow(
+                  icon: Icons.route_outlined,
+                  iconColor: AppColors.green,
+                  title: '记账足迹卡片',
+                  subtitle: '显示连续记账天数和今年的记账天数',
+                  value: settings.showCardFootprint,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(showCardFootprint: on),
                   ),
                 ),
                 Divider(height: 1, indent: 46),
-                _SettingRow(
-                  icon: Icons.event_repeat_rounded,
-                  iconColor: AppColors.ink,
-                  title: '周期记账',
-                  subtitle: '房租、话费、会员订阅到期自动记一笔',
-                  value: '${store.recurringRules.length} 条',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => RecurringPage()),
+                _SwitchSettingRow(
+                  icon: Icons.savings_outlined,
+                  iconColor: AppColors.amber,
+                  title: '存钱目标卡片',
+                  subtitle: '显示正在进行的存钱目标和最近的进度',
+                  value: settings.showCardGoal,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(showCardGoal: on),
                   ),
                 ),
                 Divider(height: 1, indent: 46),
-                _SettingRow(
-                  icon: Icons.backup_outlined,
-                  iconColor: AppColors.ink,
-                  title: '备份与恢复',
-                  subtitle: '手动导出本地备份，换手机时再恢复',
-                  value: 'JSON',
-                  onTap: () => Navigator.of(context).push(
-                    MaterialPageRoute<void>(builder: (_) => BackupPage()),
+                _SwitchSettingRow(
+                  icon: Icons.pie_chart_outline_rounded,
+                  iconColor: AppColors.purple,
+                  title: '本月花得最多卡片',
+                  subtitle: '显示这个月花钱最多的一个分类',
+                  value: settings.showCardTopCategory,
+                  onChanged: (on) => store.updateSettings(
+                    store.settings.copyWith(showCardTopCategory: on),
                   ),
                 ),
               ],

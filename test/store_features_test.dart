@@ -149,4 +149,25 @@ void main() {
     expect(store.records.single.photoBase64, 'aGVsbG8=');
     expect(store.records.single.location, '地铁站');
   });
+
+  test('删除的流水进入回收站，可以恢复或彻底删除', () async {
+    final record = await store.addRecord(
+      type: RecordType.expense,
+      amount: 18,
+      category: '交通',
+      note: '公交',
+    );
+    await store.deleteRecord(record.id);
+    expect(store.records, isEmpty);
+    expect(store.trashRecords.single.record.note, '公交');
+
+    expect(await store.restoreRecord(record.id), isTrue);
+    expect(store.records.single.note, '公交');
+    expect(store.trashRecords, isEmpty);
+
+    await store.deleteRecord(record.id);
+    await store.deleteForever(record.id);
+    expect(store.trashRecords, isEmpty);
+    expect(await store.restoreRecord(record.id), isFalse);
+  });
 }

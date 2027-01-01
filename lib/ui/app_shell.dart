@@ -5,6 +5,7 @@ import 'package:liquid_glass_widgets/liquid_glass_widgets.dart';
 import '../app_info.dart';
 import '../app_scope.dart';
 import '../core/theme.dart';
+import '../services/app_notifications.dart';
 import '../services/update_service.dart';
 import 'goals_page.dart';
 import 'home_page.dart';
@@ -84,7 +85,9 @@ class _AppShellState extends State<AppShell> {
   }
 
   Future<void> _addRecord() async {
-    await showAddRecordSheet(context);
+    final record = await showAddRecordSheet(context);
+    if (record == null || !mounted) return;
+    await AppNotifications.notifyRecord(AppScope.of(context), record);
   }
 
   Future<void> _openSettings() async {

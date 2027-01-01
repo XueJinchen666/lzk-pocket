@@ -17,6 +17,7 @@ class ProfileEditPage extends StatefulWidget {
 
 class _ProfileEditPageState extends State<ProfileEditPage> {
   late final TextEditingController _name;
+  late final TextEditingController _signature;
   String _avatar = '';
   bool _picking = false;
   bool _loaded = false;
@@ -25,6 +26,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
   void initState() {
     super.initState();
     _name = TextEditingController();
+    _signature = TextEditingController();
   }
 
   @override
@@ -34,12 +36,14 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
     _loaded = true;
     final settings = AppScope.of(context).settings;
     _name.text = settings.displayName;
+    _signature.text = settings.signature;
     _avatar = settings.avatarBase64;
   }
 
   @override
   void dispose() {
     _name.dispose();
+    _signature.dispose();
     super.dispose();
   }
 
@@ -80,6 +84,7 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
       store.settings.copyWith(
         displayName: _name.text.trim(),
         avatarBase64: _avatar,
+        signature: _signature.text.trim(),
       ),
     );
     if (!mounted) return;
@@ -162,9 +167,28 @@ class _ProfileEditPageState extends State<ProfileEditPage> {
               prefixIcon: Icon(Icons.person_outline_rounded, size: 20),
             ),
           ),
+          SizedBox(height: 18),
+          Text(
+            '个人签名',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppColors.ink,
+            ),
+          ),
+          SizedBox(height: 8),
+          TextField(
+            controller: _signature,
+            maxLength: 30,
+            textInputAction: TextInputAction.done,
+            decoration: InputDecoration(
+              hintText: '写一句话，会显示在分享卡片上',
+              prefixIcon: Icon(Icons.draw_outlined, size: 20),
+            ),
+          ),
           SizedBox(height: 12),
           Text(
-            '名字和头像只保存在这台手机上，不会上传到任何地方。',
+            '名字、头像和签名只保存在这台手机上，不会上传到任何地方。',
             style: TextStyle(fontSize: 12, color: AppColors.hint, height: 1.5),
           ),
           SizedBox(height: 28),

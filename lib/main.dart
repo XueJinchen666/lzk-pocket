@@ -8,6 +8,7 @@ import 'app_scope.dart';
 import 'core/format.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
+import 'services/app_notifications.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_page.dart';
 
@@ -41,10 +42,26 @@ class PocketApp extends StatefulWidget {
 }
 
 class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
+  String _notifySignature = '';
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    widget.store.addListener(_syncNotifications);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _syncNotifications());
+  }
+
+  /// 每日汇总、开关、时间任一变化时才和原生同步，避免无意义地跨通道调用。
+  void _syncNotifications() {
+    final settings = widget.store.settings;
+    final signature =
+        '${settings.dailyNotifyEnabled}|${settings.recordNotifyEnabled}|'
+        '${settings.dailyNotifyMinutes}|${settings.privacyMode}|'
+        '${widget.store.dailyTotals}';
+    if (signature == _notifySignature) return;
+    _notifySignature = signature;
+    AppNotifications.sync(widget.store);
   }
 
   @override
@@ -55,6 +72,7 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    widget.store.removeListener(_syncNotifications);
     super.dispose();
   }
 

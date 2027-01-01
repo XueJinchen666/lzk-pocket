@@ -16,8 +16,8 @@ import 'common.dart';
 import 'dialogs.dart';
 
 /// 记一笔弹窗：收入/支出、金额、分类、备注，时间自动记录。
-Future<bool?> showAddRecordSheet(BuildContext context) {
-  return showModalBottomSheet<bool>(
+Future<MoneyRecord?> showAddRecordSheet(BuildContext context) {
+  return showModalBottomSheet<MoneyRecord>(
     context: context,
     isScrollControlled: true,
     builder: (_) => _AddRecordSheet(),
@@ -148,7 +148,7 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
       }
     }
     if (!mounted) return;
-    await store.addRecord(
+    final record = await store.addRecord(
       type: _type,
       amount: value,
       category: _category,
@@ -158,7 +158,7 @@ class _AddRecordSheetState extends State<_AddRecordSheet> {
       location: _locationController.text.trim(),
     );
     if (!mounted) return;
-    Navigator.of(context).pop(true);
+    Navigator.of(context).pop(record);
   }
 
   @override
