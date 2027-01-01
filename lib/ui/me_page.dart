@@ -19,7 +19,7 @@ import 'widgets/common.dart';
 import 'widgets/soft_card.dart';
 import 'widgets/user_avatar.dart';
 
-/// 「我的」页：个人资料、可开关的四张卡片，以及账本工具和回忆入口。
+/// 「我的」页：个人资料、四张常驻概览卡片，以及账本工具和回忆入口。
 class MePage extends StatelessWidget {
   MePage({super.key});
 
@@ -33,10 +33,6 @@ class MePage extends StatelessWidget {
     final settings = store.settings;
     final name = settings.displayName.trim();
     final signature = settings.signature.trim();
-    final hasCards = settings.showCardOverview ||
-        settings.showCardFootprint ||
-        settings.showCardGoal ||
-        settings.showCardTopCategory;
     final themeLabel = switch (settings.themeMode) {
       'dark' => '深色',
       'system' => '跟随系统',
@@ -106,39 +102,23 @@ class MePage extends StatelessWidget {
                 ),
               ),
             ),
-            if (hasCards) ...[
-              Padding(
-                padding: EdgeInsets.fromLTRB(24, 26, 24, 10),
-                child: Text(
-                  '我的卡片',
-                  style: TextStyle(
-                    fontSize: 17,
-                    fontWeight: FontWeight.w700,
-                    color: AppColors.ink,
-                  ),
-                ),
-              ),
-              if (settings.showCardOverview)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: _OverviewCard(store: store),
-                ),
-              if (settings.showCardFootprint)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: _FootprintCard(store: store),
-                ),
-              if (settings.showCardGoal)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: _GoalCard(store: store),
-                ),
-              if (settings.showCardTopCategory)
-                Padding(
-                  padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
-                  child: _TopCategoryCard(store: store),
-                ),
-            ],
+            SizedBox(height: 22),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: _OverviewCard(store: store),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: _FootprintCard(store: store),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: _GoalCard(store: store),
+            ),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 12),
+              child: _TopCategoryCard(store: store),
+            ),
             _GroupTitle('账本与工具'),
             _MenuGroup(
               children: [

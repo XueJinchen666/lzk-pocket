@@ -205,7 +205,6 @@ class AppearancePage extends StatelessWidget {
           SoftCard(
             child: ListTile(
               contentPadding: EdgeInsets.zero,
-              enabled: s.enableTheme,
               leading: CircleAvatar(
                 backgroundColor:
                     s.themeSeed == 0 ? AppColors.primary : Color(s.themeSeed),
@@ -213,16 +212,14 @@ class AppearancePage extends StatelessWidget {
               ),
               title: const Text('选择主题色'),
               subtitle: Text(
-                s.enableTheme
-                    ? '也可以从图片里提取颜色'
-                    : '先在设置里打开“主题颜色”开关',
+                '也可以从图片里提取颜色',
                 style: TextStyle(fontSize: 11.5, color: AppColors.hint),
               ),
               trailing: Icon(
                 Icons.chevron_right_rounded,
-                color: s.enableTheme ? AppColors.ink : AppColors.hint,
+                color: AppColors.ink,
               ),
-              onTap: s.enableTheme ? () => _pickColor(context) : null,
+              onTap: () => _pickColor(context),
             ),
           ),
           const SizedBox(height: 18),
@@ -247,7 +244,7 @@ class AppearancePage extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w500,
-                          color: s.enableFont ? AppColors.ink : AppColors.hint,
+                          color: AppColors.ink,
                         ),
                       ),
                     ),
@@ -262,11 +259,9 @@ class AppearancePage extends StatelessWidget {
                   min: 0.85,
                   max: 1.35,
                   divisions: 10,
-                  onChanged: s.enableFont
-                      ? (v) => store.updateSettings(
-                          store.settings.copyWith(fontScale: v),
-                        )
-                      : null,
+                  onChanged: (v) => store.updateSettings(
+                    store.settings.copyWith(fontScale: v),
+                  ),
                 ),
                 const SizedBox(height: 4),
                 Wrap(
@@ -280,21 +275,12 @@ class AppearancePage extends StatelessWidget {
                       ChoiceChip(
                         label: Text(item.$2),
                         selected: s.fontFamily == item.$1,
-                        onSelected: s.enableFont
-                            ? (_) => store.updateSettings(
-                                store.settings.copyWith(fontFamily: item.$1),
-                              )
-                            : null,
+                        onSelected: (_) => store.updateSettings(
+                          store.settings.copyWith(fontFamily: item.$1),
+                        ),
                       ),
                   ],
                 ),
-                if (!s.enableFont) ...[
-                  const SizedBox(height: 8),
-                  Text(
-                    '先在设置里打开“字体设置”开关',
-                    style: TextStyle(fontSize: 11.5, color: AppColors.hint),
-                  ),
-                ],
               ],
             ),
           ),

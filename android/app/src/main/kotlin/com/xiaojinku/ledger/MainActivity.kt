@@ -26,6 +26,28 @@ class MainActivity : FlutterFragmentActivity() {
         NotificationHelper.ensureChannels(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, linkChannelName)
             .setMethodCallHandler { call, result ->
+                if (call.method == "openFeedback") {
+                    val email = call.argument<String>("email")?.trim().orEmpty()
+                    val subject = call.argument<String>("subject").orEmpty()
+                    val body = call.argument<String>("body").orEmpty()
+                    if (email.isEmpty() || !email.contains('@')) {
+                        result.error("BAD_EMAIL", "Feedback email is missing.", null)
+                        return@setMethodCallHandler
+                    }
+                    try {
+                        val intent = Intent(Intent.ACTION_SENDTO).apply {
+                            data = Uri.parse("mailto:")
+                            putExtra(Intent.EXTRA_EMAIL, arrayOf(email))
+                            putExtra(Intent.EXTRA_SUBJECT, subject)
+                            putExtra(Intent.EXTRA_TEXT, body)
+                        }
+                        startActivity(Intent.createChooser(intent, "选择邮件应用"))
+                        result.success(true)
+                    } catch (error: Exception) {
+                        result.success(false)
+                    }
+                    return@setMethodCallHandler
+                }
                 if (call.method != "open") { result.notImplemented(); return@setMethodCallHandler }
                 val url = call.argument<String>("url")?.trim()
                 if (url == null || !(url.startsWith("https://") || url.startsWith("http://"))) {
@@ -86,6 +108,22 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(shown)
                     }
                     else -> result.notImplemented()
+                }
+            }
+
+        // Flutter 每次打开或数据变化时，把一份 JSON 快照交给桌面小组件。
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.xiaojinku.ledger/widget")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "sync") {
+                    result.notImplemented()
+                    return@setMethodCallHandler
+                }
+                val json = call.arguments as? String ?: ""
+                try {
+                    LedgerWidgetProvider.saveSnapshot(this, json)
+                    result.success(true)
+                } catch (_: Exception) {
+                    result.success(false)
                 }
             }
     }

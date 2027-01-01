@@ -5,12 +5,15 @@ import '../app_info.dart';
 import '../app_scope.dart';
 import '../core/format.dart';
 import '../core/theme.dart';
+import '../core/widget_snapshot.dart';
 import '../data/catalog.dart';
 import '../services/app_notifications.dart';
 import '../services/links.dart';
 import '../services/update_models.dart';
 import '../services/update_service.dart';
 import 'album_page.dart';
+import 'appearance_page.dart';
+import 'feedback_page.dart';
 import 'profile_page.dart';
 import 'security_page.dart';
 import 'widgets/dialogs.dart';
@@ -101,69 +104,126 @@ class SettingsPage extends StatelessWidget {
         .showSnackBar(SnackBar(content: Text('数据已清空')));
   }
 
-  Future<void> _setNotify(
-    BuildContext context, {
-    bool? daily,
-    bool? record,
-  }) async {
-    final store = AppScope.of(context);
-    final settings = store.settings;
-    final wantDaily = daily ?? settings.dailyNotifyEnabled;
-    final wantRecord = record ?? settings.recordNotifyEnabled;
-    if (!kIsWeb && (daily == true || record == true)) {
-      final granted = await AppNotifications.requestPermission();
-      if (!granted) {
-        if (!context.mounted) return;
-        await showDialog<void>(
-          context: context,
-          builder: (dialogContext) => AlertDialog(
-            title: Text('需要通知权限'),
-            content: Text('请允许“小金库”发送通知，才能按时提醒你记账。'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.of(dialogContext).pop(),
-                child: Text('暂不开启'),
-              ),
-              TextButton(
-                onPressed: () {
-                  Navigator.of(dialogContext).pop();
-                  AppNotifications.openSettings();
-                },
-                child: Text('去设置'),
-              ),
-            ],
-          ),
-        );
-        return;
-      }
-    }
-    await store.updateSettings(
-      store.settings.copyWith(
-        dailyNotifyEnabled: wantDaily,
-        recordNotifyEnabled: wantRecord,
-      ),
-    );
-  }
-
-  Future<void> _editNotifyTime(BuildContext context) async {
-    final store = AppScope.of(context);
-    final current = store.settings.dailyNotifyMinutes;
-    final picked = await showTimePicker(
-      context: context,
-      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
-    );
-    if (picked == null) return;
-    await store.updateSettings(
-      store.settings.copyWith(
-        dailyNotifyMinutes: picked.hour * 60 + picked.minute,
-      ),
-    );
+  String _notifySummary(int daily, int record, int minutes) {
+    if (daily > 0 && record > 0) return '全部开启';
+    if (daily > 0) return '每天 ${_timeLabel(minutes)}';
+    if (record > 0) return '每笔开启';
+    return '未开启';
   }
 
   String _timeLabel(int minutes) {
     final h = (minutes ~/ 60).toString().padLeft(2, '0');
     final m = (minutes % 60).toString().padLeft(2, '0');
     return '$h:$m';
+  }
+
+  Future<void> _openNotifySheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (_) => const _NotifySheet(),
+    );
+  }
+
+  Future<void> _openUpdateSheet(BuildContext context) {
+    return showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      builder: (sheetContext) => StatefulBuilder(
+        builder: (ctx, setSheet) {
+          final store = AppScope.of(ctx);
+          final settings = store.settings;
+          final repo =
+              settings.updateUrl.trim().isEmpty ? '已内置' : '已自定义';
+          return SafeArea(
+            child: Padding(
+              padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '软件更新',
+                    style: TextStyle(
+                      fontSize: 19,
+                      fontWeight: FontWeight.w700,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  SizedBox(height: 4),
+                  Text(
+                    '需要时来点一下，或者让它每次打开时悄悄帮你看看',
+                    style: TextStyle(fontSize: 12.5, color: AppColors.hint),
+                  ),
+                  SizedBox(height: 10),
+                  _SettingRow(
+                    icon: Icons.system_update_alt_rounded,
+                    iconColor: AppColors.primary,
+                    title: '检查更新',
+                    subtitle: '查找并安装新版 APK',
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _checkUpdate(context);
+                    },
+                  ),
+                  Divider(height: 1, indent: 46),
+                  _SwitchSettingRow(
+                    icon: Icons.sync_rounded,
+                    iconColor: AppColors.primary,
+                    title: '自动检查更新',
+                    subtitle: '每次打开时在后台检查，可随时关闭',
+                    value: settings.autoCheckUpdate,
+                    onChanged: (on) async {
+                      await store.updateSettings(
+                        store.settings.copyWith(autoCheckUpdate: on),
+                      );
+                      setSheet(() {});
+                    },
+                  ),
+                  Divider(height: 1, indent: 46),
+                  _SettingRow(
+                    icon: Icons.link_rounded,
+                    iconColor: AppColors.inkSoft,
+                    title: '更新仓库',
+                    subtitle: '默认使用内置的 GitHub 仓库',
+                    value: repo,
+                    onTap: () {
+                      Navigator.of(sheetContext).pop();
+                      _editRepository(context);
+                    },
+                  ),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _pickWidgetStyle(BuildContext context) async {
+    final store = AppScope.of(context);
+    final current = store.settings.desktopWidgetStyle;
+    final picked = await showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => _WidgetStyleSheet(current: current),
+    );
+    if (picked == null || !context.mounted) return;
+    await store.updateSettings(
+      store.settings.copyWith(desktopWidgetStyle: picked),
+    );
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('桌面卡片已换成「${widgetStyleNames[picked]}」')),
+    );
+  }
+
+  Future<void> _openFeedback(BuildContext context) {
+    return Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => FeedbackPage()),
+    );
   }
 
   void _showDataInfo(BuildContext context) {
@@ -188,7 +248,11 @@ class SettingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final store = AppScope.of(context);
     final settings = store.settings;
-    final repo = settings.updateUrl.trim().isEmpty ? '已内置' : '已自定义';
+    final themeLabel = switch (settings.themeMode) {
+      'dark' => '深色',
+      'system' => '跟随系统',
+      _ => '浅色',
+    };
 
     return Scaffold(
       appBar: AppBar(title: Text('设置')),
@@ -225,89 +289,47 @@ class SettingsPage extends StatelessWidget {
               ],
             ),
           ),
-          _GroupTitle('记账通知'),
+          _GroupTitle('桌面与显示'),
           SoftCard(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
-                _SwitchSettingRow(
-                  icon: Icons.wb_sunny_outlined,
-                  iconColor: AppColors.orange,
-                  title: '每日收支提醒',
-                  subtitle: '每天提醒一次昨天的总收入和总支出',
-                  value: settings.dailyNotifyEnabled,
-                  onChanged: (on) => _setNotify(context, daily: on),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.edit_note_rounded,
+                _SettingRow(
+                  icon: Icons.widgets_outlined,
                   iconColor: AppColors.primary,
-                  title: '每笔记账提醒',
-                  subtitle: '记完一笔后，立刻提醒刚刚的收入或支出',
-                  value: settings.recordNotifyEnabled,
-                  onChanged: (on) => _setNotify(context, record: on),
+                  title: '桌面卡片',
+                  subtitle: '把余额、月报、目标或预算放到手机桌面',
+                  value: widgetStyleNames[settings.desktopWidgetStyle],
+                  onTap: () => _pickWidgetStyle(context),
                 ),
                 Divider(height: 1, indent: 46),
                 _SettingRow(
-                  icon: Icons.schedule_rounded,
+                  icon: Icons.dark_mode_outlined,
                   iconColor: AppColors.ink,
-                  title: '每日提醒时间',
-                  subtitle: '只在打开“每日收支提醒”后生效',
-                  value: _timeLabel(settings.dailyNotifyMinutes),
-                  onTap: () => _editNotifyTime(context),
+                  title: '外观与显示',
+                  subtitle: '深色模式、主题颜色、字体和金额隐私遮罩',
+                  value: themeLabel,
+                  onTap: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(builder: (_) => AppearancePage()),
+                  ),
                 ),
               ],
             ),
           ),
-          _GroupTitle('我的卡片'),
+          _GroupTitle('记账通知'),
           SoftCard(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            child: Column(
-              children: [
-                _SwitchSettingRow(
-                  icon: Icons.account_balance_wallet_outlined,
-                  iconColor: AppColors.primary,
-                  title: '本月收支卡片',
-                  subtitle: '在“我的”顶部显示本月收入、支出和结余',
-                  value: settings.showCardOverview,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(showCardOverview: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.route_outlined,
-                  iconColor: AppColors.green,
-                  title: '记账足迹卡片',
-                  subtitle: '显示连续记账天数和今年的记账天数',
-                  value: settings.showCardFootprint,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(showCardFootprint: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.savings_outlined,
-                  iconColor: AppColors.amber,
-                  title: '存钱目标卡片',
-                  subtitle: '显示正在进行的存钱目标和最近的进度',
-                  value: settings.showCardGoal,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(showCardGoal: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.pie_chart_outline_rounded,
-                  iconColor: AppColors.purple,
-                  title: '本月花得最多卡片',
-                  subtitle: '显示这个月花钱最多的一个分类',
-                  value: settings.showCardTopCategory,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(showCardTopCategory: on),
-                  ),
-                ),
-              ],
+            child: _SettingRow(
+              icon: Icons.notifications_none_rounded,
+              iconColor: AppColors.orange,
+              title: '记账通知',
+              subtitle: '每日收支提醒、每笔记账提醒和提醒时间',
+              value: _notifySummary(
+                settings.dailyNotifyEnabled ? 1 : 0,
+                settings.recordNotifyEnabled ? 1 : 0,
+                settings.dailyNotifyMinutes,
+              ),
+              onTap: () => _openNotifySheet(context),
             ),
           ),
           _GroupTitle('个人与安全'),
@@ -359,112 +381,53 @@ class SettingsPage extends StatelessWidget {
           _GroupTitle('记账辅助'),
           SoftCard(
             padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            child: _SwitchSettingRow(
-              icon: Icons.document_scanner_outlined,
-              iconColor: AppColors.ink,
-              title: '拍照识别金额',
-              subtitle: '拍小票或选图后，自动识别消费金额和备注',
-              value: settings.receiptScanEnabled,
-              onChanged: (on) => store.updateSettings(
-                store.settings.copyWith(receiptScanEnabled: on),
-              ),
-            ),
-          ),
-          _GroupTitle('软件更新'),
-          SoftCard(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
             child: Column(
               children: [
-                _SettingRow(
-                  icon: Icons.system_update_alt_rounded,
-                  iconColor: AppColors.primary,
-                  title: '检查更新',
-                  subtitle: '查找并安装新版 APK',
-                  onTap: () => _checkUpdate(context),
-                ),
-                Divider(height: 1, indent: 46),
                 _SwitchSettingRow(
-                  icon: Icons.sync_rounded,
-                  iconColor: AppColors.primary,
-                  title: '自动检查更新',
-                  subtitle: '每次打开时在后台检查，可随时关闭',
-                  value: settings.autoCheckUpdate,
+                  icon: Icons.document_scanner_outlined,
+                  iconColor: AppColors.ink,
+                  title: '拍照识别金额',
+                  subtitle: '拍小票或选图后，自动识别消费金额和备注',
+                  value: settings.receiptScanEnabled,
                   onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(autoCheckUpdate: on),
+                    store.settings.copyWith(receiptScanEnabled: on),
                   ),
                 ),
                 Divider(height: 1, indent: 46),
-                _SettingRow(
-                  icon: Icons.link_rounded,
-                  iconColor: AppColors.inkSoft,
-                  title: '更新仓库',
-                  subtitle: '默认使用内置的 GitHub 仓库',
-                  value: repo,
-                  onTap: () => _editRepository(context),
-                ),
-              ],
-            ),
-          ),
-          _GroupTitle('功能开关（默认关闭）'),
-          SoftCard(
-            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
-            child: Column(
-              children: [
                 _SwitchSettingRow(
                   icon: Icons.map_outlined,
                   iconColor: AppColors.ink,
                   title: '地图导航',
-                  subtitle: '记账时可以写地点，并在记录详情里打开地图导航',
+                  subtitle: '记账时可以写地点，记录详情里能打开地图',
                   value: settings.enableMap,
                   onChanged: (on) => store.updateSettings(
                     store.settings.copyWith(enableMap: on),
                   ),
                 ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.table_chart_outlined,
-                  iconColor: AppColors.ink,
-                  title: '数据导出 Excel',
-                  subtitle: '在“统计”页按日期区间导出表格',
-                  value: settings.enableExcel,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(enableExcel: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.picture_as_pdf_outlined,
-                  iconColor: AppColors.ink,
-                  title: '导出账单 PDF',
-                  subtitle: '在“统计”页按日期区间导出 PDF 账单',
-                  value: settings.enablePdf,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(enablePdf: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.palette_outlined,
-                  iconColor: AppColors.ink,
-                  title: '主题颜色',
-                  subtitle: '开启后可在“外观与显示”里选择主题色，或从图片提取颜色',
-                  value: settings.enableTheme,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(enableTheme: on),
-                  ),
-                ),
-                Divider(height: 1, indent: 46),
-                _SwitchSettingRow(
-                  icon: Icons.format_size_rounded,
-                  iconColor: AppColors.ink,
-                  title: '字体设置',
-                  subtitle: '开启后可在“外观与显示”里调整全局字体',
-                  value: settings.enableFont,
-                  onChanged: (on) => store.updateSettings(
-                    store.settings.copyWith(enableFont: on),
-                  ),
-                ),
               ],
+            ),
+          ),
+          _GroupTitle('软件更新'),
+          SoftCard(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: _SettingRow(
+              icon: Icons.system_update_alt_rounded,
+              iconColor: AppColors.primary,
+              title: '软件更新',
+              subtitle: '检查更新、自动检查和仓库地址',
+              value: settings.autoCheckUpdate ? '自动检查' : '手动',
+              onTap: () => _openUpdateSheet(context),
+            ),
+          ),
+          _GroupTitle('帮助与反馈'),
+          SoftCard(
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 2),
+            child: _SettingRow(
+              icon: Icons.chat_bubble_outline_rounded,
+              iconColor: AppColors.primary,
+              title: '反馈与建议',
+              subtitle: '遇到问题，或者希望加点什么，都可以告诉我们',
+              onTap: () => _openFeedback(context),
             ),
           ),
           _GroupTitle('数据'),
@@ -1118,6 +1081,278 @@ class _UpdateDialogState extends State<_UpdateDialog> {
           ),
         ],
       },
+    );
+  }
+}
+
+/// 记账通知：每日收支提醒、每笔提醒和提醒时间。
+class _NotifySheet extends StatelessWidget {
+  const _NotifySheet();
+
+  String _timeLabel(int minutes) {
+    final h = (minutes ~/ 60).toString().padLeft(2, '0');
+    final m = (minutes % 60).toString().padLeft(2, '0');
+    return '$h:$m';
+  }
+
+  Future<void> _toggle(
+    BuildContext context, {
+    bool? daily,
+    bool? record,
+  }) async {
+    final store = AppScope.of(context);
+    final settings = store.settings;
+    final wantDaily = daily ?? settings.dailyNotifyEnabled;
+    final wantRecord = record ?? settings.recordNotifyEnabled;
+    if (!kIsWeb && (daily == true || record == true)) {
+      final granted = await AppNotifications.requestPermission();
+      if (!granted) {
+        if (!context.mounted) return;
+        await showDialog<void>(
+          context: context,
+          builder: (dialogContext) => AlertDialog(
+            title: Text('需要通知权限'),
+            content: Text('请允许“小金库”发送通知，才能按时提醒你记账。'),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(dialogContext).pop(),
+                child: Text('暂不开启'),
+              ),
+              TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  AppNotifications.openSettings();
+                },
+                child: Text('去设置'),
+              ),
+            ],
+          ),
+        );
+        return;
+      }
+    }
+    if (!context.mounted) return;
+    await store.updateSettings(
+      store.settings.copyWith(
+        dailyNotifyEnabled: wantDaily,
+        recordNotifyEnabled: wantRecord,
+      ),
+    );
+  }
+
+  Future<void> _pickTime(BuildContext context) async {
+    final store = AppScope.of(context);
+    final current = store.settings.dailyNotifyMinutes;
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: TimeOfDay(hour: current ~/ 60, minute: current % 60),
+    );
+    if (picked == null || !context.mounted) return;
+    await store.updateSettings(
+      store.settings.copyWith(
+        dailyNotifyMinutes: picked.hour * 60 + picked.minute,
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final store = AppScope.of(context);
+    final settings = store.settings;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 28),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '记账通知',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '让它在合适的时候，轻轻提醒你一下',
+              style: TextStyle(fontSize: 12.5, color: AppColors.hint),
+            ),
+            SizedBox(height: 10),
+            _SwitchSettingRow(
+              icon: Icons.wb_sunny_outlined,
+              iconColor: AppColors.orange,
+              title: '每日收支提醒',
+              subtitle: '每天提醒一次昨天的总收入和总支出',
+              value: settings.dailyNotifyEnabled,
+              onChanged: (on) => _toggle(context, daily: on),
+            ),
+            Divider(height: 1, indent: 46),
+            _SwitchSettingRow(
+              icon: Icons.edit_note_rounded,
+              iconColor: AppColors.ink,
+              title: '每笔记账提醒',
+              subtitle: '记完一笔后，立刻提醒刚刚的收入或支出',
+              value: settings.recordNotifyEnabled,
+              onChanged: (on) => _toggle(context, record: on),
+            ),
+            Divider(height: 1, indent: 46),
+            _SettingRow(
+              icon: Icons.schedule_rounded,
+              iconColor: AppColors.inkSoft,
+              title: '每日提醒时间',
+              subtitle: '只在打开“每日收支提醒”后生效',
+              value: _timeLabel(settings.dailyNotifyMinutes),
+              onTap: settings.dailyNotifyEnabled
+                  ? () => _pickTime(context)
+                  : null,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// 桌面小组件样式选择。
+class _WidgetStyleSheet extends StatelessWidget {
+  _WidgetStyleSheet({required this.current});
+
+  final int current;
+
+  static const _backgrounds = [
+    Color(0xFF1C1D1F),
+    Color(0xFFFFFFFF),
+    Color(0xFF294D44),
+    Color(0xFFF2E6D8),
+  ];
+
+  static const _foregrounds = [
+    Color(0xFFF3EFE6),
+    Color(0xFF1B1C1E),
+    Color(0xFFF7F4EC),
+    Color(0xFF2B2620),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(20, 0, 20, 24),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '桌面卡片',
+              style: TextStyle(
+                fontSize: 19,
+                fontWeight: FontWeight.w700,
+                color: AppColors.ink,
+              ),
+            ),
+            SizedBox(height: 4),
+            Text(
+              '长按桌面空白处 → 添加小部件 → 小金库，选好后回这里挑样式',
+              style: TextStyle(fontSize: 12.5, color: AppColors.hint),
+            ),
+            SizedBox(height: 14),
+            for (var i = 0; i < widgetStyleNames.length; i++) ...[
+              _styleOption(context, i),
+              if (i < widgetStyleNames.length - 1) SizedBox(height: 8),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _styleOption(BuildContext context, int index) {
+    final selected = current == index;
+    final bg = _backgrounds[index];
+    final fg = _foregrounds[index];
+    return InkWell(
+      borderRadius: BorderRadius.circular(16),
+      onTap: () => Navigator.of(context).pop(index),
+      child: Container(
+        padding: EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceAlt,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? AppColors.primary : Colors.transparent,
+            width: 1.5,
+          ),
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 84,
+              height: 54,
+              padding: EdgeInsets.all(9),
+              decoration: BoxDecoration(
+                color: bg,
+                borderRadius: BorderRadius.circular(13),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    '小金库',
+                    style: TextStyle(fontSize: 8, color: fg.withValues(alpha: 0.7)),
+                  ),
+                  Container(
+                    width: 48,
+                    height: 7,
+                    decoration: BoxDecoration(
+                      color: fg.withValues(alpha: 0.85),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                  Container(
+                    width: 32,
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: fg.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(3),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widgetStyleNames[index],
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: AppColors.ink,
+                    ),
+                  ),
+                  SizedBox(height: 3),
+                  Text(
+                    widgetStyleDescriptions[index],
+                    style: TextStyle(fontSize: 11.5, color: AppColors.hint),
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              selected
+                  ? Icons.check_circle_rounded
+                  : Icons.circle_outlined,
+              size: 21,
+              color: selected ? AppColors.primary : AppColors.hint,
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

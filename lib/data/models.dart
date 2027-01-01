@@ -174,11 +174,9 @@ class AppSettings {
     this.dailyNotifyEnabled = false,
     this.recordNotifyEnabled = false,
     this.dailyNotifyMinutes = 480,
-    this.showCardOverview = true,
-    this.showCardFootprint = true,
-    this.showCardGoal = true,
-    this.showCardTopCategory = true,
     this.biometricEnabled = false,
+    this.desktopWidgetStyle = 0,
+    this.feedbackEmail = '',
   });
 
   final double weeklyBudget;
@@ -211,11 +209,11 @@ class AppSettings {
   final bool recordNotifyEnabled;
   /// 每日提醒时间，从 0 点开始的分钟数。
   final int dailyNotifyMinutes;
-  final bool showCardOverview;
-  final bool showCardFootprint;
-  final bool showCardGoal;
-  final bool showCardTopCategory;
   final bool biometricEnabled;
+  /// 桌面小部件样式：0 墨黑·余额 / 1 留白·月报 / 2 森绿·目标 / 3 奶油·预算。
+  final int desktopWidgetStyle;
+  /// 反馈接收邮箱（由开发者在自己的设备上填写一次）。
+  final String feedbackEmail;
 
   AppSettings copyWith({
     double? weeklyBudget,
@@ -244,11 +242,9 @@ class AppSettings {
     bool? dailyNotifyEnabled,
     bool? recordNotifyEnabled,
     int? dailyNotifyMinutes,
-    bool? showCardOverview,
-    bool? showCardFootprint,
-    bool? showCardGoal,
-    bool? showCardTopCategory,
     bool? biometricEnabled,
+    int? desktopWidgetStyle,
+    String? feedbackEmail,
   }) => AppSettings(
     weeklyBudget: weeklyBudget ?? this.weeklyBudget,
     budgetCategory: budgetCategory ?? this.budgetCategory,
@@ -276,11 +272,9 @@ class AppSettings {
     dailyNotifyEnabled: dailyNotifyEnabled ?? this.dailyNotifyEnabled,
     recordNotifyEnabled: recordNotifyEnabled ?? this.recordNotifyEnabled,
     dailyNotifyMinutes: dailyNotifyMinutes ?? this.dailyNotifyMinutes,
-    showCardOverview: showCardOverview ?? this.showCardOverview,
-    showCardFootprint: showCardFootprint ?? this.showCardFootprint,
-    showCardGoal: showCardGoal ?? this.showCardGoal,
-    showCardTopCategory: showCardTopCategory ?? this.showCardTopCategory,
     biometricEnabled: biometricEnabled ?? this.biometricEnabled,
+    desktopWidgetStyle: desktopWidgetStyle ?? this.desktopWidgetStyle,
+    feedbackEmail: feedbackEmail ?? this.feedbackEmail,
   );
 
   Map<String, dynamic> toMap() => {
@@ -310,11 +304,9 @@ class AppSettings {
     'dailyNotifyEnabled': dailyNotifyEnabled,
     'recordNotifyEnabled': recordNotifyEnabled,
     'dailyNotifyMinutes': dailyNotifyMinutes,
-    'showCardOverview': showCardOverview,
-    'showCardFootprint': showCardFootprint,
-    'showCardGoal': showCardGoal,
-    'showCardTopCategory': showCardTopCategory,
     'biometricEnabled': biometricEnabled,
+    'desktopWidgetStyle': desktopWidgetStyle,
+    'feedbackEmail': feedbackEmail,
   };
 
   factory AppSettings.fromMap(Map<dynamic, dynamic> map) => AppSettings(
@@ -362,11 +354,10 @@ class AppSettings {
         ((map['dailyNotifyMinutes'] as num?)?.toInt() ?? 480)
             .clamp(0, 1439)
             .toInt(),
-    showCardOverview: map['showCardOverview'] as bool? ?? true,
-    showCardFootprint: map['showCardFootprint'] as bool? ?? true,
-    showCardGoal: map['showCardGoal'] as bool? ?? true,
-    showCardTopCategory: map['showCardTopCategory'] as bool? ?? true,
     biometricEnabled: map['biometricEnabled'] as bool? ?? false,
+    desktopWidgetStyle:
+        ((map['desktopWidgetStyle'] as num?)?.toInt() ?? 0).clamp(0, 3).toInt(),
+    feedbackEmail: (map['feedbackEmail']?.toString() ?? '').trim(),
   );
 }
 

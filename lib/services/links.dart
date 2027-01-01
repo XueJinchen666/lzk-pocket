@@ -30,4 +30,26 @@ class AppLinks {
       return false;
     }
   }
+
+  /// 调起系统邮件应用，把收件人和正文预先填好；不会在后台偷偷发送。
+  static Future<bool> openFeedbackEmail({
+    required String email,
+    required String subject,
+    required String body,
+  }) async {
+    final address = email.trim();
+    if (kIsWeb || !address.contains('@')) return false;
+    try {
+      final result = await _channel.invokeMethod<bool>('openFeedback', {
+        'email': address,
+        'subject': subject,
+        'body': body,
+      });
+      return result == true;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
 }

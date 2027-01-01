@@ -9,6 +9,7 @@ import 'core/format.dart';
 import 'core/theme.dart';
 import 'data/store.dart';
 import 'services/app_notifications.dart';
+import 'services/desktop_widget.dart';
 import 'ui/app_shell.dart';
 import 'ui/lock_page.dart';
 
@@ -49,7 +50,11 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     widget.store.addListener(_syncNotifications);
-    WidgetsBinding.instance.addPostFrameCallback((_) => _syncNotifications());
+    widget.store.addListener(_syncDesktopWidget);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _syncNotifications();
+      _syncDesktopWidget();
+    });
   }
 
   /// 每日汇总、开关、时间任一变化时才和原生同步，避免无意义地跨通道调用。
@@ -64,6 +69,17 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
     AppNotifications.sync(widget.store);
   }
 
+  void _syncDesktopWidget() {
+    DesktopWidgetService.sync(widget.store);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _syncDesktopWidget();
+    }
+  }
+
   @override
   void didChangePlatformBrightness() {
     if (mounted) setState(() {});
@@ -73,6 +89,7 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     widget.store.removeListener(_syncNotifications);
+    widget.store.removeListener(_syncDesktopWidget);
     super.dispose();
   }
 
@@ -90,13 +107,11 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
           final dark =
               settings.themeMode == 'dark' ||
               (settings.themeMode == 'system' && platformDark);
-          final font = settings.enableFont
-              ? settings.fontScale.clamp(0.85, 1.35).toDouble()
-              : null;
-          final seed = settings.enableTheme ? settings.themeSeed : 0;
+          final font = settings.fontScale.clamp(0.85, 1.35).toDouble();
+          final seed = settings.themeSeed;
           final theme = buildAppTheme(
             themeSeed: seed,
-            fontFamily: settings.enableFont ? settings.fontFamily : 'system',
+            fontFamily: settings.fontFamily,
             dark: dark,
           );
           PrivacyMode.active = settings.privacyMode;
@@ -137,8 +152,8 @@ class _PocketAppState extends State<PocketApp> with WidgetsBindingObserver {
                 ),
               ),
               child: MediaQuery.withClampedTextScaling(
-                minScaleFactor: font ?? 0.9,
-                maxScaleFactor: font ?? 1.25,
+                minScaleFactor: font,
+                maxScaleFactor: font,
                 child: GlassPage(
                   enableBackgroundSampling: false,
                   child: child ?? const SizedBox.shrink(),
